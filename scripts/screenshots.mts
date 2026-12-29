@@ -247,6 +247,30 @@ await everywhere(
     await out("builder");
     await go("/einstellungen");
     await out("settings-general");
+    // The share menu of a phone sends a form to the installed app. Here the page sends the same form, with the photo of a piece.
+    // Only with a model for pictures the dialog offers all choices.
+    sql(`INSERT INTO app.ai_settings (user_id, base_url, vision_model) VALUES (${user}, 'http://localhost:4010/v1', 'mock-vision')`);
+    await go(`/schrank?teil=${piece("Dunkelblaue Wollhose")}`);
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    const photo = await page.locator("main img").first().getAttribute("src");
+    await page.evaluate(async (address) => {
+      const manifest = await (await fetch(document.querySelector<HTMLLinkElement>("link[rel=manifest]")!.href)).json();
+      const { action, method, enctype, params } = manifest.share_target;
+      const data = new DataTransfer();
+      data.items.add(new File([await (await fetch(address)).blob()], "photo.webp", { type: "image/webp" }));
+      const input = Object.assign(document.createElement("input"), { type: "file", name: params.files[0].name });
+      input.files = data.files;
+      const form = Object.assign(document.createElement("form"), { action, method, enctype });
+      form.append(input);
+      document.body.append(form);
+      form.submit();
+    }, photo!);
+    await page
+      .getByRole("dialog", { name: t("wardrobe.shared.title") })
+      .getByRole("button", { name: t("navigation.addSheet.rate") })
+      .waitFor();
+    await out("share");
+    sql(`DELETE FROM app.ai_settings WHERE user_id = ${user}`);
     await go("/einstellungen#alltag");
     await out("settings-everyday");
     await go("/einstellungen#konto");

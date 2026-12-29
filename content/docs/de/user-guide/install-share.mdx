@@ -1,0 +1,80 @@
+---
+title: App installieren und Inhalte teilen
+description: Leg OUTFITNOISE auf deinen Startbildschirm und schick Fotos und Shop-Links aus dem Teilen-Menü deines Android-Handys hinein.
+keywords: [installieren, startbildschirm, android, iphone, pwa, teilen, teilen-menü, galerie, shop-link, kurzbefehle, app-symbol]
+related: [user-guide/navigation, wardrobe/add-photo, wardrobe/add-from-shop, installation/reverse-proxy]
+---
+
+OUTFITNOISE ist eine Website, die sich wie eine App verhält. Du brauchst keinen Store, aber eine Adresse, die mit `https://` beginnt.
+
+## Auf den Startbildschirm legen
+
+Wie es auf deinem Gerät geht, sagt die App unter <NavPath path="Einstellungen > Allgemein > App auf diesem Gerät" />.
+
+<Tabs group="platform" items={["Android", "iPhone und iPad", "Computer"]}>
+<Tab>
+
+1. Öffne die Adresse deiner Installation in Chrome.
+2. Geh zu <NavPath path="Einstellungen > Allgemein" /> und tippe auf **App installieren**. Gibt es keinen Knopf, öffne das Menü mit den drei Punkten und wähle **App installieren** oder **Zum Startbildschirm hinzufügen**.
+3. Bestätige. Das Symbol erscheint auf dem Startbildschirm oder in der Liste deiner Apps.
+
+</Tab>
+<Tab>
+
+1. Öffne die Adresse in Safari.
+2. Tippe auf das Teilen-Symbol.
+3. Wähle **Zum Home-Bildschirm** und bestätige.
+
+</Tab>
+<Tab>
+
+In Chrome und Edge nimmst du **App installieren** in den Einstellungen oder das Symbol rechts in der Adresszeile.
+
+</Tab>
+</Tabs>
+
+Ein langer Druck auf das Symbol zeigt auf Android Kurzbefehle: **Hinzufügen**, **Closet** und **Outfit beurteilen**.
+
+## Ein Foto mit OUTFITNOISE teilen
+
+Das geht mit der installierten App auf Android und mit Chrome oder Edge auf vielen Computern.
+
+<Steps>
+
+### Teilen
+
+Öffne ein Foto in deiner Galerie, tippe auf **Teilen** und wähle **OUTFITNOISE**. Du kannst auch mehrere Fotos auf einmal teilen, bis zu 20.
+
+### Wählen, was passiert
+
+<Shot id="share" device="both" alt="Der Dialog Mit OUTFITNOISE geteilt mit einem Foto und den Möglichkeiten darunter" />
+
+| Auswahl | Was sie tut | Du brauchst |
+| --- | --- | --- |
+| Als Teil speichern | Aus dem Foto wird ein Teil. Danach wählst du die Kategorie wie bei jedem [Foto](/wardrobe/add-photo) | Sonst nichts |
+| Alle Teile aus einem Outfit-Foto | Die KI findet [jedes Teil auf dem Foto](/wardrobe/add-from-outfit-photo) | Ein Foto und einen KI-Anbieter mit einem Modell für Bilder |
+| Outfit beurteilen | Öffnet die [Bewertung](/outfits/rating) mit diesem Foto | Ein Foto und einen KI-Anbieter mit einem Modell für Bilder |
+
+Ist nur eines davon möglich, geht die App direkt dorthin.
+
+</Steps>
+
+## Einen Link aus einem Shop teilen
+
+Öffne die Seite eines Teils, das dir gehört, tippe auf **Teilen** und wähle **OUTFITNOISE**. Die Adresse steht dann im Formular für [Shop-Links](/wardrobe/add-from-shop). Dein Server öffnet die Seite erst, wenn du es sagst.
+
+## Was mit geteilten Inhalten passiert
+
+- Bis du wählst, liegt der Inhalt nur im Speicher deines Browsers, höchstens zwei Minuten. Nichts wird gespeichert, und nichts geht an einen KI-Anbieter.
+- Er lässt sich einmal öffnen. Danach teile ihn noch einmal.
+- Bist du abgemeldet, melde dich zuerst an und teile ihn dann erneut.
+
+## Wenn es nicht klappt
+
+| Was du siehst | Grund und Lösung |
+| --- | --- |
+| Kein Knopf **App installieren** | Nicht jeder Browser bietet ihn an. Nimm das Menü des Browsers |
+| „Dein Browser kann die App nur über HTTPS installieren.“ | Die Adresse beginnt mit `http://`. Wer den Server betreibt, richtet eine [Domain mit HTTPS](/installation/reverse-proxy) ein |
+| OUTFITNOISE fehlt im Teilen-Menü | Installiere zuerst die App. Hast du sie vor Version 0.11.0 installiert, kann es etwas dauern, bis dein Handy die Änderung bemerkt. Erscheint sie dann immer noch nicht, entferne die App und installiere sie neu. Deine Daten bleiben auf dem Server |
+| Nichts im Teilen-Menü von iPhone oder iPad | Apple bietet das für Web-Apps nicht an. Speichere das Foto und nimm <NavPath path="Neu > Fotos auswählen" />, oder kopiere den Link |
+| „Es ist kein Foto und kein Link angekommen.“ | Es sind mehr als zwei Minuten vergangen, oder der Inhalt wurde schon geöffnet. Teile ihn noch einmal |
