@@ -30,6 +30,8 @@ Alle außer `/api/health` und `/api/auth` brauchen eine angemeldete Person. Die 
 | `/api/shop` | POST | Eine Shop-Seite lesen |
 | `/api/products/search`, `/compare` | POST | Online-Suche |
 | `/api/places` | POST | Einen Ort suchen |
+| `/api/chatgpt/start`, `/api/openrouter/start` | GET | Eine Anmeldung bei einem KI-Anbieter beginnen. Setzt ein versiegeltes Cookie und leitet dorthin |
+| `/api/openrouter/callback` | GET | Hierhin leitet OpenRouter zurück. Holt den Key und leitet zu den Einstellungen |
 | `/api/export` | GET | Alle Daten der Person als JSON |
 
 ## Fehler

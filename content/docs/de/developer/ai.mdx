@@ -5,7 +5,7 @@ keywords: [ai sdk, openai-kompatibel, Prompt, Schema, strukturierte Ausgabe, SSR
 related: [ai/how-it-works, ai/providers/other-compatible, developer/architecture]
 ---
 
-Alles zur KI liegt in `lib/ai`. Nur `lib/ai/client.ts` darf einen Key entschlüsseln. Ein Test prüft diese Grenze.
+Alles zur KI liegt in `lib/ai`. Nur `lib/ai/client.ts` darf einen Key entschlüsseln, nur `lib/ai/chatgpt.ts` eine Anmeldung bei ChatGPT. Ein Test prüft diese Grenze.
 
 ## Der Weg einer Anfrage
 
@@ -37,6 +37,10 @@ flowchart TD
 | --- | --- |
 | `client.ts` | Anbieter und Modelle der Person oder des Betreibers |
 | `credentials.ts` | Verschlüsselter Key, an Person und Adresse gebunden |
+| `chatgpt.ts` | Anmeldung mit dem ChatGPT-Abo: beginnen, die kopierte Adresse prüfen, erneuern, trennen |
+| `chatgpt-wire.ts` | Übersetzt zwischen der Chat-Completions-Schnittstelle und `/responses` von OpenAI |
+| `openrouter.ts` | Ein Key über die Anmeldung bei OpenRouter |
+| `attempt.ts` | Versiegelt, was der Browser während beider Anmeldungen behält, für eine Person und zehn Minuten |
 | `address-policy.ts`, `safe-fetch.ts` | Welche Adressen aufgerufen werden dürfen. Prüft die Adresse, die nach DNS wirklich benutzt wird |
 | `prompts.ts` | Alle Anweisungen, auf Englisch, mit der Sprache der Antwort als Parameter |
 | `schemas.ts` | Die Form jeder Antwort, als zod |
@@ -44,7 +48,7 @@ flowchart TD
 | `tasks.ts` | Eine Funktion pro Aufgabe: Beurteilung, Chat, Looks, Inspiration … |
 | `limits.ts` | Wie oft pro Stunde und Tag |
 | `image.ts`, `image-edit.ts` | Bildbögen, Freistellen |
-| `web-search.ts`, `search-dialect.ts` | Online-Suche mit OpenAI und OpenRouter |
+| `web-search.ts`, `search-dialect.ts` | Online-Suche mit OpenAI, OpenRouter und dem ChatGPT-Abo |
 
 ## Verträglichkeit
 
@@ -53,6 +57,7 @@ Die App spricht die Chat-Completions-Schnittstelle von OpenAI, weil die meisten 
 - Zuerst bittet sie um eine Antwort in fester Form (`response_format`). Lehnt der Anbieter das ab, fragt sie noch einmal ohne.
 - Sie liest die Antwort, während sie geschrieben wird. Lehnt der Anbieter das ab, wartet sie auf die ganze Antwort.
 - `max_completion_tokens` geht nur an `api.openai.com`, alle anderen bekommen `max_tokens`.
+- Ein ChatGPT-Abo spricht nur `/responses`. Die Übersetzung sitzt an der Stelle, an der die Anfrage den Server verlässt. Alles darüber merkt nichts davon.
 - Sie findet das JSON auch in einer Antwort mit Codeblock, Einleitung oder sichtbaren Gedanken.
 
 ## Zeitgrenzen

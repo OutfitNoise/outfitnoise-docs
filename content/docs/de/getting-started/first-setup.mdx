@@ -49,12 +49,12 @@ Dieses Konto ist der **Betreiber**. Der Einrichtungscode gilt genau einmal und h
 
 ### Die zwei Schlüssel sichern
 
-OUTFITNOISE verschlüsselt Fotos und gespeicherte API-Keys. Ohne die Schlüssel sind sie verloren, **auch wenn du ein Backup hast**. Kopiere beide Werte jetzt in einen Passwort-Manager.
+OUTFITNOISE verschlüsselt Fotos, gespeicherte API-Keys und ChatGPT-Anmeldungen. Ohne die Schlüssel sind sie verloren, **auch wenn du ein Backup hast**. Kopiere beide Werte jetzt in einen Passwort-Manager.
 
 | Schützt | Docker Compose, in der `.env` | Coolify |
 | --- | --- | --- |
 | Fotos | <EnvVar name="MEDIA_ENCRYPTION_KEY" /> | `SERVICE_REALBASE64_32_MEDIAKEY` |
-| API-Keys | <EnvVar name="ENCRYPTION_KEY" /> | `SERVICE_REALBASE64_32_AIKEY` |
+| API-Keys und ChatGPT-Anmeldungen | <EnvVar name="ENCRYPTION_KEY" /> | `SERVICE_REALBASE64_32_AIKEY` |
 
 ### Kurze Einrichtung beantworten
 

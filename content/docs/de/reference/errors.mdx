@@ -21,10 +21,13 @@ Der Code steht in der Antwort des Servers und in den Zeilen `ai` im Log.
 | Dieses Modell verarbeitet keine Bilder. Wähle in den Einstellungen ein Vision-Modell. | `images_unsupported` | [Modelle wählen](/ai/choose-models) |
 | Der Anbieter hat nicht rechtzeitig geantwortet. Versuch es erneut oder wähle ein schnelleres Modell. | `timeout` | [Mehr dazu](/troubleshooting/ai-provider#der-anbieter-hat-nicht-rechtzeitig-geantwortet) |
 | Beim Anbieter ist das Limit oder Guthaben ausgeschöpft. Warte kurz oder prüfe dein Konto beim Anbieter. | `rate_limited` | [Mehr dazu](/troubleshooting/ai-provider#limit-oder-guthaben-ist-ausgeschöpft) |
-| Der Anbieter ist nicht erreichbar. Prüfe die Base-URL und ob der Dienst läuft. | `unreachable` | [Mehr dazu](/troubleshooting/ai-provider#der-anbieter-ist-nicht-erreichbar) |
+| Das Limit deines ChatGPT-Abos ist erreicht. In ChatGPT steht unter Einstellungen → Nutzung, wann es weitergeht. | `plan_limit` | [Mehr dazu](/troubleshooting/ai-provider#das-chatgpt-abo) |
+| OpenAI erlaubt diese Anfrage mit deinem ChatGPT-Konto nicht. Du brauchst Plus oder Pro, und es geht nicht in jedem Land. Ein API-Key geht auch. | `plan_not_eligible` | [Mehr dazu](/troubleshooting/ai-provider#das-chatgpt-abo) |
+| Deine Anmeldung bei ChatGPT gilt nicht mehr. Melde dich in den Einstellungen unter KI-Anbieter neu an. | `plan_sign_in` | [Mehr dazu](/troubleshooting/ai-provider#das-chatgpt-abo) |
+| Der Anbieter ist nicht erreichbar. Versuch es gleich noch einmal. Mit einem API-Key prüfe auch die Base-URL und ob der Dienst läuft. | `unreachable` | [Mehr dazu](/troubleshooting/ai-provider#der-anbieter-ist-nicht-erreichbar) |
 | Die Antwort des Modells war nicht verwertbar. Versuch es erneut oder wähle ein anderes Modell. | `invalid_output` | [Mehr dazu](/troubleshooting/ai-results#die-antwort-des-modells-war-nicht-verwertbar) |
 | Der Anbieter hat die Anfrage mit einem Fehler beendet. Versuch es später erneut. | `provider_error` | [Mehr dazu](/troubleshooting/ai-provider#der-anbieter-hat-die-anfrage-mit-einem-fehler-beendet) |
-| Dieses Modell oder dieser Anbieter sucht nicht im Web. Das geht mit OpenAI oder OpenRouter und einem Textmodell, das Werkzeuge nutzen kann. | `search_unsupported` | [Anbieter](/ai/providers) |
+| Dieses Modell oder dieser Anbieter sucht nicht im Web. Das geht mit OpenAI, OpenRouter oder dem ChatGPT-Abo und einem Textmodell, das Werkzeuge nutzen kann. Mit einem Shop-Link geht es auch so. | `search_unsupported` | [Anbieter](/ai/providers) |
 | Dieses Modell stellt keine Bilder frei. Trage in den Einstellungen ein Bildmodell ein, das transparente Hintergründe kann. | `edit_unsupported` | [Modelle wählen](/ai/choose-models) |
 | Das Limit für KI-Anfragen in OUTFITNOISE ist erreicht. Nach Ablauf der Stunde oder des Tages geht es weiter. | `limit_reached` | [Alle Grenzen](/reference/file-formats-limits) |
 | Zu diesem Teil gibt es kein lesbares Foto. Lade ein neues hoch. | `photo_missing` | [Fotos](/troubleshooting/photos) |

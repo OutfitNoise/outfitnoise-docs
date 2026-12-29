@@ -10,7 +10,7 @@ related: [configuration/secrets, maintenance/key-rotation, troubleshooting/encry
 | Daten | Im Speicher verschlüsselt | Womit |
 | --- | --- | --- |
 | Fotos, auch kleine Fassungen und freigestellte Bilder | Ja | <EnvVar name="MEDIA_ENCRYPTION_KEY" /> |
-| API-Keys der Leute | Ja | <EnvVar name="ENCRYPTION_KEY" /> |
+| API-Keys und ChatGPT-Anmeldungen der Leute | Ja | <EnvVar name="ENCRYPTION_KEY" /> |
 | Passwörter | Nur als Hash. Niemand kann sie zurückrechnen | – |
 | Namen von Teilen, Looks, Stilprofil, Unterhaltungen | **Nein.** Geschützt durch die Rechte der Datenbank | – |
 | Der Weg zwischen Browser und Server | Ja, wenn dein Proxy HTTPS anbietet | Zertifikat des Proxys |
@@ -19,7 +19,7 @@ Sollen auch die Texte auf der Festplatte verschlüsselt sein, verschlüssle die 
 
 ## Wie es funktioniert
 
-Das Verfahren ist AES-256 im GCM-Modus, für Fotos und API-Keys. Jede Datei bekommt einen neuen zufälligen Startwert. In die Verschlüsselung geht auch ein, wem die Datei gehört: Eine Datei, die jemand in der Datenbank einer anderen Person zuordnet, lässt sich nicht mehr öffnen.
+Das Verfahren ist AES-256 im GCM-Modus, für Fotos, API-Keys und ChatGPT-Anmeldungen. Jede Datei bekommt einen neuen zufälligen Startwert. In die Verschlüsselung geht auch ein, wem die Datei gehört: Eine Datei, die jemand in der Datenbank einer anderen Person zuordnet, lässt sich nicht mehr öffnen.
 
 Zu einem API-Key gehört die Adresse des Anbieters. Ändert sich die Adresse, geht der Key nicht mit. So kann niemand deinen Key an einen fremden Server schicken, indem er die Adresse ändert.
 

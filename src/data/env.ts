@@ -895,6 +895,54 @@ export const ENV_VARS: readonly EnvVariable[] = [
     format: text("No meaning at the moment.", "Zurzeit ohne Bedeutung."),
     wrong: text("Nothing happens.", "Es passiert nichts."),
   },
+  {
+    name: "CHATGPT_AUTH_URL",
+    need: "optional",
+    category: "ai",
+    deployments: ["local"],
+    fallback: "https://auth.openai.com",
+    example: "http://127.0.0.1:4012",
+    change: "none",
+    purpose: text(
+      "Where people sign in with their ChatGPT plan. Only for the tests of the project, leave it empty.",
+      "Wo sich Leute mit ihrem ChatGPT-Abo anmelden. Nur für die Tests des Projekts, lass sie leer.",
+    ),
+    format: text("URL without a slash at the end.", "URL ohne Schrägstrich am Ende."),
+    wrong: text("Nobody can use a ChatGPT plan.", "Niemand kann ein ChatGPT-Abo nutzen."),
+  },
+  {
+    name: "CHATGPT_API_URL",
+    need: "optional",
+    category: "ai",
+    deployments: ["local"],
+    fallback: "https://api.openai.com/v1",
+    example: "http://127.0.0.1:4012/v1",
+    change: "none",
+    purpose: text(
+      "Where the requests with a ChatGPT plan go. Only for the tests of the project, leave it empty.",
+      "Wohin die Anfragen mit einem ChatGPT-Abo gehen. Nur für die Tests des Projekts, lass sie leer.",
+    ),
+    format: text("URL without a slash at the end.", "URL ohne Schrägstrich am Ende."),
+    wrong: text("Nobody can use a ChatGPT plan.", "Niemand kann ein ChatGPT-Abo nutzen."),
+  },
+  {
+    name: "OPENROUTER_URL",
+    need: "optional",
+    category: "ai",
+    deployments: ["local"],
+    fallback: "https://openrouter.ai",
+    example: "http://127.0.0.1:4010",
+    change: "none",
+    purpose: text(
+      "Where people sign in at OpenRouter. Only for the tests of the project, leave it empty.",
+      "Wo sich Leute bei OpenRouter anmelden. Nur für die Tests des Projekts, lass sie leer.",
+    ),
+    format: text("URL without a slash at the end.", "URL ohne Schrägstrich am Ende."),
+    wrong: text(
+      "Nobody can sign in at OpenRouter. A copied key still works.",
+      "Niemand kann sich bei OpenRouter anmelden. Ein kopierter Key geht weiter.",
+    ),
+  },
   // ------------------------------------------------------------------ Coolify
   ...(
     [

@@ -49,12 +49,12 @@ This account is the **operator**. The setup code works exactly once and has no e
 
 ### Save the two keys
 
-OUTFITNOISE encrypts photos and stored API keys. Without the keys, they are lost, **even if you have a backup**. Copy both values into a password manager now.
+OUTFITNOISE encrypts photos, stored API keys and ChatGPT sign-ins. Without the keys, they are lost, **even if you have a backup**. Copy both values into a password manager now.
 
 | Protects | Docker Compose, in `.env` | Coolify |
 | --- | --- | --- |
 | Photos | <EnvVar name="MEDIA_ENCRYPTION_KEY" /> | `SERVICE_REALBASE64_32_MEDIAKEY` |
-| API keys | <EnvVar name="ENCRYPTION_KEY" /> | `SERVICE_REALBASE64_32_AIKEY` |
+| API keys and ChatGPT sign-ins | <EnvVar name="ENCRYPTION_KEY" /> | `SERVICE_REALBASE64_32_AIKEY` |
 
 ### Answer the short setup
 

@@ -5,7 +5,7 @@
 // The first command makes the pictures that the app shows in its own README. The second one copies them and makes the others.
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { chromium, type Page } from "@playwright/test";
+import { chromium, devices, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { createTranslator } from "use-intl/core";
 
@@ -162,6 +162,8 @@ async function everywhere(before: (language: Language) => void, work: (tools: To
         viewport: SIZES[size],
         deviceScaleFactor: mobile ? 2 : 1,
         hasTouch: mobile,
+        // The app explains some steps for the device that somebody uses.
+        ...(mobile && { userAgent: devices["Pixel 7"].userAgent }),
         reducedMotion: "reduce",
         locale: language === "en" ? "en-GB" : "de-DE",
         timezoneId: "Europe/Berlin",
@@ -288,6 +290,9 @@ await everywhere(
     await page.getByLabel(t("settings.ai.baseUrl")).fill("https://api.openai.com/v1");
     await top(t("settings.ai.title"));
     await out("ai-settings");
+    await page.getByText(t("settings.ai.access.chatgpt"), { exact: true }).click();
+    await top(t("settings.ai.chatgpt.step1"));
+    await out("chatgpt-plan");
     if (!sql("SELECT 1 FROM auth.invitation LIMIT 1"))
       for (const who of ["Sam", "Kim"]) {
         await go("/einstellungen#konto");

@@ -5,7 +5,7 @@ keywords: [ki, künstliche Intelligenz, llm, Vision-Modell, Textmodell, openai-k
 related: [ai/connect, ai/choose-models, ai/privacy-costs, developer/ai]
 ---
 
-OUTFITNOISE hat keine eigene KI und keinen Vertrag mit einem Anbieter. Du bringst deinen eigenen Zugang mit. Der Anbieter schickt die Rechnung an dich, und für deine Daten gelten seine Regeln. Willst du das nicht, funktioniert die App auch ohne KI.
+OUTFITNOISE hat keine eigene KI und keinen Vertrag mit einem Anbieter. Du bringst deinen eigenen Zugang mit: einen [API-Key](/ai/connect), den der Anbieter mit dir abrechnet, oder dein [ChatGPT-Abo](/ai/chatgpt-plan). Für deine Daten gelten die Regeln des Anbieters. Willst du das nicht, funktioniert die App auch ohne KI.
 
 ## Mit und ohne
 
@@ -18,8 +18,8 @@ OUTFITNOISE hat keine eigene KI und keinen Vertrag mit einem Anbieter. Du brings
 | Foto beurteilen | Nein | Ja |
 | Noise AI | Nein | Ja |
 | Daten aus einem Shop-Link | Ja | Ja |
-| Produkt online suchen | Nein | Mit OpenAI oder OpenRouter |
-| Hintergrund entfernen | Einfarbige Hintergründe | Auch andere, mit OpenAI oder OpenRouter |
+| Produkt online suchen | Nein | Mit OpenAI, OpenRouter oder einem ChatGPT-Abo |
+| Hintergrund entfernen | Einfarbige Hintergründe | Auch andere, mit einem API-Key von OpenAI oder OpenRouter |
 | Statistik, Planung, Verlauf | Ja | Ja |
 
 ## Was bei einer Anfrage passiert
@@ -33,7 +33,7 @@ sequenceDiagram
   participant P as KI-Anbieter
   B->>S: Du tippst, zum Beispiel auf Neue Vorschläge
   S->>S: Anmeldung und Grenze prüfen, Teile und Wetter sammeln
-  S->>P: Frage mit deinem entschlüsselten Key
+  S->>P: Frage mit deinem entschlüsselten Zugang
   P-->>S: Antwort, Stück für Stück
   S->>S: Mit dem Closet abgleichen, Erfundenes entfernen
   S-->>B: Looks erscheinen nacheinander

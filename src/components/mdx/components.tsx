@@ -1,6 +1,22 @@
 import type { MDXComponents } from "mdx/types";
 import { RELEASE } from "@/config/release";
-import { Accordion, Card, Cards, DocLink, FileTree, H2, H3, H4, Kbd, NavPath, ReleaseInfo, Since, Steps, Table } from "./basics";
+import {
+  Accordion,
+  BrowserPage,
+  Card,
+  Cards,
+  DocLink,
+  FileTree,
+  H2,
+  H3,
+  H4,
+  Kbd,
+  NavPath,
+  ReleaseInfo,
+  Since,
+  Steps,
+  Table,
+} from "./basics";
 import { Callout } from "./callout";
 import { InlineCode, Pre } from "./code";
 import { Diagram, Mermaid } from "./diagram";
@@ -21,6 +37,7 @@ export const mdxComponents: MDXComponents = {
   code: InlineCode,
   table: Table,
   Accordion,
+  BrowserPage,
   Callout,
   Card,
   Cards,
