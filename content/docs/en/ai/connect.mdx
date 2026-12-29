@@ -1,0 +1,77 @@
+---
+title: Connect an AI provider
+description: From the API key to the first test in seven steps. For everybody who uses the app, no access to the server is necessary.
+keywords: [api key, base url, load models, test connection, provider, settings, setup]
+related: [ai/providers, ai/choose-models, ai/privacy-costs, troubleshooting/ai-provider]
+---
+
+Each person does this for themselves. Your key is not visible to others.
+
+Not sure which provider? [Compare them](/ai/providers). If the operator already offers one for everybody, choose **Provided by the operator** and go on with step 5.
+
+<Steps>
+
+### Create a key at the provider
+
+An API key is like a password for programs. You create it on the website of the provider. If possible, set a **spending limit** at the same time. A subscription such as ChatGPT Plus is something else and does not contain it.
+
+[OpenAI](/ai/providers/openai) · [OpenRouter](/ai/providers/openrouter) · [Groq](/ai/providers/groq) · [Mistral](/ai/providers/mistral) · [Ollama](/ai/providers/ollama) · [LM Studio](/ai/providers/lm-studio)
+
+### Open the settings
+
+<NavPath path="Settings > AI" />
+
+<Shot id="ai-settings" device="both" alt="The AI settings with provider, base URL, key and models" />
+
+### Choose the provider
+
+Tap its name. The **Base URL** is filled in. For another provider, choose **Own address** and enter it. It ends before `/chat/completions`, usually with `/v1`.
+
+### Enter the key
+
+Paste it into **API key**. The server stores it encrypted. After that, you only see its last four characters.
+
+### Load the models
+
+Tap **Load models**. The lists below are now filled with the models of your provider. If it has no list, choose **Another model …** and type the name exactly as the provider writes it.
+
+### Choose two models
+
+- **Model for pictures**: must understand pictures.
+- **Model for text**: can be the same.
+
+**Model for background removal** can stay empty. [Which model for what?](/ai/choose-models)
+
+### Save and test
+
+Tap **Save**, then **Test connection**. The app asks both models a short question and shows a result for **Text** and **Picture**. Expected: two times **works**.
+
+</Steps>
+
+## What you can switch on after that
+
+| Switch | Effect |
+| --- | --- |
+| Outfits for today and tomorrow from the AI | On at the beginning. The AI puts the looks together. Off: the free rules of the app |
+| Let the AI see your pieces | Off at the beginning. Up to 100 small pictures go along with each request. Looks get better, a request costs more |
+| Offer online search | Only with OpenAI and OpenRouter. [Search for products](/wardrobe/add-from-shop) |
+
+## Change or remove the provider
+
+- **Another model:** choose it and save. Nothing else changes.
+- **Another provider:** choose it, enter its key, choose models, save. The old key is deleted, because it belongs to the old address. Pieces, looks, conversations and memory stay.
+- **Without AI:** **Remove** deletes provider and key. Everything that the AI recognised stays.
+
+It is also a good idea to delete an old key at the provider.
+
+## If the test fails
+
+| Result | Usual cause |
+| --- | --- |
+| The API key is missing or not accepted. | Not copied completely, deleted, or from another provider |
+| The provider’s limit or credit is used up. | A new account often has no credit yet. Add some, or wait |
+| The provider does not know this model or address. | Typing error, or the model does not exist any more. Load the models again |
+| This model does not process images. | Choose a model that understands pictures |
+| This address is in a blocked network. | A server in your own network must be [allowed by the operator](/configuration/network) |
+
+All messages: [Problems with the AI provider](/troubleshooting/ai-provider)

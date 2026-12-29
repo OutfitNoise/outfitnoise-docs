@@ -1,0 +1,80 @@
+---
+title: Find and solve a problem
+description: Start here when something does not work. Find your sign in the table, run three safe commands, and learn what to include when you ask for help.
+keywords: [troubleshooting, help, error, problem, does not work, support]
+related: [maintenance/monitoring, community/report, reference/errors]
+---
+
+Do you see a message in the app or in the log? Put it into the search with <Kbd>Ctrl</Kbd> <Kbd>K</Kbd> or <Kbd>⌘</Kbd> <Kbd>K</Kbd>, word for word.
+
+## What do you see?
+
+| Sign | Read |
+| --- | --- |
+| Nothing starts, a container stops again, `missing a value`, `denied` | [Start problems](/troubleshooting/startup) |
+| Something is different only in Coolify | [Coolify](/troubleshooting/coolify) |
+| `password authentication failed`, `migrate` ends with an error | [Database](/troubleshooting/database) |
+| Sign-in refused, setup code wrong, “Request refused.” | [Sign-in and setup](/troubleshooting/sign-in-setup) |
+| No mail for a forgotten password | [Email](/troubleshooting/email) |
+| The connection to the AI fails | [AI provider](/troubleshooting/ai-provider) |
+| The AI answers, but badly or slowly | [AI results](/troubleshooting/ai-results) |
+| Photos are missing, an upload stops, the camera stays closed | [Photos and camera](/troubleshooting/photos) |
+| Something about keys | [Encryption keys](/troubleshooting/encryption) |
+| No weather, no place found | [Weather and place](/troubleshooting/weather-location) |
+| It started after an update | [Problems after an update](/troubleshooting/updates) |
+| Everything is slow | [Speed](/troubleshooting/performance) |
+| `unhealthy`, `{"ok":false}`, 502 | [Health check](/troubleshooting/health-check) |
+
+## The first look
+
+These commands only read. They change nothing:
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+In the folder with `docker-compose.yml`:
+
+```bash title="Terminal"
+docker compose ps -a
+docker compose logs --tail 100 garderobe
+docker compose logs --tail 100 migrate
+```
+
+</Tab>
+<Tab>
+
+Open the service, look at the states, then open **Logs** for `garderobe` and `migrate`.
+
+</Tab>
+</Tabs>
+
+How it looks when all is well:
+
+| Part | State |
+| --- | --- |
+| `garderobe` | `Up … (healthy)` |
+| `postgresql` | `Up … (healthy)` |
+| `migrate` | `Exited (0)`. This is right: it works only at the start |
+
+## Three things that never help
+
+<Callout type="danger" title="These delete your data or lock it">
+
+- `docker compose down --volumes` or deleting volumes
+- Creating new keys or running the setup script in an empty folder “to start fresh”
+- Deleting the service in Coolify and creating it again
+
+</Callout>
+
+Almost every problem is a wrong value. The data is still there.
+
+## Ask for help
+
+If the articles do not help, ask on [Discord](https://discord.gg/TGqtqbKYub) or [open an issue](https://github.com/OutfitNoise/OUTFITNOISE/issues/new/choose). Write:
+
+- the version, from <NavPath path="Settings > General" /> or the value of <EnvVar name="GARDEROBE_IMAGE" />
+- Docker Compose or Coolify, and the system of the server
+- what you did, what you expected, and what happened instead
+- the lines from the log that belong to it
+
+**Never** add `.env`, keys, passwords, setup codes, invitation links or photos of people. Read the log before you paste it: your domain can be in it.

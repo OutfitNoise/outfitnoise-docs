@@ -1,0 +1,60 @@
+---
+title: Speed problems
+description: Find out whether the server, the network or the AI model is slow, read the relevant numbers, and solve the usual causes.
+keywords: [slow, performance, memory, exited 137, OOM, docker stats, cpu, loading time]
+related: [maintenance/monitoring, troubleshooting/ai-results, installation/requirements]
+---
+
+## What is slow?
+
+| Slow | Usual cause | Read |
+| --- | --- | --- |
+| Only looks, ratings, Noise AI | The model of the AI provider | [AI results](/troubleshooting/ai-results) |
+| Every page | Server or network | This page |
+| Only uploads | Upload speed of your connection | Try it in another network |
+| Only the first call after a restart | Normal, the app fills its caches | Wait |
+
+## Measure
+
+This measures the server alone, without your internet connection. Run it on the server:
+
+```bash title="Terminal"
+curl -s -o /dev/null -w "%{time_total}s\n" http://127.0.0.1:3000/api/health
+docker stats --no-stream
+```
+
+The first command includes a question to the database and usually takes clearly less than a tenth of a second. The second one shows processor and memory of each container.
+
+| Result | Meaning |
+| --- | --- |
+| Fast on the server, slow in the browser | Network, proxy or a far-away server |
+| Slow on the server, processor near 100 % | Another program needs the processor. `docker stats` shows which container |
+| Slow on the server, memory almost full | The system swaps to the disk. See the next part |
+| Slow on the server, everything else quiet | A slow disk. Often with an SD card or a network drive |
+
+## The memory is full
+
+**Symptoms:** containers stop with `Exited (137)`, or the whole server hangs.
+
+**Diagnosis:**
+
+```bash title="Terminal"
+free -h
+sudo dmesg | grep -i "out of memory"
+```
+
+**Solution:** stop other programs, or give the server more memory. A small swap file helps for short peaks. A local AI model needs by far the most memory: let it run on another computer. [Requirements](/installation/requirements)
+
+**Verification:** `docker compose ps -a` shows no new `Exited (137)`.
+
+## The disk is slow or full
+
+PostgreSQL writes to the disk with each change. Put the volumes on an SSD in the server, not on an SD card and not on a network drive. A full disk also slows down everything: [Watch the space](/maintenance/monitoring).
+
+## Many photos
+
+The app shows small versions of the photos, so a large closet stays fast. The project measures the speed with 1,000 pieces. If yours is clearly slower, please [report it](/community/report) with the output of `docker stats --no-stream`.
+
+## Do not change blindly
+
+<EnvVar name="DB_POOL_MAX" /> rarely helps. More connections need more memory, and a single household never uses the ten that are there by default.

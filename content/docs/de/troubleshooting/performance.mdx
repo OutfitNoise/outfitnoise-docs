@@ -1,0 +1,60 @@
+---
+title: Probleme mit der Geschwindigkeit
+description: Finde heraus, ob der Server, das Netz oder das KI-Modell langsam ist, lies die passenden Zahlen und behebe die üblichen Ursachen.
+keywords: [langsam, Geschwindigkeit, Arbeitsspeicher, exited 137, OOM, docker stats, CPU, Ladezeit]
+related: [maintenance/monitoring, troubleshooting/ai-results, installation/requirements]
+---
+
+## Was ist langsam?
+
+| Langsam | Übliche Ursache | Lies |
+| --- | --- | --- |
+| Nur Looks, Beurteilungen, Noise AI | Das Modell des KI-Anbieters | [KI-Ergebnisse](/troubleshooting/ai-results) |
+| Jede Seite | Server oder Netz | Diese Seite |
+| Nur Uploads | Die Upload-Geschwindigkeit deines Anschlusses | Probier es in einem anderen Netz |
+| Nur der erste Aufruf nach einem Neustart | Normal, die App füllt ihre Zwischenspeicher | Warte |
+
+## Messen
+
+Das misst nur den Server, ohne deine Internetverbindung. Führ es auf dem Server aus:
+
+```bash title="Terminal"
+curl -s -o /dev/null -w "%{time_total}s\n" http://127.0.0.1:3000/api/health
+docker stats --no-stream
+```
+
+Der erste Befehl enthält eine Frage an die Datenbank und dauert normalerweise deutlich weniger als eine Zehntelsekunde. Der zweite zeigt Prozessor und Arbeitsspeicher jedes Containers.
+
+| Ergebnis | Bedeutung |
+| --- | --- |
+| Auf dem Server schnell, im Browser langsam | Netz, Proxy oder ein weit entfernter Server |
+| Auf dem Server langsam, Prozessor bei fast 100 % | Ein anderes Programm braucht den Prozessor. `docker stats` zeigt, welcher Container |
+| Auf dem Server langsam, Arbeitsspeicher fast voll | Das System lagert auf die Festplatte aus. Siehe nächster Teil |
+| Auf dem Server langsam, sonst alles ruhig | Eine langsame Festplatte. Oft bei einer SD-Karte oder einem Netzlaufwerk |
+
+## Der Arbeitsspeicher ist voll
+
+**Anzeichen:** Container beenden sich mit `Exited (137)`, oder der ganze Server hängt.
+
+**Diagnose:**
+
+```bash title="Terminal"
+free -h
+sudo dmesg | grep -i "out of memory"
+```
+
+**Lösung:** Beende andere Programme oder gib dem Server mehr Arbeitsspeicher. Eine kleine Swap-Datei hilft bei kurzen Spitzen. Ein lokales KI-Modell braucht mit Abstand am meisten: Lass es auf einem anderen Computer laufen. [Voraussetzungen](/installation/requirements)
+
+**Prüfung:** `docker compose ps -a` zeigt kein neues `Exited (137)`.
+
+## Die Festplatte ist langsam oder voll
+
+PostgreSQL schreibt bei jeder Änderung auf die Festplatte. Leg die Volumes auf eine SSD im Server, nicht auf eine SD-Karte und nicht auf ein Netzlaufwerk. Auch eine volle Festplatte bremst alles: [Den Platz überwachen](/maintenance/monitoring).
+
+## Viele Fotos
+
+Die App zeigt kleine Fassungen der Fotos, darum bleibt auch ein großer Closet schnell. Das Projekt misst die Geschwindigkeit mit 1.000 Teilen. Ist deine Installation deutlich langsamer, [melde es](/community/report) bitte mit der Ausgabe von `docker stats --no-stream`.
+
+## Nicht blind an Werten drehen
+
+<EnvVar name="DB_POOL_MAX" /> hilft selten. Mehr Verbindungen brauchen mehr Arbeitsspeicher, und ein einzelner Haushalt nutzt die zehn vorhandenen nie aus.

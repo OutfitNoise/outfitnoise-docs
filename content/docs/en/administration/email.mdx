@@ -1,0 +1,67 @@
+---
+title: Set up email
+description: Connect a mail server so that people can reset a forgotten password themselves. The app sends no other mails.
+keywords: [smtp, SMTP_URL, MAIL_FROM, mail server, forgot password, reset mail, starttls]
+related: [administration/overview, configuration/environment-variables, troubleshooting/email]
+---
+
+Email is optional. The app uses it for exactly one thing: the link after **Forgot your password?**. Without it, you [reset passwords on the server](/administration/overview).
+
+## What you need
+
+The access data of a mail server: server name, port, user and password. Your mail provider calls them SMTP data. Many providers need a password of its own for this, called app password.
+
+Both variables are necessary. One without the other does nothing.
+
+<EnvList names={["SMTP_URL", "MAIL_FROM"]} />
+
+## Build the address
+
+```text
+smtps://USER:PASSWORD@mail.example.org:465
+smtp://USER:PASSWORD@mail.example.org:587
+```
+
+- `smtps://` with port **465** is encrypted from the start.
+- `smtp://` with port **587** starts without encryption and then switches to it.
+- Special characters in user and password must be encoded, otherwise the address is broken. `@` becomes `%40`, `:` becomes `%3A`, `/` becomes `%2F`, `#` becomes `%23`.
+
+This command encodes a password. Type it in after the start, it does not appear in the history:
+
+```bash title="Terminal"
+docker compose exec garderobe node -e "process.stdin.once('data',d=>{console.log(encodeURIComponent(String(d).trim()));process.exit()})"
+```
+
+## Enter it
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+In `.env`. Single quotes protect a `$` in the password:
+
+```ini title=".env"
+SMTP_URL='smtps://outfitnoise%40example.org:PASSWORD@mail.example.org:465'
+MAIL_FROM=outfitnoise@example.org
+```
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+</Tab>
+<Tab>
+
+Enter both under **Configuration → Environment Variables**, without quotes. If the password contains a `$`, switch on **Is Literal?**. Then **Restart**.
+
+</Tab>
+</Tabs>
+
+## Check
+
+1. Sign out and choose **Forgot your password?**.
+2. Enter your own address and tap **Request a link**.
+3. The mail has the subject “New password for OUTFITNOISE”. Its link is valid for 30 minutes and works once.
+
+For reasons of safety, the page always says the same, also if there is no account with this address.
+
+No mail? See [Email problems](/troubleshooting/email).

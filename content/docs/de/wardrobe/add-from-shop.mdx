@@ -1,0 +1,61 @@
+---
+title: Aus einem Shop-Link oder einer Online-Suche
+description: Übernimm Bild und Daten von der Produktseite eines Teils, das du besitzt. Der Link geht für alle und kostet nichts, die Suche braucht OpenAI oder OpenRouter.
+keywords: [Shop-Link, Produktseite, Online-Suche, gebraucht, Preis, Artikelnummer, Web-Suche]
+related: [ai/providers/openai, ai/providers/openrouter, wardrobe/edit-items, security/data-protection]
+---
+
+Ein Shop-Bild ist oft besser als dein eigenes Foto, und die Seite kennt schon Marke, Material und Artikelnummer. Gedacht ist das für Kleidung, die du **schon hast**.
+
+| | Shop-Link | Online-Suche |
+| --- | --- | --- |
+| Du brauchst | Die Adresse der Produktseite | Marke, Aufdruck oder Namen |
+| KI-Anbieter | Nein | OpenAI oder OpenRouter |
+| Kosten | Keine | Web-Suchen, zusätzlich zu den Tokens |
+
+## Aus einem Shop-Link
+
+<Steps>
+
+### Adresse kopieren
+
+Öffne die Seite des Produkts im Browser und kopiere die Adresse. Auch ausverkaufte Produkte gehen, solange es die Seite gibt.
+
+### Einfügen
+
+Tippe auf <NavPath path="Neu > Teil aus einem Shop-Link" />, füge sie ein und lass sie lesen. Dein Server öffnet die Seite. Der Shop sieht die Adresse deines Servers, nicht deine.
+
+### Auswählen und speichern
+
+Du siehst Name, Marke, Material, Farbe, Artikelnummer, Preis und bis zu 20 Bilder. Wähle das Bild und bei mehreren Farben deine. Deine Größe trägst du selbst ein.
+
+</Steps>
+
+Liegt das Produkt schon im Closet, sagt die App das vor dem Speichern.
+
+**Für ein Teil, das du schon hast,** nimm <NavPath path="Mehr > Daten vom Shop holen" />. Das füllt nur Lücken und ändert nichts, was schon dasteht.
+
+## Online suchen
+
+1. Schalte es unter <NavPath path="Einstellungen > KI > Produkte online suchen" /> ein: **Online-Suche anbieten**. Dort wählst du auch das Land und ob gebrauchte Angebote zählen.
+2. Tippe auf <NavPath path="Neu > Produkt online suchen" /> oder bei einem Teil auf **Online suchen**.
+3. Prüfe die Worte im Feld. Nur diese Worte werden geschickt, kein Foto. Je klarer Marke und Schriftzug, desto besser.
+4. Sieh dir die Treffer an. Nichts wird automatisch gewählt. Tippe auf den richtigen und speichere ihn.
+
+Hat das Teil ein Foto, vergleicht dein Modell für Bilder es mit bis zu fünf Shop-Bildern. Das ist eine zweite Anfrage.
+
+Eine Suche kann länger als eine Minute dauern. Dieselbe Suche zeigt eine Woche lang das gespeicherte Ergebnis und kostet nichts noch einmal. Möglich sind 20 Suchen pro Stunde und 60 pro Tag.
+
+## Preise
+
+Der Preis des Shops steht mit seinem Datum da. Er zählt nicht als dein Kaufpreis. Trag unter <NavPath path="Mehr > Angaben ändern" /> ein, was du bezahlt hast, dann rechnet die [Statistik](/outfits/history-statistics) die Kosten pro Tragen aus.
+
+## Probleme
+
+| Du siehst | Ursache und Lösung |
+| --- | --- |
+| Der Shop gibt die Seite nicht heraus | Manche Shops sperren Anfragen von Servern. Der Link bleibt beim Teil, und du wählst selbst ein Bild |
+| Dieser Anbieter bietet keine Web-Suche, die OUTFITNOISE nutzen kann | Das haben nur OpenAI und OpenRouter. Shop-Links gehen immer |
+| Keine Treffer | Nimm weniger und klarere Worte, zum Beispiel nur Marke und Schriftzug |
+
+<Callout type="info">Shop-Bilder sind meistens urheberrechtlich geschützt. Behalte sie in deinem eigenen Closet und gib sie nicht weiter.</Callout>

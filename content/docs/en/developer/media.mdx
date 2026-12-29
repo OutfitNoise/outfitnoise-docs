@@ -1,0 +1,55 @@
+---
+title: Photos and storage
+description: What happens to a photo from the phone to the disk, which sizes exist, how files are deleted, and which rules new code must follow.
+keywords: [media, photo, sharp, webp, encryption, upload, variants, storage]
+related: [security/encryption, wardrobe/pictures, administration/storage]
+---
+
+## The way of a photo
+
+<Diagram caption="Original files never reach the disk. The server writes only its own, encrypted versions.">
+
+```mermaid
+flowchart LR
+  P[Photo] --> B["Browser: at most 1600 px, upright, without metadata"]
+  B --> U["Upload, at most 8 MB"]
+  U --> S["sharp: decode, three sizes as WebP"]
+  S --> E[Encrypt each file]
+  E --> F["/data/media, random name"]
+  E --> D[(Table media_variants)]
+```
+
+</Diagram>
+
+| Version | Longest edge | Used for |
+| --- | --- | --- |
+| `full` | 1600 px | Detail page, AI |
+| `card` | 800 px | Closet, looks |
+| `thumb` | 320 px | Lists, sheets for the AI |
+| `cutout` | from the photo | The piece without background |
+
+## Modules
+
+| File | Task |
+| --- | --- |
+| `components/wardrobe/upload.tsx` | Makes the photo smaller in the browser |
+| `lib/server/upload.ts` | Refuses too large requests before it reads them |
+| `lib/media/process.ts` | Checks the real format, writes new files. At most 40 megapixels, no animations |
+| `lib/media/store.ts` | Encrypts, counts the storage of the person, writes, deletes |
+| `lib/media/cutout.ts` | Edges of a cut-out piece |
+| `app/api/media/[id]/route.ts` | Delivers a photo to its owner |
+
+## Files and database stay in step
+
+A file and its row cannot be written in one step. The order protects against data loss:
+
+- **Write:** first the file with a temporary name, then the final name, then the row. If the row fails, the file is deleted.
+- **Delete:** the row goes first and the name of the file into `media_gc`. Every five seconds, the server deletes the files named there. So a crash in between loses nothing.
+- **Clean up:** once per hour, the server looks for files that no row knows, and deletes them when they are older than one hour.
+
+## Rules
+
+- A path never comes from a request. Names come from the database and must match a fixed pattern.
+- Never hand out a photo with a public cache. The route sets private headers.
+- Never add the original file. It can contain the place and the device.
+- The storage limit (<EnvVar name="MEDIA_QUOTA_MB" />) counts all versions of a person.

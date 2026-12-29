@@ -1,0 +1,60 @@
+---
+title: Checklist for operators
+description: What to check on your server so that the protection of the app counts, from HTTPS and firewall to updates and tested backups.
+keywords: [hardening, checklist, firewall, https, X-Forwarded-For, production, server]
+related: [security/overview, installation/reverse-proxy, configuration/network, maintenance/backup]
+---
+
+Go through this list after the installation and once or twice a year.
+
+## Reachability
+
+- **HTTPS everywhere.** `http://` leads to `https://`, and the certificate renews itself.
+- **Only the proxy is open.** From another network, port 3000 must not answer. <EnvVar name="GARDEROBE_BIND" /> is `127.0.0.1`.
+- **The database has no port** on the host. If you added one for a tool, bind it to `127.0.0.1`.
+- **The proxy sets `X-Forwarded-For` itself.** Otherwise, all people count as one for the limits, or somebody can avoid the limits. [Examples](/installation/reverse-proxy)
+
+Test from a computer outside of your network:
+
+```bash title="Terminal"
+curl -m 5 http://your-server:3000/api/health
+curl -sI http://your-domain | head -n 1
+```
+
+**Expected result:** the first command fails with a timeout or `Connection refused`. The second one shows a redirect, `301` or `308`.
+
+## Secrets
+
+- Both keys are in a password manager, separate from the backup.
+- Only you can read `.env`: `ls -l .env` shows `-rw-------`.
+- No secret is in Git, in an issue or in a chat.
+
+## Backups
+
+- A backup runs every night and is copied to another computer.
+- You tried a restore, and a photo opened.
+- You make a backup before each update.
+
+## Updates
+
+- You hear about new versions: on GitHub **Watch → Custom → Releases**, or under <NavPath path="Settings > General" />.
+- The server itself gets security updates, for example with `unattended-upgrades` under Debian and Ubuntu.
+- Docker is up to date.
+
+## People and AI
+
+- Withdraw invitations that nobody used, under <NavPath path="Settings > Invitations" />.
+- <EnvVar name="AI_ALLOWED_PRIVATE_HOSTS" /> contains only servers that you need, best with a port.
+- The key in <EnvVar name="DEFAULT_AI_API_KEY" /> has a spending limit at the provider.
+
+## What the Compose file already does
+
+You do not have to add these: the app runs as user 1000, without capabilities (`cap_drop: ALL`) and without new privileges. Required values have no default, so no installation runs with a known password. The app gets no administrator of the database.
+
+## If something happened
+
+1. Take the app off the internet: stop the proxy or the container `garderobe`. The data stays.
+2. Save the logs, before you create containers again: `docker compose logs --no-color > incident.log`.
+3. Change the secrets, see [A key became public](/maintenance/key-rotation).
+4. Install the newest version, then open it again.
+5. Is it a mistake in OUTFITNOISE? [Report it privately](/community/report).

@@ -1,0 +1,74 @@
+---
+title: Design system and themes
+description: Semantic tokens instead of fixed colours, the classes for components, the checks for contrast, and the steps for a new theme.
+keywords: [design tokens, theme, css, tailwind, contrast, data-theme, data-mode, new theme]
+related: [themes/overview, developer/internationalization, developer/testing]
+---
+
+A component describes what something *is*, and the theme decides how it looks. This is why one page works in six themes with two modes each.
+
+## How a theme is switched on
+
+Two attributes on the same element:
+
+```html
+<html data-theme="blush" data-mode="system">
+```
+
+`data-mode` is `light`, `dark` or `system`. On `<html>` they dress the whole page, on another element only this part. The preview cards use this.
+
+## Tokens instead of values
+
+| Need | Classes |
+| --- | --- |
+| Ground and text | `bg-background`, `bg-surface`, `bg-raised`, `text-ink`, `text-secondary`, `text-muted` |
+| Main action | `bg-primary text-on-primary`, or `Button look="primary"` |
+| Chosen one of several | `bg-selected text-on-selected` |
+| Lines | `border-line`, `border-line-strong`, `ring-control` |
+| Corners | `rounded-card`, `rounded-button`, `rounded-input`, `rounded-image`, `rounded-dialog`, `rounded-sheet`, `rounded-badge` |
+| Shadows | `shadow-card`, `shadow-button`, `shadow-dialog`, `shadow-image`, `shadow-navigation` |
+| Type | `type-display`, `type-heading`, `type-button`, `type-navigation`, `type-name`, `type-label` |
+| Pictures of clothes | `bg-tile text-on-tile`, light in both modes, so that black clothes stay visible |
+
+```tsx
+// Right: works in every theme
+<div className="rounded-card border border-line bg-surface text-ink" />
+
+// Refused by the check: knows a colour, a mode and a corner
+<div className="rounded-lg bg-zinc-900 dark:text-white" />
+```
+
+`node ci/check-code.mjs` refuses theme names, `dark:` classes, free colours, and the corners, shadows and fonts of Tailwind in `app/` and `components/`.
+
+## Rules for the interface
+
+- Text has a contrast of at least 4.5:1, edges of controls and the focus 3:1.
+- Every control works with the keyboard and has a visible focus.
+- Colour is never the only sign. Add an icon, a text or an outline.
+- With reduced motion, nothing moves.
+- Photos of clothes are never coloured or filtered.
+- Check each visible change in NOISE dark, one light theme and one with round corners, on a phone and a desktop.
+
+## Add a theme
+
+1. Create `themes/<id>/config.ts` with id, name, default mode, preview colours and fonts.
+2. Copy `themes/pure/theme.css`, change the selector to `[data-theme="<id>"]` and the values. One line serves both modes:
+
+   ```css
+   --primary: light-dark(#ba376b, #ff99bf);
+   ```
+
+3. Enter the theme in `themes/registry.ts` and its CSS file in `themes/index.css`.
+4. Add the subtitle and description to both message files.
+5. Run the checks until they pass:
+
+   ```bash title="Terminal"
+   pnpm themes:validate
+   pnpm themes:contrast
+   ```
+
+6. Create the reference pictures and look at each one.
+
+No component needs a change. Note: the CSS budget of a page is used up with six themes. A seventh needs a decision by the project first, so please open an issue before you begin.
+
+The complete rules are in [`docs/design`](https://github.com/OutfitNoise/OUTFITNOISE/tree/main/docs/design) of the repository.

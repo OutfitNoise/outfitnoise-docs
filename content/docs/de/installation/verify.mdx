@@ -1,0 +1,59 @@
+---
+title: Deine Installation prüfen
+description: Zehn Prüfungen in fünf Minuten. Danach weißt du, dass Anmeldung, Fotos, Schlüssel, Updates und Backups wirklich funktionieren.
+keywords: [Health-Check, Test, prüfen, Checkliste, api/health]
+related: [troubleshooting/health-check, maintenance/backup, security/hardening]
+---
+
+Ein grüner Container beweist nur, dass die App gestartet ist. Geh diese Liste nach der Installation, nach einem Umzug und nach einem großen Update einmal durch.
+
+## Von außen
+
+| Prüfung | Das solltest du sehen |
+| --- | --- |
+| `https://deine-domain/api/health` öffnen | `{"ok":true}` |
+| `http://deine-domain` öffnen | Du landest bei `https://` |
+| Das Schloss in der Adresszeile | Ein gültiges Zertifikat |
+| `http://deine-domain:3000` aus einem anderen Netz öffnen | Keine Antwort. Der Port der App darf aus dem Internet nicht erreichbar sein |
+
+`/api/health` stellt der Datenbank eine kurze Frage. Antwortet sie nicht, ist das Ergebnis `{"ok":false}` mit dem Status 503.
+
+## In der App
+
+1. Melde dich ab und wieder an. Erstell dann unter <NavPath path="Einstellungen > Einladungen" /> eine Einladung und sieh dir den Link an: Er muss mit deiner Adresse beginnen. Das beweist, dass <EnvVar name="BETTER_AUTH_URL" /> stimmt. Zieh die Einladung danach zurück.
+2. Füge ein Teil mit Foto hinzu, lade die Seite neu und öffne das Foto. Das beweist, dass Speicher und Foto-Schlüssel funktionieren.
+3. Öffne <NavPath path="Einstellungen > Allgemein" />. Unter **Über OUTFITNOISE** steht die installierte Version. Beim Betreiber fragt der Server auch GitHub, ob es eine neuere gibt.
+4. Such unter <NavPath path="Einstellungen > Alltag & Stil" /> nach deinem Ort. Erscheinen Orte, erreicht der Server das Internet.
+5. Mit KI-Anbieter: <NavPath path="Einstellungen > KI > Verbindung testen" />.
+6. Mit eingerichteter E-Mail: Melde dich ab, wähle **Passwort vergessen?** und warte auf die Mail.
+
+## Auf dem Server
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+```bash title="Terminal"
+docker compose ps -a
+```
+
+`garderobe` und `postgresql` sind `healthy`, `migrate` ist `Exited (0)`.
+
+</Tab>
+<Tab>
+
+Der Dienst zeigt `garderobe` und `postgresql` als **Running (healthy)**. `migrate` ist **Exited**, und das ist richtig: Es arbeitet nur beim Start.
+
+</Tab>
+</Tabs>
+
+Starte zum Schluss den Server einmal neu und öffne die App wieder. Mach dann ein [Backup](/maintenance/backup) und prüfe es:
+
+```bash title="Terminal"
+(cd /backup/outfitnoise-2026-12-28 && sha256sum -c SHA256SUMS)
+```
+
+Jede Zeile muss mit `OK` enden.
+
+## Wenn eine Prüfung scheitert
+
+Die [Fehlersuche](/troubleshooting) beginnt mit dem, was du siehst, und führt zur Ursache.

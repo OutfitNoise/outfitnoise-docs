@@ -1,0 +1,64 @@
+---
+title: Sicherheit im Überblick
+description: Welcher Schutz eingebaut ist, wogegen er hilft und wovor die App dich nicht schützen kann.
+keywords: [Sicherheit, Row Level Security, CSP, SSRF, Rate-Limit, Bedrohungen, Audit]
+related: [security/encryption, security/hardening, security/data-protection, community/report]
+---
+
+Diese Seite beschreibt, was der Code tut. Sie ist kein Zertifikat: Eine unabhängige Sicherheitsprüfung hat es nicht gegeben.
+
+## Was wovor schützt
+
+| Schutz | Gegen |
+| --- | --- |
+| Keine offene Registrierung. Einrichtungscode und Einladungen gelten einmal | Fremde auf deinem Server |
+| Row Level Security in PostgreSQL, auch für den Eigentümer der Tabellen erzwungen | Einen Fehler im Code, der vergisst zu fragen, wem ein Teil gehört |
+| Zwei getrennte Datenbankrollen. Nur der Job `migrate` bekommt den Administrator | Einen Fehler, der alles erreicht |
+| Fotos und API-Keys sind verschlüsselt und an eine Person gebunden | Ein kopiertes Volume, ein gestohlenes Backup |
+| Grenzen für Anmeldung, Registrierung und KI | Erratene Passwörter, ungewollte Kosten |
+| Jede Adresse, die eine Person, ein Shop oder ein Anbieter nennt, wird vor der Anfrage geprüft | Anfragen in dein eigenes Netz |
+| Strenge Regeln für Skripte (Content Security Policy), keine fremden Skripte, kein Einbetten in andere Seiten | Eingeschleuste Skripte, Tricks mit unsichtbaren Rahmen |
+| Bei jeder Änderung wird die Herkunft geprüft. Cookies sind für Skripte nicht lesbar | Aktionen, die eine andere Website in deinem Namen auslöst |
+| Der Container läuft als normaler Benutzer ohne besondere Rechte | Schaden nach einem Einbruch |
+| Hochgeladene Bilder werden dekodiert und neu geschrieben. Metadaten wie der Ort werden entfernt | Präparierte Dateien, versteckte Standorte |
+| Antworten der KI werden geprüft. Teile, die es nicht gibt oder die dir nicht gehören, fliegen raus | Erfundene oder manipulierte Antworten |
+
+## Jede Person sieht nur ihren eigenen Closet
+
+Jede Anfrage geht durch drei Tore:
+
+<Diagram caption="Auch wenn der Code eine Bedingung vergisst, zeigt die Datenbank nur die Zeilen dieser Person.">
+
+```mermaid
+flowchart LR
+  R[Anfrage mit Cookie] --> S[Anmeldung wird geprüft]
+  S --> T[Transaktion bekommt die Id der Person]
+  T --> P[PostgreSQL zeigt nur passende Zeilen]
+```
+
+</Diagram>
+
+Es gibt keine Ansicht, in der der Betreiber fremde Kleiderschränke sieht. Eingeladene sehen einander nicht.
+
+## Wovor sie nicht schützt
+
+- **Vor dem Betreiber des Servers.** Wer den Server beherrscht, hat die Schlüssel und die Daten. Nutze nur eine Installation, deren Betreiber du vertraust.
+- **Vor einem vollständig übernommenen Server.** Die Schlüssel liegen im laufenden Container.
+- **Vor einem schwachen Passwort.** Einen zweiten Faktor gibt es in der App nicht. Nimm ein langes Passwort aus einem Passwortmanager.
+- **Vor deinem KI-Anbieter.** Was er mit deinen Daten macht, hängt von seinen Regeln ab, siehe [Datenschutz und Kosten](/ai/privacy-costs).
+- **Vor alter Software.** Nur die neueste stabile Version bekommt Sicherheitsreparaturen.
+
+## Die Grenzen bei der Anmeldung
+
+| Aktion | Grenze |
+| --- | --- |
+| Anmelden | 5 Versuche pro Minute für eine E-Mail-Adresse, 10 für eine Internetadresse |
+| Konto anlegen | 10 Versuche in 10 Minuten |
+| Link für ein neues Passwort anfordern | 3 in 5 Minuten |
+| Passwort ändern | 5 pro Minute |
+
+Ein Passwort hat 10 bis 128 Zeichen. Eine Anmeldung gilt 30 Tage und verlängert sich, solange du die App benutzt. Setzt du dein Passwort zurück, enden alle Anmeldungen auf anderen Geräten.
+
+## Weiter
+
+[Verschlüsselung](/security/encryption), [Datenschutz](/security/data-protection), [Checkliste für Betreiber](/security/hardening). Hast du eine Sicherheitslücke gefunden? Bitte [melde sie vertraulich](/community/report).

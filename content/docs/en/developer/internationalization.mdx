@@ -1,0 +1,60 @@
+---
+title: Internationalization
+description: How the app handles its two languages, how to add a text correctly, and what is necessary for a further language.
+keywords: [i18n, translation, messages, en.json, de.json, use-intl, icu, new language]
+related: [developer/design-system, community/contributing, user-guide/settings-account]
+---
+
+English is the source and the fallback, German is complete. The app uses `use-intl` with ICU messages. There is exactly **one file per language**: `messages/en.json` and `messages/de.json`.
+
+## Add a text
+
+1. Add the key with the English text to `messages/en.json`.
+2. Add the same key with the German text to `messages/de.json`, with the same placeholders. German uses the informal “du”.
+3. Use it. Always write the complete key, so that a text search finds it:
+
+   ```tsx
+   // Server Component
+   const t = await getT();
+   <h1>{t("wardrobe.first.title")}</h1>
+
+   // Client Component
+   const t = useT();
+   <Button aria-label={t("common.close")}>{t("common.done")}</Button>
+   ```
+
+4. Run `pnpm i18n:check`.
+
+A client component gets only the areas that its page names: `<Localized use={["wardrobe"]}>`. The complete files never reach the browser.
+
+## Rules
+
+- Name a key after its meaning, not after its words: `outfits.critique.send`, not `sendAndRate`.
+- Whole sentences only. Never put a sentence together from parts, because other languages have another order.
+- Numbers and plural in ICU: `{count, plural, one {# piece} other {# pieces}}`.
+- Also translate errors and labels for screen readers.
+- Never store a translated word. The database contains ids such as `dark_green`.
+- Texts of people keep their language.
+- The brand names OUTFITNOISE, Noise AI and Style DNA stay as they are.
+
+## Which language applies
+
+The first one in this list that names a supported language: the account, the cookie of the language switcher, `?lang=` of an invitation, the languages of the browser, English.
+
+Region, date format, units and time zone are separate settings. Somebody can read English and use Swiss dates.
+
+## Answers of the AI
+
+The instructions to the model are English. The language of the answer is a parameter. If you add a prompt whose answer a person reads, pass it on. Colours, materials and occasions come back as ids.
+
+## Add a language
+
+Example for French:
+
+1. One line in `LOCALES` in `i18n/config.ts`
+2. Copy `messages/en.json` to `messages/fr.json` and translate everything
+3. Add the file in `i18n/messages.ts`. TypeScript reports an error until this is done
+4. Copy and translate `public/offline.html` to `public/offline.fr.html`
+5. `pnpm i18n:check`, then look at the app at a width of 320 px too
+
+Only a complete language is accepted. Nothing in the database has to change. The [details](https://github.com/OutfitNoise/OUTFITNOISE/blob/main/docs/development/internationalization.md) are in the repository.

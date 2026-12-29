@@ -1,0 +1,20 @@
+{
+  "title": "Dokumentation",
+  "pages": [
+    "getting-started",
+    "installation",
+    "user-guide",
+    "wardrobe",
+    "outfits",
+    "ai",
+    "themes",
+    "administration",
+    "configuration",
+    "maintenance",
+    "security",
+    "troubleshooting",
+    "developer",
+    "community",
+    "reference"
+  ]
+}

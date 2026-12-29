@@ -1,0 +1,68 @@
+---
+title: Pipeline und Releases
+description: Was GitHub Actions bei jeder Änderung prüft, wie du dieselben Jobs auf deinem Computer ausführst und wie aus einer getesteten Version ein Release wird.
+keywords: [CI, github actions, Pipeline, Release, Merge Gate, ghcr, Coverage, veröffentlichen]
+related: [developer/testing, community/contributing, maintenance/updates]
+---
+
+Es gibt eine Liste von Befehlen für GitHub und für deinen Computer. Jeder Job in GitHub ruft nur `node ci/run.mjs <job>` auf.
+
+## Die Jobs
+
+<Diagram caption="Jeder Pfeil wartet, bis alles davor grün ist. Auch ein übersprungener oder abgebrochener Job sperrt.">
+
+```mermaid
+flowchart LR
+  V[validate] --> Q[quality]
+  V --> S[security]
+  Q --> T["unit, database, integration"]
+  S --> T
+  T --> C[coverage]
+  C --> B[build]
+  B --> E["e2e, visual, a11y, performance"]
+  E --> I[image]
+  I --> M["smoke, scan"]
+  M --> G[Merge Gate]
+```
+
+</Diagram>
+
+| Job | Prüft |
+| --- | --- |
+| validate | Dateien, veröffentlichte Migrationen, beide Compose-Dateien, Skripte, Workflows |
+| quality | ESLint, Typen, unbenutzten Code, Design-Tokens, Sprachen, Dokumente |
+| security | Geheime Werte, Abhängigkeiten, Lizenzen, Muster im Code |
+| unit, database, integration | Tests mit Coverage |
+| build | Ein Produktions-Build. Alle späteren Jobs nutzen genau diesen |
+| e2e, visual, a11y, performance | Die fertige App im Browser |
+| image, smoke, scan | Das Image, beide Installationen, Backup und Wiederherstellung, Sicherheitslücken |
+
+## Auf deinem Computer
+
+```bash title="Terminal"
+pnpm ci:quick
+node ci/run.mjs unit
+pnpm ci:full
+```
+
+Der erste Befehl ist die schnelle Prüfung, der zweite ein einzelner Job, der dritte alles. `ci:full` braucht Docker und etwa 30 Minuten. Berichte liegen in `reports/ci/`.
+
+## Regeln für die Pipeline
+
+- Kein `continue-on-error`, keine übersprungenen Tests, keine festen Wartezeiten.
+- Grenzen für Coverage und Geschwindigkeit dürfen nur strenger werden.
+- Die Pipeline aktualisiert nie Referenzbilder. Das machst du mit Absicht, siehst dir jedes Bild an und nennst den Grund.
+- Ausnahmen für Sicherheitsfunde stehen in `ci/exceptions.json`, mit Grund und Enddatum.
+- Ein neues Paket muss mindestens 7 Tage alt sein.
+
+## So entsteht ein Release
+
+Ein Push auf `main` veröffentlicht nichts. Der Maintainer macht diese Schritte:
+
+1. Die Einträge in `CHANGELOG.md` zur neuen Version verschieben und `.github/release-notes/<version>.md` auf Englisch und Deutsch schreiben.
+2. Den Tag `v1.2.3` auf einem Commit von `main` setzen. Der Workflow „Test release“ führt alles noch einmal aus, mit mehr Browsern und Größen, und hebt das Image auf.
+3. Ist er grün, den Workflow **Publish release** von Hand starten. Er veröffentlicht genau das getestete Image und baut nichts neu.
+
+Das Image bekommt die Version und `sha-<commit>` als Tags. `latest` wandert nur mit stabilen Versionen und nur vorwärts. Veröffentlichte Tags werden nie überschrieben.
+
+Alles im Detail: [`docs/development/ci-cd.md`](https://github.com/OutfitNoise/OUTFITNOISE/blob/main/docs/development/ci-cd.md) und [`release-process.md`](https://github.com/OutfitNoise/OUTFITNOISE/blob/main/docs/development/release-process.md).

@@ -1,0 +1,62 @@
+---
+title: Probleme nach einem Update
+description: Die alte Version läuft noch, migrate scheitert, die App sieht nach dem Update kaputt aus, oder du musst zurück. Sichere Schritte in der richtigen Reihenfolge.
+keywords: [Update fehlgeschlagen, alte Version, latest, Rollback, migrate, Service Worker, Cache]
+related: [maintenance/updates, maintenance/migrations, maintenance/restore]
+---
+
+## Die alte Version läuft noch
+
+**Anzeichen:** <NavPath path="Einstellungen > Allgemein" /> zeigt die alte Nummer.
+
+**Diagnose:** Vergleich das Image des Containers mit dem auf dem Server:
+
+```bash title="Terminal"
+docker compose images garderobe
+docker compose exec garderobe printenv APP_VERSION
+```
+
+**Mögliche Ursachen und Lösungen:**
+
+| Ursache | Lösung |
+| --- | --- |
+| Das Image wurde nicht geladen | `docker compose pull`, dann `docker compose up -d --wait`. In Coolify: **Pull latest and restart** |
+| `restart` statt `up` | `docker compose restart` behält den alten Container |
+| In <EnvVar name="GARDEROBE_IMAGE" /> steht eine feste Nummer oder ein Digest | Ändere sie |
+| Der Browser zeigt eine alte Seite | Schließ die App ganz und öffne sie neu |
+
+**Prüfung:** `APP_VERSION` ist die neue Nummer.
+
+## Nach dem Update startet die App nicht
+
+**Diagnose:** Sieh zuerst nach `migrate`, denn die App wartet darauf:
+
+```bash title="Terminal"
+docker compose ps -a
+docker compose logs migrate
+```
+
+| `migrate` | Was tun |
+| --- | --- |
+| `Exited (1)` | Die Migration ist gescheitert und wurde zurückgenommen. Geh zur alten Version zurück und [melde es](/community/report) |
+| `Exited (0)`, aber `garderobe` ist nicht gesund | Lies das Log von `garderobe`: [Startprobleme](/troubleshooting/startup) |
+
+## Zurückgehen
+
+1. Trag die alte Version in <EnvVar name="GARDEROBE_IMAGE" /> ein, mit Nummer, zum Beispiel `ghcr.io/outfitnoise/outfitnoise:0.8.0`.
+2. `docker compose up -d --wait`
+3. Hat die neue Version [die Datenbank geändert](/maintenance/updates), spiel das Backup von vor dem Update ein.
+
+Eine ältere App auf einer neueren Datenbank meldet `{"ok":true}`, wenn sie ihre eigene letzte Migration findet. Das beweist nicht, dass alles passt. Nach einer Version mit „Backup nötig“ in der Tabelle spielst du das Backup ein.
+
+<Callout type="danger" title="Datenverlust">Eine Wiederherstellung entfernt alles, was nach dem Backup eingetragen wurde.</Callout>
+
+## Eine Seite sieht kaputt oder leer aus
+
+**Ursache:** Der Browser mischt alte und neue Dateien, zum Beispiel weil die App während des Updates offen war.
+
+**Lösung:** Schließ alle Fenster der App und öffne sie neu. Auf dem Handy beendest du die installierte App ganz. Hilft das nicht, lösch im Browser die Websitedaten für diese Adresse. Dein Closet liegt auf dem Server und bleibt.
+
+## Ob es eine neuere Version gibt, konnte der Server gerade nicht prüfen.
+
+Siehst du das in den Einstellungen, erreicht der Server GitHub nicht, oder GitHub begrenzt die Anfragen. Für die App hat das keine Folgen. Sie fragt frühestens nach 15 Minuten wieder. Im Log steht `update check failed`.

@@ -1,0 +1,53 @@
+---
+title: Groq
+description: Fast answers for text and pictures. Which models understand pictures, why one switch should stay off, and how to set a spending limit.
+keywords: [groq, qwen, gpt-oss, fast, console.groq.com, vision, spend limit]
+related: [ai/connect, ai/choose-models, ai/privacy-costs]
+---
+
+Groq is known for fast answers. This helps with looks and with Noise AI. Online search and background removal with AI do not work with it.
+
+| | |
+| --- | --- |
+| Base URL | `https://api.groq.com/openai/v1` |
+| Key starts with | `gsk_` |
+| Payment | Free level with limits, or by use |
+
+Groq and Grok are different things. Grok is a model of another company.
+
+## Create a key
+
+1. Sign in to the [Groq console](https://console.groq.com/).
+2. Create a key under **API Keys** and copy it at once.
+3. With a paid account, set a [spend limit](https://console.groq.com/docs/spend-limits) under **Settings → Billing → Limits**. According to Groq, it works with a delay of 10 to 15 minutes.
+
+Then go on with [step 2 of the connection](/ai/connect).
+
+## Which models
+
+Checked in the [Groq documentation](https://console.groq.com/docs/models) on 28 December 2026:
+
+| Field in the app | Example | Note |
+| --- | --- | --- |
+| Model for pictures | `qwen/qwen3.8-27b` | At most 3 pictures per request |
+| Model for text | `openai/gpt-oss-120b`, faster: `openai/gpt-oss-20b` | Do not understand pictures |
+
+<Callout type="important" title="Leave “Let the AI see your pieces” off">For looks with pictures, the app sends up to five sheets with 20 pieces each. The model for pictures above accepts only three. With more than about 60 available pieces, the request can fail. Without this switch, the model for text chooses the looks from the descriptions, and there is no such limit.</Callout>
+
+Recognising pieces and rating outfits needs one picture per request, so it is not affected.
+
+## Your data
+
+Groq says that it does not keep content by default, but can keep logs for up to 30 days against abuse or for reliability. You can change this in the console under **Data Controls**. [Your data at Groq](https://console.groq.com/docs/your-data)
+
+## Problems
+
+| Message in the app | At Groq this usually means |
+| --- | --- |
+| The provider’s limit or credit is used up. | The free level has strict limits per minute and per day. Wait or change the level |
+| This model does not process images. | One of the `gpt-oss` models is in the field for pictures |
+| The provider does not know this model or address. | Groq removes models quite often. Load the models again |
+
+## Prices
+
+[Official price list](https://groq.com/pricing)

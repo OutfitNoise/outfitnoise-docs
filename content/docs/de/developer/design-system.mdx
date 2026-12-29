@@ -1,0 +1,74 @@
+---
+title: Designsystem und Themes
+description: Semantische Tokens statt fester Farben, die Klassen für Komponenten, die Prüfungen für Kontrast und die Schritte zu einem neuen Theme.
+keywords: [Design-Tokens, Theme, css, tailwind, Kontrast, data-theme, data-mode, neues Theme]
+related: [themes/overview, developer/internationalization, developer/testing]
+---
+
+Eine Komponente beschreibt, was etwas *ist*, und das Theme entscheidet, wie es aussieht. Darum funktioniert eine Seite in sechs Themes mit je zwei Modi.
+
+## So wird ein Theme eingeschaltet
+
+Zwei Attribute am selben Element:
+
+```html
+<html data-theme="blush" data-mode="system">
+```
+
+`data-mode` ist `light`, `dark` oder `system`. Auf `<html>` kleiden sie die ganze Seite ein, auf einem anderen Element nur diesen Teil. Die Vorschaukarten nutzen das.
+
+## Tokens statt Werte
+
+| Bedarf | Klassen |
+| --- | --- |
+| Grund und Text | `bg-background`, `bg-surface`, `bg-raised`, `text-ink`, `text-secondary`, `text-muted` |
+| Wichtigste Aktion | `bg-primary text-on-primary` oder `Button look="primary"` |
+| Das Gewählte von mehreren | `bg-selected text-on-selected` |
+| Linien | `border-line`, `border-line-strong`, `ring-control` |
+| Ecken | `rounded-card`, `rounded-button`, `rounded-input`, `rounded-image`, `rounded-dialog`, `rounded-sheet`, `rounded-badge` |
+| Schatten | `shadow-card`, `shadow-button`, `shadow-dialog`, `shadow-image`, `shadow-navigation` |
+| Schrift | `type-display`, `type-heading`, `type-button`, `type-navigation`, `type-name`, `type-label` |
+| Bilder von Kleidung | `bg-tile text-on-tile`, in beiden Modi hell, damit schwarze Kleidung sichtbar bleibt |
+
+```tsx
+// Richtig: funktioniert in jedem Theme
+<div className="rounded-card border border-line bg-surface text-ink" />
+
+// Lehnt die Prüfung ab: kennt eine Farbe, einen Modus und eine Ecke
+<div className="rounded-lg bg-zinc-900 dark:text-white" />
+```
+
+`node ci/check-code.mjs` lehnt in `app/` und `components/` Theme-Namen, `dark:`-Klassen, freie Farben und die Ecken, Schatten und Schriften von Tailwind ab.
+
+## Regeln für die Oberfläche
+
+- Text hat einen Kontrast von mindestens 4,5:1, Kanten von Bedienelementen und der Fokus 3:1.
+- Jedes Bedienelement funktioniert mit der Tastatur und hat einen sichtbaren Fokus.
+- Farbe ist nie das einzige Zeichen. Ergänze ein Symbol, einen Text oder einen Umriss.
+- Bei reduzierter Bewegung bewegt sich nichts.
+- Fotos von Kleidung werden nie eingefärbt oder gefiltert.
+- Prüf jede sichtbare Änderung in NOISE dunkel, einem hellen Theme und einem mit runden Ecken, auf Handy und Desktop.
+
+## Ein Theme hinzufügen
+
+1. Leg `themes/<id>/config.ts` mit Id, Name, Standardmodus, Vorschaufarben und Schriften an.
+2. Kopier `themes/pure/theme.css`, ändere den Selektor in `[data-theme="<id>"]` und die Werte. Eine Zeile bedient beide Modi:
+
+   ```css
+   --primary: light-dark(#ba376b, #ff99bf);
+   ```
+
+3. Trag das Theme in `themes/registry.ts` ein und seine CSS-Datei in `themes/index.css`.
+4. Ergänze Untertitel und Beschreibung in beiden Sprachdateien.
+5. Führ die Prüfungen aus, bis sie bestehen:
+
+   ```bash title="Terminal"
+   pnpm themes:validate
+   pnpm themes:contrast
+   ```
+
+6. Erzeuge die Referenzbilder und sieh dir jedes an.
+
+Keine Komponente muss sich ändern. Hinweis: Das CSS-Budget einer Seite ist mit sechs Themes ausgeschöpft. Ein siebtes braucht zuerst eine Entscheidung des Projekts, öffne darum bitte vorher ein Issue.
+
+Die vollständigen Regeln stehen in [`docs/design`](https://github.com/OutfitNoise/OUTFITNOISE/tree/main/docs/design) im Repository.

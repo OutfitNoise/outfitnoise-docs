@@ -1,0 +1,66 @@
+---
+title: So arbeitet die KI
+description: Was die KI in OUTFITNOISE macht, was ohne sie geht und was zwischen deinem Tippen und der Antwort passiert.
+keywords: [ki, künstliche Intelligenz, llm, Vision-Modell, Textmodell, openai-kompatibel, ohne KI]
+related: [ai/connect, ai/choose-models, ai/privacy-costs, developer/ai]
+---
+
+OUTFITNOISE hat keine eigene KI und keinen Vertrag mit einem Anbieter. Du bringst deinen eigenen Zugang mit. Der Anbieter schickt die Rechnung an dich, und für deine Daten gelten seine Regeln. Willst du das nicht, funktioniert die App auch ohne KI.
+
+## Mit und ohne
+
+| Funktion | Ohne KI | Mit KI |
+| --- | --- | --- |
+| Teile hinzufügen | Du trägst die Angaben ein | Farbe, Art, Muster und mehr werden vorgeschlagen |
+| Outfit-Foto zu Teilen | Nein | Ja |
+| Looks für heute und morgen | Nach den Regeln der App | Von der KI, wenn du willst |
+| Outfit bauen | Ja, die Regeln ergänzen es | Die KI ergänzt es |
+| Foto beurteilen | Nein | Ja |
+| Noise AI | Nein | Ja |
+| Daten aus einem Shop-Link | Ja | Ja |
+| Produkt online suchen | Nein | Mit OpenAI oder OpenRouter |
+| Hintergrund entfernen | Einfarbige Hintergründe | Auch andere, mit OpenAI oder OpenRouter |
+| Statistik, Planung, Verlauf | Ja | Ja |
+
+## Was bei einer Anfrage passiert
+
+<Diagram caption="Dein Key bleibt auf dem Server. Die Antwort des Modells wird geprüft, bevor du sie siehst.">
+
+```mermaid
+sequenceDiagram
+  participant B as Dein Browser
+  participant S as Dein Server
+  participant P as KI-Anbieter
+  B->>S: Du tippst, zum Beispiel auf Neue Vorschläge
+  S->>S: Anmeldung und Grenze prüfen, Teile und Wetter sammeln
+  S->>P: Frage mit deinem entschlüsselten Key
+  P-->>S: Antwort, Stück für Stück
+  S->>S: Mit dem Closet abgleichen, Erfundenes entfernen
+  S-->>B: Looks erscheinen nacheinander
+```
+
+</Diagram>
+
+1. Dein Browser fragt nur deinen eigenen Server.
+2. Der Server prüft deine [Grenze](/ai/privacy-costs) und sammelt, was die Aufgabe braucht, sonst nichts.
+3. Er prüft die Adresse des Anbieters. Interne Adressen lehnt er ab, außer der Betreiber hat sie erlaubt.
+4. Das Modell antwortet in einer festen Form (JSON). Stimmt die Form nicht, fragt der Server ein zweites Mal.
+5. Der Server vergleicht jedes Teil der Antwort mit deinem Closet und entfernt, was es nicht gibt oder was nicht verfügbar ist.
+
+## Zwei oder drei Modelle
+
+| Modell | Aufgabe |
+| --- | --- |
+| **Für Bilder** (Vision-Modell) | Erkennt Teile, liest Outfit-Fotos, beurteilt sie. Wählt Looks, wenn es deine Teile sehen darf |
+| **Für Text** | Wählt Looks nach Beschreibungen, antwortet in Noise AI, sucht online |
+| **Zum Freistellen** (Bildmodell) | Freiwillig. Stellt schwierige Fotos frei |
+
+Ein Modell, das Bilder versteht, kann die ersten beiden Aufgaben übernehmen. [Modelle wählen](/ai/choose-models)
+
+## Was die KI entscheiden darf
+
+Sie schlägt vor. Sie ändert nie von selbst deinen Closet, deinen Trageverlauf oder dein Profil. Alles, was sie erkennt, gilt als Vorschlag, bis du es bestätigst.
+
+## Wie gut ist sie?
+
+Das hängt vor allem vom Modell ab, das du wählst. Das Projekt prüft jede Version mit einem Test-Anbieter, der feste Antworten gibt. Die Qualität mit echten Modellen wurde nicht systematisch gemessen. Wenn du ein Modell ausprobierst, erzähl auf [Discord](https://discord.gg/TGqtqbKYub) davon.

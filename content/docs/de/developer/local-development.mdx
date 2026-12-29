@@ -1,0 +1,77 @@
+---
+title: Lokale Entwicklung
+description: Starte die App aus dem Quellcode mit einer lokalen Datenbank, einem gezeichneten Demo-Kleiderschrank und einem simulierten KI-Anbieter, der nichts kostet.
+keywords: [Entwicklung, pnpm dev, seed, Demo, Mock-Anbieter, .env.local, mitmachen]
+related: [developer/architecture, developer/testing, community/contributing]
+---
+
+Das ist für die Arbeit am Code. Willst du die App nur benutzen, [installiere sie](/getting-started/quick-start).
+
+## Das brauchst du
+
+- Node.js 24 oder neuer
+- pnpm 11: `npm install -g pnpm@11.4.0`
+- Docker, für die Datenbank und einige Tests
+- Git Bash oder WSL unter Windows, für die Shell-Skripte
+
+## Starten
+
+```bash title="Terminal"
+git clone https://github.com/OutfitNoise/OUTFITNOISE.git
+cd OUTFITNOISE
+pnpm install
+pnpm dev:env
+pnpm dev:db
+pnpm migrate
+pnpm seed
+pnpm dev
+```
+
+| Befehl | Was er tut |
+| --- | --- |
+| `pnpm dev:env` | Schreibt `.env.local` mit zufälligen Werten. Überschreibt nie eine vorhandene Datei |
+| `pnpm dev:db` | Startet PostgreSQL in Docker, nur auf diesem Computer erreichbar, auf Port 54329 |
+| `pnpm migrate` | Legt Tabellen und Rollen an. Auch nötig nach einem Pull mit einer neuen Migration |
+| `pnpm seed` | Legt ein Demo-Konto mit 60 gezeichneten Teilen an |
+| `pnpm dev` | Startet die App unter `http://localhost:3200` |
+
+**Erwartetes Ergebnis:** Melde dich mit `demo@garderobe.test` an. Das Passwort steht in `.data/demo/login.txt`. Willst du stattdessen die erste Einrichtung sehen, lass `pnpm seed` weg und nimm den Wert von `SETUP_TOKEN` aus der `.env.local`.
+
+`.env.local` und `.data/` sind nicht in Git.
+
+## KI ohne Kosten
+
+Die Tests bringen einen simulierten Anbieter mit. Starte ihn auf der Adresse deines Computers im Netz, denn `127.0.0.1` lehnt die App ab:
+
+```bash title="Terminal"
+MOCK_PORT=4010 MOCK_HOST=192.168.1.20 npx tsx tests/support/mock-provider.ts
+```
+
+```ini title=".env.local"
+AI_ALLOWED_PRIVATE_HOSTS=192.168.1.20:4010
+```
+
+Starte die App neu und trag dann unter <NavPath path="Einstellungen > KI" /> die Base-URL `http://192.168.1.20:4010/v1`, einen beliebigen Key und die Modelle `mock-vision` und `mock-text` ein.
+
+## Vor dem Commit
+
+```bash title="Terminal"
+pnpm ci:quick
+```
+
+Das prüft Format, ESLint, Typen, Grenzen im Code, Sprachen, Dokumente und die Unit-Tests der geänderten Dateien. Mehr unter [Tests](/developer/testing).
+
+## Übliche Probleme
+
+| Anzeichen | Lösung |
+| --- | --- |
+| `Missing environment variable …` | `pnpm dev:env` lief nicht, oder die Datei stammt aus einer alten Version. Vergleich mit `.env.example` |
+| `ECONNREFUSED 127.0.0.1:54329` | Die Datenbank läuft nicht: `pnpm dev:db` |
+| `relation "app.…" does not exist` | `pnpm migrate` |
+| Port 3200 ist belegt | Setz in der `.env.local` einen anderen `PORT` und denselben Port in `BETTER_AUTH_URL` |
+
+<Callout type="danger" title="Datenverlust">`docker compose -f compose.dev.yaml down --volumes` löscht die lokale Entwicklungsdatenbank.</Callout>
+
+## Vor einer Änderung lesen
+
+`AGENTS.md` im Repository enthält die verbindlichen Regeln, für Menschen und für KI-Agenten. Für die Oberfläche lies außerdem [Designsystem](/developer/design-system), für Texte [Internationalisierung](/developer/internationalization), für Tabellen [Datenbank](/developer/database).

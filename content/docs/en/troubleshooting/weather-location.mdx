@@ -1,0 +1,59 @@
+---
+title: Problems with weather and place
+description: No weather on Today, a place that is not found, a wrong time zone or a wrong day, and how to check the connection to the outside services.
+keywords: [weather, place, Open-Meteo, Photon, time zone, wrong day, place search is not answering, TZ]
+related: [user-guide/weather-location, configuration/network, security/data-protection]
+---
+
+## Today shows no weather
+
+**Possible causes and solutions:**
+
+| Cause | Solution |
+| --- | --- |
+| No place is chosen | <NavPath path="Settings > Everyday & style > Place for the weather" /> |
+| The server does not reach Open-Meteo | See below |
+| Open-Meteo has a disturbance | Wait. Looks work without weather too |
+
+**Diagnosis:** the log shows `weather refresh failed`. Test the connection from inside of the container:
+
+```bash title="Terminal"
+docker compose exec garderobe node -e "fetch('https://api.open-meteo.com/v1/forecast?latitude=52.5&longitude=13.4&current=temperature_2m').then(r=>console.log(r.status)).catch(e=>console.log(e.cause?.code||e.message))"
+```
+
+`200` means that the connection works. `ENOTFOUND` means that the container has no DNS. A timeout points to a firewall.
+
+**Verification:** after reloading, Today shows temperatures.
+
+## No place found
+
+- Type at least three characters, then wait a moment.
+- Write the town, not only the street. A postcode also works.
+- Try the local spelling, for example `Köln` instead of `Cologne`.
+- Choose a suggestion from the list. Typed text alone is not saved.
+
+If the exact address is not found, choose the nearest town. The weather needs only the approximate position.
+
+## The place search is not answering right now.
+
+**Cause:** the free service Photon is overloaded, or the server does not reach it. The log shows `place search failed`.
+
+**Diagnosis:**
+
+```bash title="Terminal"
+docker compose exec garderobe node -e "fetch('https://photon.komoot.io/api/?q=Berlin&limit=1').then(r=>console.log(r.status)).catch(e=>console.log(e.cause?.code||e.message))"
+```
+
+**Solution:** try it again later. A place that was already chosen keeps working. If it never works, look at the [outgoing connections](/configuration/network).
+
+## The day changes at the wrong time
+
+**Symptoms:** Today shows yesterday or tomorrow, or the greeting does not match the time.
+
+**Cause:** the time zone of the person is wrong. <EnvVar name="TZ" /> is only the time zone of the server and does not replace it.
+
+**Solution:** set it under <NavPath path="Settings > General" />. If you choose a place for the weather, the app sets it for you.
+
+## Fahrenheit, other units
+
+Temperature, sizes, date and time have their own settings under <NavPath path="Settings > General" />. They do not depend on the language.

@@ -1,0 +1,68 @@
+---
+title: Internal API
+description: The routes behind the interface, their answers and error codes. They are internal and can change with each version, except for the health address.
+keywords: [api, routes, endpoints, health, export, ndjson, error codes]
+related: [developer/authentication, reference/errors, maintenance/monitoring]
+---
+
+<Callout type="warning">There is no public API with keys and no promise that these routes stay the same. They serve the app's own interface. Only `/api/health` is meant for other programs.</Callout>
+
+Most changes do not use a route at all, but Server Actions in `app/actions`. Routes exist for files, for long answers and for actions that must run at the same time.
+
+## Routes
+
+All of them except `/api/health` and `/api/auth` need a signed-in person. The writing ones also check the origin.
+
+| Route | Method | Purpose |
+| --- | --- | --- |
+| `/api/health` | GET | State of the installation, without sign-in |
+| `/api/auth/…` | several | Better Auth |
+| `/api/items` | POST | New piece with a photo |
+| `/api/items/[id]/photo` | POST | Replace the photo |
+| `/api/items/[id]/cutout` | POST, PUT | Remove the background with AI, or save a picture that was cut out in the browser |
+| `/api/items/[id]/product` | POST | Take over the picture and details of a shop page |
+| `/api/media/[id]` | GET | A photo, decrypted for its owner |
+| `/api/looks` | POST | AI looks for a day, or complete a look. NDJSON |
+| `/api/outfit-scan`, `/compare` | POST | Recognise pieces on an outfit photo, compare unclear ones |
+| `/api/ratings`, `/api/ratings/[id]/compare` | POST | Rate an outfit photo |
+| `/api/chat` | POST | Message to Noise AI |
+| `/api/inspiration` | POST | Evaluate inspiration pictures |
+| `/api/shop` | POST | Read a shop page |
+| `/api/products/search`, `/compare` | POST | Online search |
+| `/api/places` | POST | Search for a place |
+| `/api/export` | GET | All data of the person as JSON |
+
+## Errors
+
+Every error has the same form. `error` is for people and follows their language. `code` is for programs and never changes with the language:
+
+```json
+{ "error": "The photo is too large. 8 MB are allowed.", "code": "photoTooLarge" }
+```
+
+| Status | Meaning |
+| --- | --- |
+| 400, 422 | The input does not fit |
+| 401 | Not signed in |
+| 403 | Wrong origin |
+| 404 | Does not exist, or belongs to somebody else |
+| 413 | Too large |
+| 429 | A limit is reached |
+| 502 | The AI provider or a shop failed. The code is one from `lib/ai/errors.ts` |
+| 507 | The picture storage is full |
+
+[All messages](/reference/errors)
+
+## Looks as a stream
+
+`/api/looks` answers with one JSON object per line, as soon as a look is complete. The header `X-Accel-Buffering: no` tells nginx not to collect the lines. Test it with your own proxy: if all looks appear at once, the proxy collects them.
+
+Whoever closes the page ends only the transmission. The work goes on, and the result is saved for the day.
+
+## Use the health address
+
+```bash title="Terminal"
+curl -fsS https://clothes.example.org/api/health
+```
+
+`-f` gives an exit code other than 0 with the status 503, so it fits into scripts and monitors. [Logs and monitoring](/maintenance/monitoring)

@@ -1,0 +1,53 @@
+---
+title: Other compatible providers
+description: Which other services can work, how to find the right address, what is different and how to find out in five minutes if a service fits.
+keywords: [openai compatible, own address, base url, chat completions, vllm, litellm, custom provider]
+related: [ai/connect, ai/choose-models, configuration/network]
+---
+
+Many services offer an **OpenAI-compatible** interface. If yours does, OUTFITNOISE can probably use it. The project has not tested these services. “Compatible” often means only the most important part.
+
+## What the service must have
+
+| Necessary | Why |
+| --- | --- |
+| `POST …/chat/completions` with messages in the format of OpenAI | All functions use it |
+| Pictures as a base64 data address in the message | For everything with photos |
+| A key in the header `Authorization: Bearer …`, or none | The app knows no other way to sign in |
+| HTTPS with a valid certificate | Other addresses are refused, unless the operator [released them](/configuration/network) |
+
+| Helpful | Without it |
+| --- | --- |
+| `GET …/models` | You type the name of the model yourself |
+| `response_format` with a JSON schema | The app asks for the form in words. More answers can fail |
+| Streaming | All looks appear at the same time |
+
+The online search and AI background removal work **only** with the addresses of OpenAI and OpenRouter, also if another service offers something similar.
+
+## Find the address
+
+Look in the documentation of the service for “OpenAI compatible” or “base URL”. The address ends before `/chat/completions`:
+
+```text
+In their example:   https://api.example.com/v1/chat/completions
+In OUTFITNOISE:     https://api.example.com/v1
+```
+
+An address with a name, password or parameters (`?key=…`) in it is refused.
+
+## Try it
+
+1. <NavPath path="Settings > AI > Own address" />, enter address and key.
+2. **Load models**. If this fails, choose **Another model …** and type the name.
+3. Save, then **Test connection**. **Text** must work. **Picture** must work if you want to use photos.
+4. Add one piece with a photo. If colour and type are right, looks and rating will most probably work too.
+
+## Your own server software
+
+For example vLLM, llama.cpp or a gateway such as LiteLLM. Release the address with <EnvVar name="AI_ALLOWED_PRIVATE_HOSTS" />, then enter it. Give the model a context of at least 32K.
+
+## What does not work
+
+- Services with another interface, for example only their own library. A gateway in between can translate.
+- Services that need a different header for each request.
+- Subscriptions for a chat website. They contain no API access.

@@ -1,0 +1,69 @@
+---
+title: Speicher und Festplatte
+description: Wo Fotos und Daten liegen, wie viel jede Person speichern darf, wie du den Verbrauch siehst und was du tust, wenn es voll wird.
+keywords: [MEDIA_QUOTA_MB, Speicherplatz, Speichergrenze, Volume, garderobe-media, voll, Kontingent]
+related: [maintenance/backup, maintenance/monitoring, configuration/environment-variables]
+---
+
+| Was | Wo | Wächst mit |
+| --- | --- | --- |
+| Fotos, verschlüsselt | Volume `garderobe-media`, im Container unter `/data/media` | Jedem Bild. Ein Teil kann ein Original und eine freigestellte Version haben |
+| Datenbank | Volume `postgresql-data` | Teilen, Looks, Gesprächen. Meistens klein |
+| Images von Docker | Der Docker-Host | Jedem Update, bis du alte entfernst |
+
+Der Server verkleinert Fotos, bevor er sie speichert. S3 oder einen anderen Cloud-Speicher kann die App nicht benutzen.
+
+## Die Grenze pro Person
+
+<EnvList names={["MEDIA_QUOTA_MB"]} />
+
+Der Standard ist 2048 MB. Die Grenze gilt für alle gleich. Wer sie erreicht, bekommt bei neuen Fotos **Der Bildspeicher ist voll**. Vorhandene bleiben.
+
+```ini title=".env"
+MEDIA_QUOTA_MB=4096
+```
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+In Coolify trägst du den Wert in das Feld mit demselben Namen ein und startest neu. Ein kleinerer Wert löscht nichts, aber wer darüber liegt, kann nichts mehr hinzufügen.
+
+## Sehen, wie viel belegt ist
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+```bash title="Terminal"
+docker compose exec garderobe du -sh /data/media
+docker system df
+df -h /
+```
+
+</Tab>
+<Tab>
+
+```bash title="Terminal"
+docker exec <name des app-containers> du -sh /data/media
+docker system df
+df -h /
+```
+
+</Tab>
+</Tabs>
+
+Der erste Befehl zeigt die Fotos aller Personen zusammen, der zweite, was Docker belegt, der dritte den freien Platz der Festplatte.
+
+## Platz schaffen
+
+1. **Alte Images entfernen.** Nach Updates bleiben die alten Versionen liegen. Das entfernt Images, die kein Container benutzt:
+
+   ```bash title="Terminal"
+   docker image prune -a
+   ```
+
+   Willst du später zu einer alten Version zurück, lädt Docker ihr Image neu.
+2. **Alte Backups** auf einen anderen Rechner verschieben.
+3. **Teile löschen, die du nicht mehr hast.** Ihre Fotos verschwinden mit.
+
+<Callout type="danger">Benutze auf diesem Server nie `docker system prune --volumes` oder `docker volume prune -a`. Sind die Container gestoppt, können diese Befehle die Volumes mit deinen Daten löschen.</Callout>

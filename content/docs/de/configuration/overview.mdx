@@ -1,0 +1,94 @@
+---
+title: So funktioniert die Konfiguration
+description: Wo Einstellungen liegen, wie eine Änderung in der laufenden App ankommt und welche Werte du nie ein zweites Mal erzeugen darfst.
+keywords: [Konfiguration, .env, Umgebungsvariablen, compose, coolify, neu starten]
+related: [configuration/minimal, configuration/environment-variables, configuration/secrets]
+---
+
+Es gibt zwei Arten von Einstellungen, und sie liegen an verschiedenen Orten:
+
+| Art | Wer ändert sie | Wo | Gilt für |
+| --- | --- | --- | --- |
+| Einstellungen der Installation | Der Betreiber | Umgebungsvariablen: `.env` oder Coolify | Alle |
+| Einstellungen einer Person | Jede Person selbst | <NavPath path="Einstellungen" /> in der App | Nur diese Person |
+
+Dieser Abschnitt behandelt die erste Art. Die zweite steht unter [Einstellungen und Konto](/user-guide/settings-account). Es gibt in der App keine Verwaltungsseite, die Umgebungsvariablen ändert.
+
+## Welche Datei zu welcher Installation gehört
+
+| Installation | Die Werte stehen in | Wer erzeugt sie |
+| --- | --- | --- |
+| Docker Compose | `.env` neben der `docker-compose.yml` | `scripts/setup.sh` oder `scripts\setup.ps1` |
+| Coolify | **Configuration → Environment Variables** des Dienstes | Coolify, außer <EnvVar name="GARDEROBE_IMAGE" /> |
+| Lokale Entwicklung | `.env.local` im Ordner des Repositorys | `pnpm dev:env` |
+
+Die Compose-Datei ist die Brücke: Sie nennt jede Variable, die ein Container bekommt. Eine Variable, die dort nicht steht, erreicht die App nie, auch wenn du sie in die `.env` schreibst.
+
+## Einen Wert ändern
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+1. Öffne die `.env` mit einem Editor, zum Beispiel `nano .env`.
+2. Ändere die Zeile oder füge sie hinzu. Eine Zeile pro Variable, ohne Leerzeichen um das `=`.
+3. Starte neu, damit Docker den Container mit dem neuen Wert erzeugt:
+
+   ```bash title="Terminal"
+   docker compose up -d --wait
+   ```
+
+4. Prüfe es. Dieser Befehl zeigt einen Wert des laufenden Containers:
+
+   ```bash title="Terminal"
+   docker compose exec garderobe printenv TZ
+   ```
+
+`docker compose restart` reicht nicht. Es startet den alten Container mit den alten Werten.
+
+</Tab>
+<Tab>
+
+1. Öffne den Dienst, dann **Configuration → Environment Variables**.
+2. Ändere den Wert und speichere.
+3. Drück **Restart** oder **Deploy**. Coolify erzeugt den Container mit dem neuen Wert neu.
+4. Zum Prüfen öffnest du das **Terminal** des Teils `garderobe` und gibst `printenv TZ` ein.
+
+</Tab>
+</Tabs>
+
+<Callout type="security">Nutze `printenv` mit einem Namen. Ohne Namen zeigt der Befehl alle Werte an, auch Schlüssel und Passwörter.</Callout>
+
+## Zeichen, die Ärger machen
+
+| Im Wert | Docker Compose | Coolify |
+| --- | --- | --- |
+| `$` | Schreib `$$` oder setz den ganzen Wert in einfache Anführungszeichen: `'pa$wort'` | Schalte bei der Variable **Is Literal?** ein |
+| `#` nach einem Leerzeichen | Beginnt einen Kommentar. Setz den Wert in Anführungszeichen | Kein Problem |
+| Leerzeichen | Setz den Wert in Anführungszeichen: `MAIL_FROM="OUTFITNOISE <clothes@example.org>"` | Kein Problem |
+| `@`, `:`, `/`, `%` in einem Passwort innerhalb einer Adresse | URL-kodieren, zum Beispiel `%40` für `@` | Genauso |
+
+Die zufälligen Werte des Setup-Skripts und von Coolify enthalten nichts davon.
+
+## Was beim Start passiert
+
+Die App prüft ihre Konfiguration, bevor sie die erste Anfrage annimmt. Fehlt ein Pflichtwert oder hat ein Schlüssel das falsche Format, beendet sie sich und nennt die Variable im Log. Sie ersetzt nie selbst einen Wert und weicht nie auf einen unsicheren aus.
+
+<Diagram caption="Von deiner Eingabe zur laufenden App. Ein Fehler stoppt den Start und ändert keine Daten.">
+
+```mermaid
+flowchart LR
+  E[".env oder Coolify"] --> C[Compose-Datei]
+  C -->|Wert fehlt| X[Compose stoppt]
+  C --> A[App startet]
+  A -->|falsches Format| Y[App stoppt und nennt die Variable]
+  A --> R[Bereit]
+```
+
+</Diagram>
+
+## Weiter
+
+- [Minimale Konfiguration](/configuration/minimal): was du wirklich eintragen musst
+- [Alle Umgebungsvariablen](/configuration/environment-variables): durchsuchbare Referenz
+- [Beispiele](/configuration/examples): vollständige Dateien zum Kopieren
+- [Geheime Werte](/configuration/secrets): erzeugen, aufbewahren, ersetzen

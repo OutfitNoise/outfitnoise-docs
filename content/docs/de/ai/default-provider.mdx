@@ -1,0 +1,66 @@
+---
+title: Einen Anbieter für alle anbieten
+description: Trag als Betreiber einen Key auf dem Server ein, damit Familie oder Freunde die KI ohne eigenen Key nutzen. Mit Kosten, Grenzen und dem Weg zurück.
+keywords: [DEFAULT_AI_ENABLED, DEFAULT_AI_API_KEY, Betreiber, gemeinsamer Key, Familie, Standard-KI]
+related: [ai/privacy-costs, configuration/environment-variables, administration/invitations]
+---
+
+In einer Familie ist es lästig, wenn alle einen eigenen Key brauchen. Du kannst auf dem Server einen Anbieter anbieten. Es bleibt ein **Angebot**: Jede Person wählt ihn in ihren Einstellungen und sieht, wohin ihre Daten gehen. Niemand wird still umgestellt.
+
+<Callout type="warning" title="Du bezahlst alles">Die Grenzen der App gelten pro Person, nicht für alle zusammen. Stell beim Anbieter eine Ausgabengrenze ein und nimm einen Key nur für diesen Zweck.</Callout>
+
+## Die fünf Variablen
+
+<EnvList names={["DEFAULT_AI_ENABLED", "DEFAULT_AI_BASE_URL", "DEFAULT_AI_API_KEY", "DEFAULT_AI_VISION_MODEL", "DEFAULT_AI_TEXT_MODEL"]} />
+
+## Einrichten
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+Füge diese Zeilen in die `.env` ein. Ersetze den Key und auf Wunsch die Modelle:
+
+```ini title=".env"
+DEFAULT_AI_ENABLED=true
+DEFAULT_AI_BASE_URL=https://api.openai.com/v1
+DEFAULT_AI_API_KEY=
+DEFAULT_AI_VISION_MODEL=gpt-6.1-terra
+DEFAULT_AI_TEXT_MODEL=gpt-6.1-terra
+```
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+</Tab>
+<Tab>
+
+Öffne **Configuration → Environment Variables**, füll dieselben fünf Felder aus, speichere und wähle **Restart**.
+
+Enthält der Key ein `$`, schalte bei dieser Variable **Is Literal?** ein.
+
+</Tab>
+</Tabs>
+
+Das Angebot erscheint nur, wenn `DEFAULT_AI_ENABLED` genau `true` ist und die Adresse benutzbar ist. Erscheint es nicht, such im [Log](/maintenance/monitoring) nach `DEFAULT_AI_BASE_URL is not usable`.
+
+## Prüfen
+
+1. Öffne <NavPath path="Einstellungen > KI" />. Ganz oben erscheint **Vom Betreiber bereitgestellt**.
+2. Wähle es, speichere und tippe auf **Verbindung testen**.
+3. Sag den anderen, dass sie es auch wählen können. Neue Personen sehen es schon in der Einrichtung.
+
+## Was Personen damit tun können
+
+- Andere Modelle bei derselben Adresse wählen, ohne eigenen Key.
+- Stattdessen einen eigenen Anbieter eintragen. Dann wird dein Key nicht benutzt.
+- Deinen Key sehen sie nie. Der Browser erfährt nur, dass es ein Angebot gibt.
+
+## Ändern oder beenden
+
+- **Neuer Key oder neues Modell:** Wert ändern und neu starten. Das gilt sofort für alle, die das Angebot nutzen.
+- **Beenden:** `DEFAULT_AI_ENABLED=false` setzen und neu starten. Wer es benutzt hat, sieht dann, dass kein Anbieter eingerichtet ist. Teile, Looks und Gespräche bleiben.
+
+## Wenn es ein Server im eigenen Netz ist
+
+Ist die Adresse dein eigenes [Ollama](/ai/providers/ollama) oder [LM Studio](/ai/providers/lm-studio), setz auch <EnvVar name="AI_ALLOWED_PRIVATE_HOSTS" />. Ohne diese Variable wird die Adresse abgelehnt.

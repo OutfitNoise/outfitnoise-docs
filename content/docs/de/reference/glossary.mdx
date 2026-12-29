@@ -1,0 +1,68 @@
+---
+title: Glossar
+description: Die Wörter der App und des Selbsthostens, in ein, zwei Sätzen erklärt, für alle, die ihnen zum ersten Mal begegnen.
+keywords: [Glossar, Begriffe, Definition, Bedeutung, was ist, Container, Volume, Proxy, Token]
+related: [getting-started/introduction, installation/requirements, ai/how-it-works]
+---
+
+## In der App
+
+| Wort | Bedeutung |
+| --- | --- |
+| **Closet** | Alle deine Teile |
+| **Teil** | Ein Kleidungsstück, ein Paar Schuhe oder ein Accessoire |
+| **Look, Outfit** | Mehrere Teile, die du zusammen trägst. Die App nutzt beide Wörter |
+| **Heute** | Die Seite mit den Looks für heute und morgen |
+| **Noise AI** | Der Name für alles, was in der App eine KI macht, und für die Seite mit der Unterhaltung |
+| **Noise AI Memory** | Sätze über dich, die die KI immer bekommt. Du schreibst, änderst und löschst sie |
+| **Style DNA** | Dein Stilprofil: Antworten auf Fragen und was die App aus deiner Wahl gelernt hat |
+| **Theme** | Das Aussehen der Oberfläche: Farben, Schriften und Ecken. Auf Vorschläge hat es keinen Einfluss |
+| **Freisteller** | Das Teil ohne den Hintergrund des Fotos |
+| **Anlass** | Wofür der Tag ist, zum Beispiel Arbeit oder Sport |
+| **Betreiber** | Die Person mit dem ersten Konto. Lädt andere ein |
+| **Einrichtungscode** | Der Code, mit dem das erste Konto angelegt wird, <EnvVar name="SETUP_TOKEN" /> |
+
+## KI
+
+| Wort | Bedeutung |
+| --- | --- |
+| **Anbieter** | Der Dienst, der das KI-Modell betreibt, zum Beispiel OpenAI, oder dein eigener Computer mit Ollama |
+| **API** | Der Weg, auf dem Programme miteinander sprechen |
+| **API-Key** | Ein geheimer Text, an dem der Anbieter erkennt, wer fragt und wer zahlt |
+| **Base-URL** | Die Adresse der API eines Anbieters, zum Beispiel `https://api.openai.com/v1` |
+| **Modell** | Die KI selbst. Jedes hat einen Namen, eigene Fähigkeiten und Preise |
+| **Vision-Modell** | Ein Modell, das auch Bilder lesen kann |
+| **Token** | Ein Stück eines Wortes. Die meisten Anbieter zählen und rechnen in Tokens ab |
+| **OpenAI-kompatibel** | Ein Dienst, der dieselben Anfragen versteht wie OpenAI. Die App kann alle davon nutzen |
+
+## Betrieb
+
+| Wort | Bedeutung |
+| --- | --- |
+| **Selbsthosten** | Du betreibst ein Programm auf deinem eigenen Server, statt den Dienst einer Firma zu nutzen |
+| **Docker** | Ein Programm, das Anwendungen in Containern startet |
+| **Image** | Das fertige Paket einer Anwendung. Ein Container startet daraus |
+| **Container** | Eine laufende Anwendung, getrennt vom Rest des Servers |
+| **Docker Compose** | Startet mehrere Container zusammen, beschrieben in der Datei `docker-compose.yml` |
+| **Volume** | Der Ort, an dem Docker Daten behält, wenn ein Container ersetzt wird |
+| **Coolify** | Eine Oberfläche im Browser, mit der du Anwendungen auf deinem eigenen Server betreibst |
+| **Umgebungsvariable** | Eine Einstellung mit Name und Wert, die die Anwendung beim Start liest |
+| **`.env`** | Die Datei mit diesen Einstellungen. Sie enthält Geheimnisse |
+| **Domain** | Der Name deines Servers im Internet, zum Beispiel `clothes.example.org` |
+| **DNS** | Das Verzeichnis, das von einer Domain zur Adresse eines Servers führt |
+| **HTTPS** | Die verschlüsselte Verbindung zwischen Browser und Server. Sie braucht ein Zertifikat |
+| **Reverse Proxy** | Ein Programm vor der App, das HTTPS annimmt und Anfragen weitergibt |
+| **Port** | Ein nummerierter Eingang eines Computers, zum Beispiel 443 für HTTPS |
+| **Log** | Die Notizen, die eine Anwendung beim Laufen schreibt |
+| **Health Check** | Ein regelmäßiger Test, ob die Anwendung funktioniert |
+| **Migration** | Eine Änderung am Aufbau der Datenbank, die mit einem Update kommt |
+| **Digest** | Der Fingerabdruck eines Images, `sha256:…`. Er meint immer genau dasselbe Image |
+
+## Sicherheit
+
+| Wort | Bedeutung |
+| --- | --- |
+| **Verschlüsselung** | Daten werden für alle ohne Schlüssel unlesbar |
+| **Row Level Security** | Die Datenbank selbst zeigt jeder Person nur ihre eigenen Zeilen |
+| **Sitzung** | Die Zeit zwischen An- und Abmelden |
+| **Backup** | Eine Kopie der Datenbank und der Fotos, mit der du alles wiederherstellen kannst |

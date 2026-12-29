@@ -1,0 +1,88 @@
+---
+title: Schlüssel wechseln
+description: Ersetze den Schlüssel für API-Keys oder für Fotos, ohne Daten zu verlieren, und was zu tun ist, wenn ein Schlüssel öffentlich wurde.
+keywords: [Schlüsselwechsel, Rotation, ENCRYPTION_KEY_PREVIOUS, ENCRYPTION_KEY_VERSION, MEDIA_ENCRYPTION_KEY_PREVIOUS]
+related: [configuration/secrets, security/encryption, maintenance/backup]
+---
+
+Das brauchst du selten: wenn ein Schlüssel öffentlich geworden sein kann oder jemand, der ihn kannte, nicht mehr dabei ist. Regelmäßig wechseln musst du nicht.
+
+Die Idee: Der neue Schlüssel verschlüsselt ab jetzt alles, der alte bleibt zum Lesen da.
+
+## Den Schlüssel für API-Keys wechseln
+
+<Steps>
+
+### Vorbereiten
+
+Mach ein [Backup](/maintenance/backup). Notier den alten Wert und seine Versionsnummer. Hast du nie gewechselt, ist die Nummer 1.
+
+### Einen neuen Wert erzeugen
+
+```bash title="Terminal"
+openssl rand -base64 32
+```
+
+### Neuen und alten zusammen eintragen
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+```ini title=".env"
+ENCRYPTION_KEY=<neuer Wert>
+ENCRYPTION_KEY_VERSION=2
+ENCRYPTION_KEY_PREVIOUS=1:<alter Wert>
+```
+
+</Tab>
+<Tab>
+
+```ini title="Environment Variables"
+SERVICE_REALBASE64_32_AIKEY=<neuer Wert>
+ENCRYPTION_KEY_VERSION=2
+ENCRYPTION_KEY_PREVIOUS=1:<alter Wert>
+```
+
+</Tab>
+</Tabs>
+
+Der vorherige Schlüssel hat die Form `Nummer:Wert`. Die Nummer ist die Version, die er hatte.
+
+### Neu starten und prüfen
+
+Starte mit `docker compose up -d --wait` oder mit einem Deployment in Coolify. Teste dann einen API-Key unter <NavPath path="Einstellungen > KI" />. **Erwartetes Ergebnis:** Der Test klappt ohne neue Eingabe.
+
+</Steps>
+
+Die App verschlüsselt jeden API-Key bei seiner nächsten Benutzung neu. Haben alle ihre KI einmal benutzt, kannst du <EnvVar name="ENCRYPTION_KEY_PREVIOUS" /> entfernen. Wer sie bis dahin nicht benutzt hat, trägt seinen Key neu ein.
+
+## Den Schlüssel für Fotos wechseln
+
+Dieselben Schritte mit diesen Namen:
+
+| Docker Compose | Coolify |
+| --- | --- |
+| <EnvVar name="MEDIA_ENCRYPTION_KEY" /> | `SERVICE_REALBASE64_32_MEDIAKEY` |
+| <EnvVar name="MEDIA_ENCRYPTION_KEY_VERSION" /> | Derselbe Name |
+| <EnvVar name="MEDIA_ENCRYPTION_KEY_PREVIOUS" /> | Derselbe Name |
+
+<Callout type="danger" title="Alte Fotos werden nicht neu verschlüsselt">Neue Fotos nutzen den neuen Schlüssel, alte behalten den alten. Lass den alten Schlüssel in `MEDIA_ENCRYPTION_KEY_PREVIOUS`, solange es alte Fotos gibt. Es geht nur **ein** vorheriger Schlüssel: Mit einem zweiten Wechsel werden die Fotos des ersten Schlüssels unlesbar.</Callout>
+
+Sichere ab jetzt **beide** Foto-Schlüssel mit ihren Nummern im Passwortmanager.
+
+## Wenn ein Fehler kommt
+
+| Anzeichen | Ursache |
+| --- | --- |
+| Die App startet nicht, im Log steht `must be base64 for exactly 32 bytes` | Es fehlt ein Zeichen, oft das `=` am Ende |
+| `ai key cannot be decrypted` im Log | Der alte Wert oder seine Nummer ist falsch. Die App meldet „Der API-Key fehlt oder wird nicht akzeptiert.“ |
+| Kein altes Foto öffnet sich | <EnvVar name="MEDIA_ENCRYPTION_KEY_PREVIOUS" /> fehlt oder hat die falsche Nummer |
+
+Ein falscher Wert ändert keine Datei. Mit dem richtigen ist alles wieder da.
+
+## Ein Schlüssel wurde öffentlich
+
+1. **Schlüssel zum Verschlüsseln:** Wechsle ihn wie oben. Das schützt neue Daten. Wer den alten Schlüssel **und** eine Kopie der Volumes oder eines Backups hat, kann diese Kopie weiterhin lesen.
+2. **API-Keys der Leute:** Sind der Schlüssel und eine Kopie der Datenbank in fremden Händen, erstellen alle auch bei ihrem KI-Anbieter einen neuen Key und löschen dort den alten.
+3. <EnvVar name="BETTER_AUTH_SECRET" />: Trag einen neuen Wert ein und starte neu. Alle werden abgemeldet, genau das ist der Zweck.
+4. **Key der gemeinsamen KI** (<EnvVar name="DEFAULT_AI_API_KEY" />): Lösch ihn zuerst beim Anbieter, dann trag einen neuen ein.

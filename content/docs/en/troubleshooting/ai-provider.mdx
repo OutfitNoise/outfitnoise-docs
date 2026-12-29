@@ -1,0 +1,122 @@
+---
+title: Problems with the AI provider
+description: What each message about the AI connection means, from a wrong key to a used-up credit, with the cause at the provider and the solution.
+keywords: [api key, unauthorized, "401", "429", rate limit, model not found, blocked address, provider cannot be reached, timeout, AI_ALLOWED_PRIVATE_HOSTS]
+related: [ai/connect, ai/choose-models, ai/providers, troubleshooting/ai-results]
+---
+
+First open <NavPath path="Settings > AI" /> and press **Test connection**. It tests the model for text and the model for pictures separately, so you see which of them fails.
+
+## Find your message
+
+| Message in the app | What happened |
+| --- | --- |
+| No AI provider with a suitable model is set up yet. | [Nothing is set up, or a model is missing](#no-provider-is-set-up) |
+| The API key is missing or not accepted. | [The provider refused the key](#the-api-key-is-missing-or-not-accepted) |
+| The provider’s limit or credit is used up. | [Credit or limit at the provider](#the-limit-or-credit-is-used-up) |
+| The provider does not know this model or address. | [Wrong model or address](#the-provider-does-not-know-this-model) |
+| This model does not process images. | [A text model is in the field for pictures](#this-model-does-not-process-images) |
+| This provider address cannot be used. | [The form of the address](#this-provider-address-cannot-be-used) |
+| This address is in a blocked network. | [A server in your own network](#this-address-is-in-a-blocked-network) |
+| The provider cannot be reached. | [No connection](#the-provider-cannot-be-reached) |
+| The provider did not answer in time. | [Too slow](#the-provider-did-not-answer-in-time) |
+| The provider ended the request with an error. | [An error at the provider](#the-provider-ended-the-request-with-an-error) |
+| The limit for AI requests in OUTFITNOISE is reached. | [The limit of the app](#the-limit-for-ai-requests-in-outfitnoise-is-reached) |
+| This model or provider does not search the web. | Online search works with OpenAI and OpenRouter only |
+| This model does not cut out images. | [Background removal](/wardrobe/pictures) needs an image model that can make transparent pictures |
+
+## No provider is set up
+
+**Solution:** [connect an AI](/ai/connect). If a provider is there, but only one function fails, one of the two models is missing: rating and photos need the **Model for pictures**, Noise AI needs the **Model for text**.
+
+## The API key is missing or not accepted
+
+**Possible causes:** the key was not copied completely, was deleted, belongs to another provider, or has no right for this model. The status at the provider is 401 or 403.
+
+**Diagnosis:** test the key without the app. The command asks for the key and does not show it:
+
+```bash title="Terminal"
+read -rs KEY && curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer $KEY" https://api.openai.com/v1/models; unset KEY
+```
+
+Replace the address with that of your provider. `200` means that the key is fine. `401` means that the provider does not accept it.
+
+**Solution:** create a new key at the provider, enter it, save and test. If the operator changed <EnvVar name="ENCRYPTION_KEY" />, all people have to enter their key again: [Encryption keys](/troubleshooting/encryption).
+
+## The limit or credit is used up
+
+**Possible causes:** a new account has no credit yet, a spending limit is reached, or there were too many requests in a minute. The status is 402 or 429.
+
+**Solution:** look into the account of the provider, under usage or billing. With free levels, wait for a minute or a day. A subscription to a chat, such as ChatGPT Plus, does not include the API.
+
+This is not a limit of OUTFITNOISE. The app has [its own message](#the-limit-for-ai-requests-in-outfitnoise-is-reached) for that.
+
+## The provider does not know this model
+
+**Possible causes:** a typing error, a model that the provider switched off, or a base URL without its last part, usually `/v1`.
+
+**Solution:** press **Load models** and choose from the list. If the list does not load either, compare the base URL with the page of your [provider](/ai/providers). With Ollama, the model must be downloaded first: `ollama list` shows which ones are there.
+
+## This model does not process images
+
+**Solution:** choose a model in the field **Model for pictures** that can read pictures. The page of your [provider](/ai/providers) names examples. The model for text may stay as it is.
+
+## This provider address cannot be used
+
+The app accepts a complete address with `https://`, for example `https://api.openai.com/v1`. It refuses:
+
+- a name or password in the address
+- parameters, for example `?key=…`
+- `http://`, except for a server that the operator allowed
+- an address that redirects to another one
+
+## This address is in a blocked network
+
+**Cause:** the address leads into a private network. The app refuses this by default, so that nobody can read other devices through the server.
+
+**Solution for the operator:** allow exactly this server, then start again:
+
+```ini title=".env"
+AI_ALLOWED_PRIVATE_HOSTS=ollama:11434
+```
+
+The entry must be written exactly as in the base URL: the name with a name, the number with a number. `localhost` and `127.0.0.1` cannot be allowed, because this is the container itself. Use the name of the service or the address of the computer. [Ollama](/ai/providers/ollama), [LM Studio](/ai/providers/lm-studio)
+
+## The provider cannot be reached
+
+**Diagnosis:** ask from inside of the container. Replace the address:
+
+```bash title="Terminal"
+docker compose exec garderobe node -e "fetch('https://api.openai.com/v1/models').then(r=>console.log(r.status)).catch(e=>console.log(e.cause?.code||e.message))"
+```
+
+| Result | Meaning |
+| --- | --- |
+| A number, also `401` | The connection works |
+| `ENOTFOUND` | The name is unknown: typing error or no DNS |
+| `ECONNREFUSED` | The computer answers, but the program does not run or listens only on `127.0.0.1` |
+| `UND_ERR_CONNECT_TIMEOUT` | A firewall blocks the way |
+
+**Solution for a server of your own:** Ollama and LM Studio must listen in the network, not only on their own computer. Both guides show how.
+
+## The provider did not answer in time
+
+The app waits up to two minutes for photos and ratings, 105 seconds for looks and 60 seconds for a message. Then it stops.
+
+**Solution:** choose a faster model. With a model on your own computer, look whether it fits into the memory of the graphics card. For looks, switch off <NavPath path="Settings > AI > Let the AI see your pieces" />.
+
+## The provider ended the request with an error
+
+**Cause:** an answer with the status 500, or another one that the app cannot assign.
+
+**Solution:** wait a few minutes and look at the status page of the provider. If it always happens with one model, try another one. The code is in the [log](/maintenance/monitoring) behind `failed`.
+
+## The limit for AI requests in OUTFITNOISE is reached
+
+**Cause:** the app limits the actions of each person, so that a mistake does not cost much money. For example, 20 ratings per hour and 60 per day.
+
+**Solution:** wait until the hour or the day is over. The numbers are in [Formats and limits](/reference/file-formats-limits). They cannot be changed in the settings.
+
+## Verification
+
+**Test connection** shows “Text: works.” and “Picture: works.”

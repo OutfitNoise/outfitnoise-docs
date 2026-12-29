@@ -1,0 +1,133 @@
+---
+title: Mit Coolify installieren
+description: Vom leeren Projekt in Coolify bis zur laufenden Installation mit Domain, gesicherten Schlüsseln und Update. Coolify erzeugt alle Passwörter selbst.
+keywords: [coolify, docker compose empty, magische Variablen, SERVICE_PASSWORD, SERVICE_REALBASE64, Domain]
+related: [configuration/coolify-variables, getting-started/first-setup, maintenance/updates, troubleshooting/coolify]
+---
+
+Du brauchst ein laufendes Coolify, darin einen Server mit Prozessor von Intel oder AMD und eine Domain, deren DNS-Eintrag auf diesen Server zeigt. Du trägst genau einen Wert selbst ein: das Image. Alles andere erzeugt Coolify.
+
+Die Namen der Knöpfe stammen aus der Dokumentation von Coolify vom Dezember 2026. In einer anderen Version können sie etwas anders heißen.
+
+<Steps>
+
+### Projekt anlegen
+
+Öffne in Coolify **Projects**, wähle **Add** und vergib einen Namen, zum Beispiel `outfitnoise`. Öffne darin die Umgebung `production`.
+
+### Dienst hinzufügen
+
+Wähle **New resource**, dann **Docker Compose Empty**. Das ist eine Ressource vom Typ *Service*: Coolify speichert die Compose-Datei selbst und braucht kein Git-Repository.
+
+### Compose-Datei einfügen
+
+Öffne die [Datei docker-compose.coolify.yml](https://github.com/OutfitNoise/OUTFITNOISE/blob/main/docker-compose.coolify.yml) auf GitHub, kopiere den ganzen Inhalt und füge ihn ein. Speichere.
+
+<Callout type="warning">Nimm die Datei mit `coolify` im Namen. Die normale `docker-compose.yml` erwartet eine Datei `.env` und kennt die Variablen von Coolify nicht.</Callout>
+
+**Erwartetes Ergebnis:** Coolify zeigt drei Teile: `garderobe`, `migrate` und `postgresql`.
+
+### Image eintragen
+
+Öffne **Configuration → Environment Variables** und setze:
+
+```ini
+GARDEROBE_IMAGE=ghcr.io/outfitnoise/outfitnoise:latest
+```
+
+`latest` ist die neueste stabile Version. Willst du jede Version selbst bestimmen, nimm eine Nummer, zum Beispiel `:0.9.0`. [Mehr zu Versionen](/maintenance/updates)
+
+Lass alles, was mit `SERVICE_` beginnt, wie es ist. Lass die übrigen Felder leer, ihre Standards passen.
+
+### Domain setzen
+
+Öffne die Einstellungen des Teils `garderobe` und trag deine Domain mit `https://` in das Feld **Domains** ein:
+
+```text
+https://kleidung.example.org
+```
+
+- Nur `garderobe` bekommt eine Domain. `postgresql` und `migrate` bekommen keine.
+- Den Port kennt Coolify aus dem Namen der Variable `SERVICE_URL_GARDEROBE_3000`. Zeigt das Feld am Ende `:3000`, lass es stehen. Die Adresse im Browser hat keinen Port.
+- Das Zertifikat holt Coolify selbst. Dafür muss der DNS-Eintrag schon auf den Server zeigen.
+
+### Speicher prüfen
+
+Öffne **Configuration → Persistent Storages**. Du musst zwei Volumes sehen: eins endet auf `postgresql-data`, eins auf `garderobe-media`. Sie kommen aus der Compose-Datei. Du musst nichts hinzufügen.
+
+### Deployen
+
+Drück auf **Deploy**. Coolify lädt die Images und startet die Teile nacheinander. `migrate` legt die Tabellen an und endet dann: Der Zustand **Exited** ist richtig.
+
+**Erwartetes Ergebnis:** Nach ein bis drei Minuten sind `garderobe` und `postgresql` **Running (healthy)**.
+
+### Bei Bedarf das Log lesen
+
+Öffne **Logs** und wähle den Teil. Wenn alles stimmt, endet `migrate` mit `schema is up to date` oder einer Liste von `applied …`. Wenn nicht, hilft [Probleme mit Coolify](/troubleshooting/coolify).
+
+### Zustand prüfen
+
+Öffne `https://deine-domain/api/health`. **Erwartetes Ergebnis:** `{"ok":true}`.
+
+### Die zwei Schlüssel jetzt sichern
+
+Kopiere diese zwei Werte aus **Environment Variables** in deinen Passwort-Manager. Ohne sie sind Fotos und API-Keys verloren, auch mit einem Backup.
+
+| Coolify | Schützt |
+| --- | --- |
+| `SERVICE_REALBASE64_32_MEDIAKEY` | Alle Fotos |
+| `SERVICE_REALBASE64_32_AIKEY` | Gespeicherte API-Keys |
+
+### Konto anlegen
+
+Kopiere den Wert von `SERVICE_PASSWORD_64_SETUP`, öffne deine Domain und gib ihn als Einrichtungscode ein. Weiter geht es mit der [ersten Einrichtung](/getting-started/first-setup).
+
+</Steps>
+
+## Welche Werte Coolify erzeugt
+
+Coolify nennt sie magische Variablen. Es erzeugt jeden Wert einmal und behält ihn bei jedem späteren Deployment.
+
+<Diagram caption="Coolify erzeugt zufällige Werte und gibt sie den Containern unter den Namen, die die App kennt.">
+
+```mermaid
+flowchart LR
+  D[Deine Domain] --> U[SERVICE_URL_GARDEROBE_3000]
+  U --> B[BETTER_AUTH_URL]
+  R[Zufällige Werte] --> S["SERVICE_PASSWORD_64_…"]
+  R --> K["SERVICE_REALBASE64_32_…"]
+  S --> P[Passwörter und Einrichtungscode]
+  K --> E[ENCRYPTION_KEY und MEDIA_ENCRYPTION_KEY]
+```
+
+</Diagram>
+
+[Die vollständige Tabelle](/configuration/coolify-variables)
+
+<Callout type="danger" title="Diese Werte nie löschen oder neu erzeugen">Löschst du den Dienst, löscht Coolify die Werte mit. Änderst du `SERVICE_REALBASE64_32_MEDIAKEY`, lässt sich kein Foto mehr lesen, bis der alte Wert zurück ist.</Callout>
+
+## Automatische Deployments
+
+Diese Art von Ressource hat kein Git-Repository, ein Push löst also nichts aus. Hast du den Dienst stattdessen aus dem Git-Repository angelegt, schalte automatische Deployments aus. Sonst startet Coolify Versionen, die nicht fertig sind.
+
+## Aktualisieren
+
+1. [Mach ein Backup](/maintenance/backup). Das Datenbank-Backup von Coolify enthält **keine Fotos**.
+2. Wähle im Menü neben **Restart** den Punkt **Pull latest and restart**. Der einfache Neustart lädt nichts Neues.
+3. Prüfe `https://deine-domain/api/health` und öffne ein Foto.
+
+Mit einer festen Version änderst du vorher die Nummer in `GARDEROBE_IMAGE`. [Aktualisieren und zurückgehen](/maintenance/updates)
+
+## Unterschiede zu Docker Compose
+
+| | Docker Compose | Coolify |
+| --- | --- | --- |
+| Passwörter und Schlüssel | Das Setup-Skript schreibt sie in die `.env` | Coolify erzeugt sie |
+| Adresse | <EnvVar name="BETTER_AUTH_URL" /> in der `.env` | Das Feld **Domains** |
+| HTTPS | Dein eigener Reverse Proxy | Ist dabei |
+| Port | <EnvVar name="GARDEROBE_PORT" /> | Keiner, der Proxy erreicht den Container direkt |
+| Namen der Container | `<ordner>-garderobe-1` | `garderobe-` und ein zufälliger Teil. `docker ps` zeigt sie |
+
+## Quellen
+
+[Docker Compose in Coolify](https://coolify.io/docs/services/configuration/docker-compose), [Umgebungsvariablen in Coolify](https://coolify.io/docs/services/configuration/environment-variables). Der Betreiber des Projekts nutzt OUTFITNOISE auf einem echten Coolify. Die automatischen Tests des Projekts starten dieselbe Compose-Datei ohne Coolify.

@@ -1,0 +1,146 @@
+---
+title: Ollama, on your own server
+description: Run a model yourself so that no photo leaves your network. Container next to the app or on another computer, the release of the address, and enough context.
+keywords: [ollama, local, self-hosted model, gpu, OLLAMA_CONTEXT_LENGTH, AI_ALLOWED_PRIVATE_HOSTS, qwen3-vl, blocked network]
+related: [ai/choose-models, configuration/network, ai/default-provider, troubleshooting/ai-provider]
+---
+
+[Ollama](https://ollama.com/) runs AI models on your own computer. Pictures and texts stay there, and there is no bill. In return, you need suitable hardware, and the answers of small models are weaker.
+
+| | |
+| --- | --- |
+| Base URL, same Compose project | `http://ollama:11434/v1` |
+| Base URL, another computer | `http://<address>:11434/v1` |
+| Key | None. If the field asks for one, enter any word |
+| Works | Recognise, rate, looks, Noise AI. No online search, no AI background removal |
+
+## Is your computer strong enough?
+
+The app waits [120 seconds at most](/ai/choose-models) for an answer about a picture, and 105 seconds for looks. Without a graphics card, most models that understand pictures do not manage this. As an orientation: a graphics card with **at least 12 GB of memory** for a model of about 8 billion parameters with enough context. This is a recommendation, the project has not measured it.
+
+<Steps>
+
+### Start Ollama
+
+<Tabs group="ollama" items={["Next to the app", "On another computer"]}>
+<Tab>
+
+Create `compose.override.yaml` next to `docker-compose.yml`:
+
+```yaml title="compose.override.yaml"
+services:
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    volumes: [ollama:/root/.ollama]
+    environment:
+      OLLAMA_CONTEXT_LENGTH: "32768"
+volumes:
+  ollama:
+```
+
+For an NVIDIA card, install the [NVIDIA Container Toolkit](https://docs.ollama.com/docker) and add to the service:
+
+```yaml
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
+```
+
+In Coolify, add the service to the Compose file of the resource.
+
+</Tab>
+<Tab>
+
+[Install Ollama](https://ollama.com/download). By default, it answers only on its own computer. Set these two environment variables for the Ollama service and start it again ([how to](https://docs.ollama.com/faq)):
+
+```ini
+OLLAMA_HOST=0.0.0.0:11434
+OLLAMA_CONTEXT_LENGTH=32768
+```
+
+<Callout type="security">Ollama has no sign-in. Everybody who reaches the port can use it. Open it only for the server of the app, never to the internet.</Callout>
+
+</Tab>
+</Tabs>
+
+### Release the address in the app
+
+The app refuses addresses in private networks, so that nobody can use it to reach your router. You release exactly one:
+
+<Tabs group="ollama" items={["Next to the app", "On another computer"]}>
+<Tab>
+
+```ini title=".env"
+AI_ALLOWED_PRIVATE_HOSTS=ollama:11434
+```
+
+</Tab>
+<Tab>
+
+```ini title=".env"
+AI_ALLOWED_PRIVATE_HOSTS=192.168.1.30:11434
+```
+
+</Tab>
+</Tabs>
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+`localhost` can never be released. Inside of the container, `localhost` is the container itself, not your server.
+
+### Load a model
+
+It must understand pictures. In the [library](https://ollama.com/search?c=vision), look for the mark **vision**. Example:
+
+```bash title="Terminal"
+docker compose exec ollama ollama pull qwen3-vl:8b
+```
+
+On another computer, leave out `docker compose exec ollama`.
+
+### Enter it in the app
+
+<NavPath path="Settings > AI" />: choose **Ollama**, correct the address if necessary, **Load models**, choose the model in both fields, save and test.
+
+</Steps>
+
+## The context decides
+
+The context is how much a model reads at once. With less than 24 GB of graphics memory, Ollama uses only 4,096 tokens by default ([documentation](https://docs.ollama.com/context-length)). This is too little for your closet: Ollama cuts off the beginning, and the answer is useless. That is why `OLLAMA_CONTEXT_LENGTH` is set above.
+
+Look at it while a request runs:
+
+```bash title="Terminal"
+docker compose exec ollama ollama ps
+```
+
+`CONTEXT` must show your value. `PROCESSOR` should show `100% GPU`. If it shows a part with CPU, the model does not fit into the graphics card and becomes slow. Then choose a smaller model or less context.
+
+## Good to know
+
+- Leave **Let the AI see your pieces** off at first. Up to five picture sheets are a lot for a small model.
+- Ollama unloads a model after some minutes, and the next request waits for the loading. `OLLAMA_KEEP_ALIVE=24h` keeps it in memory.
+- Models with `cloud` in their name do **not** run on your computer, and according to Ollama they do not support structured outputs.
+- To offer it to everybody, use a [default provider](/ai/default-provider).
+
+## Problems
+
+| Message in the app | Cause and solution |
+| --- | --- |
+| This address is in a blocked network. | <EnvVar name="AI_ALLOWED_PRIVATE_HOSTS" /> is missing or different. Name and port must be exactly as in the base URL |
+| The provider cannot be reached. | Ollama does not run, or listens only on its own computer. Test from the container: see below |
+| The provider did not answer in time. | Too slow. Look at `ollama ps`, choose a smaller model |
+| The provider does not know this model or address. | Not loaded yet, or `/v1` is missing at the end of the address |
+| The model’s answer could not be used. | Too little context, or the model is too small |
+
+Test the way from the app to Ollama:
+
+```bash title="Terminal"
+docker compose exec garderobe node -e "fetch('http://ollama:11434/v1/models').then(r=>r.text()).then(console.log,e=>console.log(String(e.cause??e)))"
+```
+
+You should see a list with your model.

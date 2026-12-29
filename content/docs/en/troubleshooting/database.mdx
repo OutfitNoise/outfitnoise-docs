@@ -1,0 +1,78 @@
+---
+title: Database problems
+description: Solutions for password authentication failed, a migration that fails, a full disk and an app that cannot reach PostgreSQL.
+keywords: [password authentication failed, migration failed, ECONNREFUSED, 28P01, no space left on device, postgresql, migrate]
+related: [maintenance/migrations, configuration/secrets, maintenance/restore]
+---
+
+<Callout type="danger">None of these problems is solved by deleting the volume. The volume **is** your data.</Callout>
+
+## password authentication failed
+
+**Symptoms:** `migrate: password authentication failed for user "…"` in the log of `migrate`. The app does not start.
+
+**Cause:** PostgreSQL reads <EnvVar name="POSTGRES_USER" /> and <EnvVar name="POSTGRES_PASSWORD" /> only once, when it creates an empty volume. After that, a new value in the configuration does not match the old one in the database.
+
+**Diagnosis:** was `.env` replaced, or was the service created again?
+
+**Solution:**
+
+1. Enter the old values again, from your backup or your password manager.
+2. If nobody has them any more, set the password in the database to the value from `.env`. See [Change the password of the database administrator](/configuration/secrets). For this, <EnvVar name="POSTGRES_USER" /> must have the old name.
+
+**Verification:** `docker compose up -d --wait`, and `migrate` ends with `schema is up to date`.
+
+If only the app complains, and not `migrate`: start everything again with `docker compose up -d --wait`. `migrate` sets the passwords of the two app roles from the configuration each time.
+
+## A migration fails
+
+**Symptoms:** `migrate: Migration 0016_worn_garments failed: …`
+
+**Effect:** the change of this file was taken back. The app of the new version does not start.
+
+**Solution:** go back to the old version and report the line. The steps are in [Database migrations](/maintenance/migrations).
+
+**Special case:** `… was changed after it was applied` means that the image contains another file than the one that ran in the past. This happens with a self-built image from changed code. Use an official image.
+
+## The app does not reach the database
+
+**Symptoms:** `ECONNREFUSED`, `ENOTFOUND postgresql` or `db pool error` in the log. `/api/health` answers `{"ok":false}`.
+
+**Diagnosis:**
+
+```bash title="Terminal"
+docker compose ps postgresql
+docker compose logs --tail 50 postgresql
+```
+
+| State or log | Solution |
+| --- | --- |
+| `Exited` | Start it: `docker compose up -d --wait` |
+| `No space left on device` | See below |
+| `healthy`, but the app does not find it | Is the app in an additional network? Then it must also stay in the network `default` of the project |
+
+**Verification:** `/api/health` answers `{"ok":true}`.
+
+## The disk is full
+
+**Symptoms:** `could not write to file … No space left on device`. Saving fails everywhere.
+
+**Diagnosis:** `df -h` shows 100 %. `docker system df` shows what Docker uses.
+
+**Solution:** make space without touching volumes. Old images are usually the largest part:
+
+```bash title="Terminal"
+docker image prune -a
+```
+
+Then look for old backups and large logs. After that, start again: `docker compose up -d --wait`.
+
+**Verification:** a new piece can be saved. Set up a [warning for the free space](/maintenance/monitoring).
+
+## Another version of PostgreSQL
+
+**Symptoms:** `database files are incompatible with server` in the log of `postgresql`.
+
+**Cause:** the image of the database was changed, for example from `postgres:16-alpine` to 17. PostgreSQL cannot read the files of another main version.
+
+**Solution:** enter `postgres:16-alpine` again. This is the tested version. The files were not changed.

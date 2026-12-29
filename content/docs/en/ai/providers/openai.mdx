@@ -1,0 +1,58 @@
+---
+title: OpenAI
+description: Create a key at OpenAI, choose models that fit OUTFITNOISE, use online search and background removal, and solve the usual errors.
+keywords: [openai, gpt, gpt-6.1-terra, gpt-image, api key, organization verification, platform.openai.com]
+related: [ai/connect, ai/choose-models, ai/privacy-costs, wardrobe/add-from-shop]
+---
+
+With OpenAI, all AI functions of the app work: pictures, text, online search and background removal.
+
+| | |
+| --- | --- |
+| Base URL | `https://api.openai.com/v1` |
+| Key starts with | `sk-` |
+| Payment | By use. A ChatGPT subscription does not contain it |
+
+## Create a key
+
+1. Sign in to the [platform](https://platform.openai.com/). It has the same account as ChatGPT, but its own billing.
+2. Under **Billing**, add credit or a payment method. Without it, each request is refused.
+3. Under **Limits**, set a budget.
+4. Under **API keys**, create a key only for OUTFITNOISE. Copy it at once, it is shown only one time.
+
+Then go on with [step 2 of the connection](/ai/connect).
+
+## Which models
+
+Checked in the [model list](https://developers.openai.com/api/docs/models) on 28 December 2026:
+
+| Field in the app | Example | Why |
+| --- | --- | --- |
+| Model for pictures | `gpt-6.1-terra` | Understands pictures, supports structured outputs |
+| Model for text | `gpt-6.1-terra`, or `gpt-6-luna` to save money | Structured outputs |
+| Model for background removal | The example that the settings name | Must produce a transparent background |
+
+For the **online search**, use `gpt-6.1-terra` for text. According to OpenAI, `gpt-6-luna` supports tools in this interface only with reasoning switched off, and the app cannot set that.
+
+## Background removal needs a verified organization
+
+OpenAI can require an [organization verification](https://platform.openai.com/settings/organization/general) before it allows its image models. If a background removal fails although the key is right, look there first.
+
+The same can happen with answers that arrive step by step. The app then asks in the normal way, and all looks appear at the same time.
+
+## Your data
+
+OpenAI says that content sent through the API is not used for training unless you agree, and that logs against abuse are kept for up to 30 days. [Data controls of OpenAI](https://developers.openai.com/api/docs/guides/your-data)
+
+## Problems
+
+| Message in the app | At OpenAI this usually means |
+| --- | --- |
+| The API key is missing or not accepted. | Key deleted, or it belongs to a project without access to this model |
+| The provider’s limit or credit is used up. | No credit, budget reached, or too many requests per minute for your level |
+| The provider does not know this model or address. | Typing error, or your account may not use this model |
+| This model does not cut out images. | A text model in the field for background removal, or one without transparent background |
+
+## Prices
+
+[Official price list](https://developers.openai.com/api/docs/pricing). The online search and pictures have prices of their own.

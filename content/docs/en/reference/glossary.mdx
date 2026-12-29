@@ -1,0 +1,68 @@
+---
+title: Glossary
+description: The words of the app and of self-hosting, explained in one or two sentences each, for people who meet them for the first time.
+keywords: [glossary, terms, definition, meaning, what is, container, volume, proxy, token]
+related: [getting-started/introduction, installation/requirements, ai/how-it-works]
+---
+
+## In the app
+
+| Word | Meaning |
+| --- | --- |
+| **Closet** | All your pieces |
+| **Piece** | One item of clothing, a pair of shoes or an accessory |
+| **Look, outfit** | Several pieces that you wear together. The app uses both words |
+| **Today** | The page with the looks for today and tomorrow |
+| **Noise AI** | The name for everything in the app that an AI does, and for the page with the conversation |
+| **Noise AI Memory** | Sentences about you that the AI always gets. You write, change and delete them |
+| **Style DNA** | Your style profile: answers to questions and what the app learned from your choices |
+| **Theme** | The look of the interface: colours, fonts and corners. It has no effect on suggestions |
+| **Cutout** | The piece without the background of the photo |
+| **Occasion** | What the day is for, for example work or sport |
+| **Operator** | The person with the first account. Invites others |
+| **Setup code** | The code with which the first account is created, <EnvVar name="SETUP_TOKEN" /> |
+
+## AI
+
+| Word | Meaning |
+| --- | --- |
+| **Provider** | The service that runs the AI model, for example OpenAI, or your own computer with Ollama |
+| **API** | The way in which programs talk to each other |
+| **API key** | A secret text with which the provider knows who asks and who pays |
+| **Base URL** | The address of the API of a provider, for example `https://api.openai.com/v1` |
+| **Model** | The AI itself. Each one has a name and its own abilities and prices |
+| **Vision model** | A model that can also read images |
+| **Token** | A piece of a word. Most providers count and bill in tokens |
+| **OpenAI-compatible** | A service that understands the same requests as OpenAI. The app can use all of these |
+
+## Operation
+
+| Word | Meaning |
+| --- | --- |
+| **Self-hosting** | You run a program on your own server instead of using the service of a company |
+| **Docker** | A program that starts applications in containers |
+| **Image** | The finished package of an application. A container starts from it |
+| **Container** | A running application, separate from the rest of the server |
+| **Docker Compose** | Starts several containers together, described in the file `docker-compose.yml` |
+| **Volume** | The place in which Docker keeps data when a container is replaced |
+| **Coolify** | An interface in the browser with which you operate applications on your own server |
+| **Environment variable** | A setting with a name and a value that the application reads when it starts |
+| **`.env`** | The file with these settings. It contains secrets |
+| **Domain** | The name of your server on the internet, for example `clothes.example.org` |
+| **DNS** | The directory that leads from a domain to the address of a server |
+| **HTTPS** | The encrypted connection between browser and server. It needs a certificate |
+| **Reverse proxy** | A program in front of the app that receives HTTPS and passes requests on |
+| **Port** | A numbered entrance of a computer, for example 443 for HTTPS |
+| **Log** | The notes that an application writes while it runs |
+| **Health check** | A regular test whether the application works |
+| **Migration** | A change in the structure of the database that comes with an update |
+| **Digest** | The fingerprint of an image, `sha256:…`. It always means exactly the same image |
+
+## Security
+
+| Word | Meaning |
+| --- | --- |
+| **Encryption** | Data becomes unreadable for everybody without the key |
+| **Row level security** | The database itself shows each person only their own rows |
+| **Session** | The time between signing in and signing out |
+| **Backup** | A copy of the database and the photos, with which you can restore everything |

@@ -1,0 +1,88 @@
+---
+title: Formats and limits
+description: File formats, sizes, lengths and how often you can use each function per hour and per day, in one place.
+keywords: [limits, limit, 8 MB, formats, quota, rate limit, per hour, per day, maximum]
+related: [administration/storage, troubleshooting/photos, ai/privacy-costs]
+---
+
+All numbers count for version 0.9.0. Only the storage for photos can be changed, with <EnvVar name="MEDIA_QUOTA_MB" />.
+
+## Photos
+
+| What | Value |
+| --- | --- |
+| Formats | JPEG, PNG, WebP. Others work if your browser can open them |
+| Upload | At most 8 MB and 40 megapixels |
+| Size that is stored | At most 1600 pixels at the longest edge, as WebP |
+| Photos at once | No fixed limit. They go one after the other |
+| Inspiration pictures at once | 6 |
+| Storage per person | 2048 MB, all versions of a photo together |
+
+The browser makes photos smaller before the upload, so a photo of the phone with 12 MB is no problem.
+
+## Texts and entries
+
+| What | Value |
+| --- | --- |
+| Password | 10 to 128 characters |
+| Colours of a piece | 6 |
+| Style tags of a piece | 12, each with at most 30 characters |
+| Message to Noise AI | 1,000 characters |
+| Entry in Noise AI Memory | 300 characters, at most 100 entries |
+| Words of an online search | 200 characters |
+| Address of the AI provider | 500 characters |
+
+## AI and network, for each person
+
+One action counts once, also if the app asks the provider twice for it.
+
+| Function | Per hour | Per day |
+| --- | --- | --- |
+| Read photos of pieces | 200 | 1,000 |
+| New looks and completions | 60 | 300 |
+| Messages to Noise AI | 60 | 250 |
+| Rate an outfit | 20 | 60 |
+| Recognise pieces on an outfit photo | 20 | 60 |
+| Compare unclear pieces | 20 | 60 |
+| Online search | 20 | 60 |
+| Remove the background with AI | 15 | 40 |
+| Evaluate inspiration | 10 | 30 |
+| Read shop pages | 60 | 200 |
+| Load models, test the connection | 40 | 200 |
+
+If a limit is reached, you see “The limit for AI requests in OUTFITNOISE is reached.” Your provider has its own limits in addition.
+
+## Sign-in
+
+| What | Limit |
+| --- | --- |
+| Sign in | 5 per minute for an account, 10 for an internet address |
+| Create an account | 10 in 10 minutes |
+| Request a link for a new password | 3 in 5 minutes |
+| Change the password | 5 per minute |
+| Delete the account | 5 attempts in 5 minutes |
+| Download data | 10 in 5 minutes |
+
+## How long things are kept
+
+| What | Duration |
+| --- | --- |
+| Sign-in | 30 days, longer while you use the app |
+| Link for a new password | 30 minutes, once |
+| Invitation | 7 days, once |
+| Conversation with Noise AI | The last 200 messages |
+| Results of an online search | 90 days |
+| Check for a new version | One answer for 12 hours |
+| Everything else | Until you delete it |
+
+## Looks
+
+| What | Value |
+| --- | --- |
+| Looks per day | Three to four |
+| Pictures for the AI, if allowed | Up to 100 pieces on 5 sheets |
+| Pieces that every look needs | Upper and lower body or a dress, and shoes |
+
+## Download of your data
+
+<NavPath path="Settings > Account > Download my data" /> gives a JSON file with pieces, looks, profile, ratings and conversations, without photos and without the API key. The app cannot read this file in again. To move an installation, use a [backup](/maintenance/backup).

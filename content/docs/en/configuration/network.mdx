@@ -1,0 +1,82 @@
+---
+title: Network, ports and outgoing connections
+description: Which port listens where, what your firewall has to allow, which services the server calls, and how to pass on the rarely used network variables.
+keywords: [port, firewall, network, GARDEROBE_BIND, GARDEROBE_PORT, WEATHER_URL, GEOCODING_URL, AI_ALLOWED_PRIVATE_HOSTS, outgoing]
+related: [installation/reverse-proxy, security/hardening, security/data-protection, ai/providers/ollama]
+---
+
+## From outside to the app
+
+<Diagram caption="Only the proxy is open to the internet. The database has no port on the host.">
+
+```mermaid
+flowchart LR
+  B[Browser] -->|443| P[Reverse proxy]
+  P -->|"127.0.0.1:3000"| A[garderobe]
+  A -->|5432, only inside of Docker| D[(postgresql)]
+```
+
+</Diagram>
+
+| Port | Open to | Purpose |
+| --- | --- | --- |
+| 443 | Internet or home network | HTTPS of the proxy |
+| 80 | Internet | Redirect to HTTPS and request of the certificate |
+| 3000 | Only the server itself | The app. Change it with <EnvVar name="GARDEROBE_PORT" /> |
+| 5432 | Nobody | PostgreSQL, only inside of the Docker network |
+
+<EnvList names={["GARDEROBE_BIND", "GARDEROBE_PORT", "BETTER_AUTH_URL"]} />
+
+If port 3000 is in use, choose another one and also change it in the configuration of the proxy:
+
+```ini title=".env"
+GARDEROBE_PORT=3080
+```
+
+The address in <EnvVar name="BETTER_AUTH_URL" /> does not change by this, because people reach the app through the proxy.
+
+<Callout type="warning">Docker writes its own firewall rules. A port that is published with `0.0.0.0` can be reachable from the internet although `ufw` blocks it. Leave <EnvVar name="GARDEROBE_BIND" /> on `127.0.0.1` when a proxy runs on the same server. [Docker and ufw](https://docs.docker.com/engine/network/packet-filtering-firewalls/)</Callout>
+
+## From the app to the outside
+
+Everything goes through HTTPS on port 443. If your firewall also limits outgoing connections, allow what you use:
+
+| Address | For | Without it |
+| --- | --- | --- |
+| `api.open-meteo.com` | Weather | Looks without weather |
+| `photon.komoot.io` | Search for a place | No new place can be chosen |
+| The address of your AI provider | All AI functions | The app works with its own rules |
+| Shop pages and their pictures | Shop links and online search | You upload the picture yourself |
+| `api.github.com` | Notice of a new version | Switch it off with <EnvVar name="UPDATE_CHECK" /> |
+| `ghcr.io`, `pkg-containers.githubusercontent.com` | Docker loads the image | No update |
+| Your mail server, usually port 465 | Password links | No mails |
+
+What each service receives: [Data protection](/security/data-protection).
+
+## Servers in your own network
+
+The app refuses addresses in private networks. Otherwise, somebody could enter an internal address as AI provider and read other devices through the server. Allow exactly the server that you need:
+
+```ini title=".env"
+AI_ALLOWED_PRIVATE_HOSTS=ollama:11434,192.168.1.50:1234
+```
+
+<EnvList names={["AI_ALLOWED_PRIVATE_HOSTS"]} />
+
+This list counts only for AI providers, not for shop pages. Inside of a container, `localhost` is the container itself. Use the name of the service or the address of the other computer.
+
+## Own weather or place service
+
+The app knows these variables, but the Compose files do not pass them on. An entry in `.env` alone does nothing. Add them to the container:
+
+```yaml title="compose.override.yaml"
+services:
+  garderobe:
+    environment:
+      WEATHER_URL: "https://weather.example.org"
+      GEOCODING_URL: "https://places.example.org"
+```
+
+The first service must have the interface of [Open-Meteo](https://open-meteo.com/en/docs), the second one that of [Photon](https://github.com/komoot/photon). In Coolify, add the lines to `environment` of `garderobe` in the Compose file of the service.
+
+<EnvList names={["WEATHER_URL", "GEOCODING_URL", "DB_POOL_MAX"]} />

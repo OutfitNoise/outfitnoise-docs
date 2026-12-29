@@ -1,0 +1,58 @@
+---
+title: Invite people
+description: Create a link that works once and for seven days, send it yourself, and withdraw it if necessary. There is no open registration.
+keywords: [invitation, invite, register, sign up, new user, family, friends, link, withdraw]
+related: [administration/overview, getting-started/first-steps, security/overview]
+---
+
+Nobody can register without a link from you. Only the operator can create one.
+
+<Steps>
+
+### Open the invitations
+
+<NavPath path="Settings > Account > Invitations" />
+
+<Shot id="invitations" device="both" alt="The invitations with a field for the name, the language and the button Create link" />
+
+### Create the link
+
+Under **For whom?** you can write a note for yourself, for example a name. Choose the **Language of the invitation**. Then tap **Create link**.
+
+### Send it
+
+Tap **Copy link** and send it with a messenger or by mail. The app does not send it for you. The link is visible **only now**. If you lose it, create a new one.
+
+</Steps>
+
+The person opens the link and creates an account with an email address and password. Then their [first steps](/getting-started/first-steps) begin.
+
+## The state of a link
+
+| State | Meaning |
+| --- | --- |
+| open until … | Can still be used. After seven days it expires |
+| used | An account exists |
+| withdrawn | You stopped it |
+| expired | Nobody used it in time. Create a new one |
+
+**Withdraw** makes an open link useless at once. An account that already exists is not affected.
+
+## What each person gets
+
+- A closet, settings and looks of their own. Nobody sees those of others.
+- [Storage](/administration/storage) for photos, 2048 MB by default.
+- No AI by itself. Each person enters their own key, or you [offer one for everybody](/ai/default-provider).
+
+## Remove a person
+
+You cannot delete the account of somebody else in the app. The person does it under <NavPath path="Settings > Account > Delete account" />. Talk to them first: all of their data disappears.
+
+## Problems
+
+| Message | What it means |
+| --- | --- |
+| The invitation code is missing in this link. | The link was cut off, often by a messenger. Copy it again completely |
+| This invitation has expired or was already used. | Create a new link |
+| There is already an account for this email address. | The person can sign in. If necessary, [reset the password](/administration/overview) |
+| The link leads to a wrong address | <EnvVar name="BETTER_AUTH_URL" /> (Coolify: the domain) is not the public address |

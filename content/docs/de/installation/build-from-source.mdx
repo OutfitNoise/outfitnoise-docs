@@ -1,0 +1,79 @@
+---
+title: Das Image selbst bauen
+description: Bau OUTFITNOISE aus dem Quelltext, wenn du etwas geändert hast oder das veröffentlichte Image nicht benutzen willst. Es ist ein Befehl.
+keywords: [docker build, Quelltext, eigenes Image, lokal bauen]
+related: [installation/docker-compose, developer/local-development, maintenance/updates]
+---
+
+Die meisten brauchen das nicht. Das veröffentlichte Image baut und testet die Pipeline des Projekts. Bau dein eigenes, wenn du den Code geändert hast oder genau wissen willst, was läuft.
+
+<Callout type="info">Ein selbst gebautes Image testet die Pipeline nicht. In den Einstellungen steht dann **Eigener Build ohne Versionsnummer**, und die App kann nicht sicher sagen, ob es eine neuere Version gibt.</Callout>
+
+## Schritte
+
+Du brauchst Docker, Git und etwa 5 GB freien Platz für den Build. Er braucht keine Argumente und keine Geheimnisse.
+
+<Steps>
+
+### Quelltext holen
+
+```bash title="Terminal"
+git clone https://github.com/OutfitNoise/OUTFITNOISE.git
+cd OUTFITNOISE
+```
+
+Für eine bestimmte Version wähle ihren Tag: `git checkout v0.9.0`.
+
+### Bauen
+
+```bash title="Terminal"
+docker build -t garderobe:local .
+```
+
+**Erwartetes Ergebnis:** Die letzten Zeilen nennen das Image `garderobe:local`. Der erste Build dauert mehrere Minuten, weil er alle Pakete lädt.
+
+### Benutzen
+
+<Tabs group="state" items={["Neue Installation", "Bestehende Installation"]}>
+<Tab>
+
+```bash title="Terminal"
+sh scripts/setup.sh --image garderobe:local --url https://kleidung.example.org
+docker compose up -d --wait
+```
+
+</Tab>
+<Tab>
+
+Mach ein [Backup](/maintenance/backup). Ändere dann eine Zeile in der `.env` und starte neu:
+
+```ini title=".env"
+GARDEROBE_IMAGE=garderobe:local
+```
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+</Tab>
+</Tabs>
+
+</Steps>
+
+## Coolify
+
+Coolify lädt Images aus einer Registry. Ein lokales Image geht nur, wenn es auf demselben Server liegt, und nur mit dem einfachen **Restart**, denn ein Pull würde scheitern. Für den regelmäßigen Einsatz lade dein Image in deine eigene Registry und trag die Adresse in <EnvVar name="GARDEROBE_IMAGE" /> ein.
+
+## Deinen Build aktualisieren
+
+```bash title="Terminal"
+git pull
+docker build -t garderobe:local .
+docker compose up -d --wait
+```
+
+`docker compose pull` findet ein lokales Image nicht. Lass es weg.
+
+## Lizenz
+
+OUTFITNOISE steht unter der AGPL-3.0. Wenn du den Code änderst und die geänderte App anderen über ein Netzwerk anbietest, musst du ihnen deinen Quelltext anbieten. [Was die Lizenz bedeutet](/community/license)

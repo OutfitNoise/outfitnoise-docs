@@ -1,0 +1,64 @@
+---
+title: Security overview
+description: Which protections are built in, what they are good for, and what the app cannot protect you from.
+keywords: [security, row level security, csp, ssrf, rate limit, threat model, audit]
+related: [security/encryption, security/hardening, security/data-protection, community/report]
+---
+
+This page describes what the code does. It is not a certificate: an independent security audit has not taken place.
+
+## What protects what
+
+| Protection | Against |
+| --- | --- |
+| No open registration. Setup code and invitations work once | Unknown people on your server |
+| Row level security in PostgreSQL, forced also for the owner of the tables | A mistake in the code that forgets to ask whose piece it is |
+| Two separate database roles. Only the job `migrate` gets the administrator | One mistake that reaches everything |
+| Photos and API keys are encrypted and bound to one person | A copied volume, a stolen backup |
+| Limits for sign-in, registration and AI | Guessed passwords, unwanted cost |
+| Each address that a person, a shop or a provider names is checked before the request | Requests into your own network |
+| Strict rules for scripts (Content Security Policy), no foreign scripts, no embedding in other pages | Injected scripts, tricks with invisible frames |
+| The origin of each change is checked. Cookies are not readable for scripts | Actions that another website starts in your name |
+| The container runs as a normal user, without special rights | Damage after a break-in |
+| Uploaded pictures are decoded and written again. Metadata such as the place is removed | Prepared files, hidden locations |
+| Answers of the AI are checked. Pieces that do not exist or are not yours are removed | Invented or manipulated answers |
+
+## One person sees only their own closet
+
+Each request passes three gates:
+
+<Diagram caption="Also if the code forgets a condition, the database shows only the rows of this person.">
+
+```mermaid
+flowchart LR
+  R[Request with cookie] --> S[Session is checked]
+  S --> T[Transaction gets the id of the person]
+  T --> P[PostgreSQL shows only matching rows]
+```
+
+</Diagram>
+
+There is no view for the operator that shows foreign wardrobes. Invited people do not see each other.
+
+## What it does not protect from
+
+- **The operator of the server.** Whoever controls the server has the keys and the data. Use only an installation whose operator you trust.
+- **A server that somebody took over completely.** The keys are in the running container.
+- **A weak password.** There is no second factor in the app. Use a long password from a password manager.
+- **Your AI provider.** What it does with your data depends on its rules, see [Privacy and cost](/ai/privacy-costs).
+- **Old software.** Only the newest stable version gets security repairs.
+
+## The limits for sign-in
+
+| Action | Limit |
+| --- | --- |
+| Sign in | 5 attempts per minute for one email address, 10 for one internet address |
+| Create an account | 10 attempts in 10 minutes |
+| Request a password link | 3 in 5 minutes |
+| Change the password | 5 per minute |
+
+A password has 10 to 128 characters. A sign-in stays valid for 30 days and renews itself while you use the app. A new password ends all sign-ins on other devices after a reset.
+
+## Continue
+
+[Encryption](/security/encryption), [Data protection](/security/data-protection), [Checklist for operators](/security/hardening). Did you find a vulnerability? Please [report it privately](/community/report).

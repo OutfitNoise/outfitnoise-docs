@@ -1,0 +1,32 @@
+---
+title: Umgebungsvariablen
+description: Alle Umgebungsvariablen von OUTFITNOISE, durchsuchbar und mit Filtern. Zweck, Format, Standard, Beispiel, Folge eines falschen Werts und wo du sie einträgst.
+keywords: [Umgebungsvariablen, env, Referenz, .env, Konfiguration, Einstellungen, Secrets]
+related: [configuration/minimal, configuration/examples, configuration/coolify-variables, configuration/secrets]
+---
+
+Gib einen Namen oder ein Wort in das Suchfeld ein oder wähle Filter. Ein Klick auf eine Variable zeigt alle Details. Jede hat einen eigenen Link, den du kopieren kannst.
+
+Die meisten brauchst du nicht. Fang mit der [minimalen Konfiguration](/configuration/minimal) an.
+
+<Callout type="security">Beispiele für geheime Werte sind mit Absicht leer. Nimm nie einen Wert aus einer Dokumentation, einem Forum oder von einer Website, die Passwörter erzeugt. Das Feld „So erzeugst du sie“ zeigt einen Befehl für deinen eigenen Computer.</Callout>
+
+<EnvReference />
+
+## Was die Gruppen bedeuten
+
+| Gruppe | Bedeutung |
+| --- | --- |
+| Pflicht | Ohne diesen Wert startet die App nicht |
+| Manchmal | Nur zusammen mit einer anderen Variable oder für einen Schlüsselwechsel nötig |
+| Optional | Hat einen sinnvollen Standard |
+| Automatisch | Setzt die Compose-Datei, Coolify oder das Image. Du trägst nichts ein |
+| Entwicklung | Nur für die Arbeit am Code und für Tests |
+| Nur CI | Nur in den GitHub Actions des Projekts |
+
+Veraltete Variablen gibt es in Version 0.9.0 keine.
+
+## Zwei Hinweise zu den optionalen
+
+- <EnvVar name="WEATHER_URL" />, <EnvVar name="GEOCODING_URL" /> und <EnvVar name="DB_POOL_MAX" /> kennt die App, aber die Compose-Dateien geben sie nicht weiter. Ein Eintrag nur in der `.env` bewirkt nichts. [So gibst du sie weiter](/configuration/network)
+- Für das Modell, das Hintergründe entfernt, gibt es keine Variable. Jede Person trägt es unter <NavPath path="Einstellungen > KI" /> ein.

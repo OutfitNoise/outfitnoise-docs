@@ -1,0 +1,74 @@
+---
+title: No email arrives
+description: The mail with the password link does not arrive. Check the configuration, the port, special characters in the password and the spam folder.
+keywords: [email, smtp, smtps, "465", "587", password reset mail could not be sent, spam, SPF]
+related: [administration/email, configuration/environment-variables, troubleshooting/sign-in-setup]
+---
+
+OUTFITNOISE sends exactly one kind of mail: the link for a forgotten password. Invitations are links that you send yourself.
+
+## The app says that it sends no emails
+
+**Symptoms:** “This installation does not send emails.”
+
+**Cause:** <EnvVar name="SMTP_URL" /> or <EnvVar name="MAIL_FROM" /> is empty, or the container still has the old values.
+
+**Diagnosis:** this shows only whether a value is there, not the value itself:
+
+```bash title="Terminal"
+docker compose exec garderobe sh -c 'echo "${SMTP_URL:+set} ${MAIL_FROM:+set}"'
+```
+
+**Expected result:** `set set`.
+
+**Solution:** enter both values, then `docker compose up -d --wait`. A plain `restart` does not read `.env` again. [Set up email](/administration/email)
+
+## The page says that a mail is on its way, but none comes
+
+The page always shows the same sentence, also if no account has this address. So nobody can find out who has an account.
+
+**Diagnosis:** request the link and look into the log:
+
+```bash title="Terminal"
+docker compose logs --since 5m garderobe | grep mail
+```
+
+| Log | Meaning |
+| --- | --- |
+| `password reset mail could not be sent` | The mail server refused it. See the next part |
+| Nothing | Either no account has this address, or the mail left the server. Look into the spam folder |
+
+The log does not contain the reason, because the error of the mail server can contain the password.
+
+## The mail server refuses the message
+
+**Possible causes and solutions:**
+
+| Cause | Solution |
+| --- | --- |
+| Wrong port for the kind of address | Port 465 needs `smtps://`. Port 587 needs `smtp://` |
+| Special characters in the user name or password | URL-encode them: `@` becomes `%40`, `:` becomes `%3A`, `/` becomes `%2F` |
+| The provider needs an app password | Create one in the account of the mail provider and use it instead of the normal password |
+| The sender does not belong to the account | <EnvVar name="MAIL_FROM" /> must have an address that this account may use |
+| The host of your server blocks mail ports | Many hosts close port 25, some also 465. Try 587 or ask them |
+
+**Diagnosis of the connection:** this checks whether the server reaches the port. Replace the name:
+
+```bash title="Terminal"
+docker compose exec garderobe node -e "require('net').connect(465,'mail.example.org').on('connect',()=>{console.log('reachable');process.exit()}).on('error',e=>{console.log(e.code);process.exit(1)}).setTimeout(5000,()=>{console.log('timeout');process.exit(1)})"
+```
+
+`reachable` means that the network is fine, and the cause is the sign-in or the sender. `timeout` or `ECONNREFUSED` means a wrong port or a block.
+
+**Verification:** request the link again. No new line `password reset mail could not be sent` appears, and the mail arrives.
+
+## The link in the mail does not work
+
+| Message | Cause | Solution |
+| --- | --- | --- |
+| “This link has expired or was already used.” | It is valid for 30 minutes and works once | Request a new one |
+| The page does not open, or the address is wrong | <EnvVar name="BETTER_AUTH_URL" /> is wrong | [Request refused](/troubleshooting/sign-in-setup) |
+
+## Until it works
+
+The operator can set a password without a mail: [Forgot the password](/troubleshooting/sign-in-setup).

@@ -1,0 +1,122 @@
+---
+title: Probleme mit dem KI-Anbieter
+description: Was jede Meldung zur KI-Verbindung bedeutet, vom falschen Key bis zum leeren Guthaben, mit der Ursache beim Anbieter und der Lösung.
+keywords: [API-Key, unauthorized, "401", "429", Limit, Modell nicht gefunden, gesperrtes Netz, Anbieter nicht erreichbar, Zeitüberschreitung, AI_ALLOWED_PRIVATE_HOSTS]
+related: [ai/connect, ai/choose-models, ai/providers, troubleshooting/ai-results]
+---
+
+Öffne zuerst <NavPath path="Einstellungen > KI" /> und drück **Verbindung testen**. Das prüft das Modell für Text und das für Bilder getrennt. So siehst du, welches von beiden scheitert.
+
+## Finde deine Meldung
+
+| Meldung in der App | Was passiert ist |
+| --- | --- |
+| Es ist noch kein KI-Anbieter mit passendem Modell eingerichtet. | [Nichts eingerichtet, oder ein Modell fehlt](#es-ist-kein-anbieter-eingerichtet) |
+| Der API-Key fehlt oder wird nicht akzeptiert. | [Der Anbieter lehnt den Key ab](#der-api-key-fehlt-oder-wird-nicht-akzeptiert) |
+| Beim Anbieter ist das Limit oder Guthaben ausgeschöpft. | [Guthaben oder Limit beim Anbieter](#limit-oder-guthaben-ist-ausgeschöpft) |
+| Der Anbieter kennt dieses Modell oder diese Adresse nicht. | [Falsches Modell oder falsche Adresse](#der-anbieter-kennt-dieses-modell-nicht) |
+| Dieses Modell verarbeitet keine Bilder. | [Im Feld für Bilder steht ein Textmodell](#dieses-modell-verarbeitet-keine-bilder) |
+| Diese Anbieter-Adresse ist nicht verwendbar. | [Die Form der Adresse](#diese-anbieter-adresse-ist-nicht-verwendbar) |
+| Diese Adresse liegt in einem gesperrten Netz. | [Ein Server im eigenen Netz](#diese-adresse-liegt-in-einem-gesperrten-netz) |
+| Der Anbieter ist nicht erreichbar. | [Keine Verbindung](#der-anbieter-ist-nicht-erreichbar) |
+| Der Anbieter hat nicht rechtzeitig geantwortet. | [Zu langsam](#der-anbieter-hat-nicht-rechtzeitig-geantwortet) |
+| Der Anbieter hat die Anfrage mit einem Fehler beendet. | [Ein Fehler beim Anbieter](#der-anbieter-hat-die-anfrage-mit-einem-fehler-beendet) |
+| Das Limit für KI-Anfragen in OUTFITNOISE ist erreicht. | [Die Grenze der App](#das-limit-für-ki-anfragen-in-outfitnoise-ist-erreicht) |
+| Dieses Modell oder dieser Anbieter sucht nicht im Web. | Die Online-Suche geht nur mit OpenAI und OpenRouter |
+| Dieses Modell stellt keine Bilder frei. | Das [Freistellen](/wardrobe/pictures) braucht ein Bildmodell, das transparente Bilder erzeugen kann |
+
+## Es ist kein Anbieter eingerichtet
+
+**Lösung:** [Verbinde eine KI](/ai/connect). Ist ein Anbieter da und nur eine Funktion scheitert, fehlt eines der beiden Modelle: Beurteilung und Fotos brauchen das **Modell für Bilder**, Noise AI braucht das **Modell für Text**.
+
+## Der API-Key fehlt oder wird nicht akzeptiert
+
+**Mögliche Ursachen:** Der Key wurde nicht vollständig kopiert, gelöscht, gehört zu einem anderen Anbieter oder darf dieses Modell nicht benutzen. Beim Anbieter ist das der Status 401 oder 403.
+
+**Diagnose:** Teste den Key ohne die App. Der Befehl fragt nach dem Key und zeigt ihn nicht an:
+
+```bash title="Terminal"
+read -rs KEY && curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer $KEY" https://api.openai.com/v1/models; unset KEY
+```
+
+Ersetze die Adresse durch die deines Anbieters. `200` heißt, dass der Key in Ordnung ist. `401` heißt, dass der Anbieter ihn nicht annimmt.
+
+**Lösung:** Erstell beim Anbieter einen neuen Key, trag ihn ein, speichere und teste. Hat der Betreiber <EnvVar name="ENCRYPTION_KEY" /> geändert, müssen alle ihren Key neu eintragen: [Schlüssel](/troubleshooting/encryption).
+
+## Limit oder Guthaben ist ausgeschöpft
+
+**Mögliche Ursachen:** Ein neues Konto hat noch kein Guthaben, eine Ausgabengrenze ist erreicht, oder es waren zu viele Anfragen in einer Minute. Der Status ist 402 oder 429.
+
+**Lösung:** Sieh im Konto beim Anbieter nach, unter Verbrauch oder Abrechnung. Bei kostenlosen Stufen wartest du eine Minute oder einen Tag. Ein Abo für einen Chat, etwa ChatGPT Plus, enthält die API nicht.
+
+Das ist keine Grenze von OUTFITNOISE. Dafür hat die App [eine eigene Meldung](#das-limit-für-ki-anfragen-in-outfitnoise-ist-erreicht).
+
+## Der Anbieter kennt dieses Modell nicht
+
+**Mögliche Ursachen:** ein Tippfehler, ein Modell, das der Anbieter abgeschaltet hat, oder eine Base-URL ohne ihren letzten Teil, meist `/v1`.
+
+**Lösung:** Drück **Modelle laden** und wähl aus der Liste. Lädt auch die Liste nicht, vergleich die Base-URL mit der Seite deines [Anbieters](/ai/providers). Bei Ollama muss das Modell erst heruntergeladen sein: `ollama list` zeigt, welche da sind.
+
+## Dieses Modell verarbeitet keine Bilder
+
+**Lösung:** Wähl im Feld **Modell für Bilder** ein Modell, das Bilder lesen kann. Die Seite deines [Anbieters](/ai/providers) nennt Beispiele. Das Modell für Text darf bleiben.
+
+## Diese Anbieter-Adresse ist nicht verwendbar
+
+Die App nimmt eine vollständige Adresse mit `https://` an, zum Beispiel `https://api.openai.com/v1`. Sie lehnt ab:
+
+- einen Namen oder ein Passwort in der Adresse
+- Parameter, zum Beispiel `?key=…`
+- `http://`, außer bei einem Server, den der Betreiber erlaubt hat
+- eine Adresse, die auf eine andere weiterleitet
+
+## Diese Adresse liegt in einem gesperrten Netz
+
+**Ursache:** Die Adresse führt in ein privates Netz. Das lehnt die App normalerweise ab, damit niemand über den Server andere Geräte auslesen kann.
+
+**Lösung für den Betreiber:** Erlaube genau diesen Server und starte neu:
+
+```ini title=".env"
+AI_ALLOWED_PRIVATE_HOSTS=ollama:11434
+```
+
+Der Eintrag muss genauso geschrieben sein wie in der Base-URL: beim Namen der Name, bei der Nummer die Nummer. `localhost` und `127.0.0.1` lassen sich nicht erlauben, denn das ist der Container selbst. Nimm den Namen des Dienstes oder die Adresse des Computers. [Ollama](/ai/providers/ollama), [LM Studio](/ai/providers/lm-studio)
+
+## Der Anbieter ist nicht erreichbar
+
+**Diagnose:** Frag aus dem Container heraus. Ersetze die Adresse:
+
+```bash title="Terminal"
+docker compose exec garderobe node -e "fetch('https://api.openai.com/v1/models').then(r=>console.log(r.status)).catch(e=>console.log(e.cause?.code||e.message))"
+```
+
+| Ergebnis | Bedeutung |
+| --- | --- |
+| Eine Zahl, auch `401` | Die Verbindung funktioniert |
+| `ENOTFOUND` | Der Name ist unbekannt: Tippfehler oder kein DNS |
+| `ECONNREFUSED` | Der Computer antwortet, aber das Programm läuft nicht oder lauscht nur auf `127.0.0.1` |
+| `UND_ERR_CONNECT_TIMEOUT` | Eine Firewall versperrt den Weg |
+
+**Lösung bei einem eigenen Server:** Ollama und LM Studio müssen im Netz lauschen, nicht nur auf ihrem eigenen Computer. Beide Anleitungen zeigen, wie das geht.
+
+## Der Anbieter hat nicht rechtzeitig geantwortet
+
+Die App wartet bei Fotos und Beurteilungen bis zu zwei Minuten, bei Looks 105 Sekunden und bei einer Nachricht 60 Sekunden. Dann bricht sie ab.
+
+**Lösung:** Nimm ein schnelleres Modell. Bei einem Modell auf dem eigenen Computer prüf, ob es in den Speicher der Grafikkarte passt. Für Looks schaltest du <NavPath path="Einstellungen > KI > Die KI darf deine Teile sehen" /> aus.
+
+## Der Anbieter hat die Anfrage mit einem Fehler beendet
+
+**Ursache:** eine Antwort mit dem Status 500 oder eine andere, die die App nicht zuordnen kann.
+
+**Lösung:** Warte ein paar Minuten und sieh auf die Statusseite des Anbieters. Passiert es bei einem Modell immer, probier ein anderes. Der Code steht im [Log](/maintenance/monitoring) hinter `failed`.
+
+## Das Limit für KI-Anfragen in OUTFITNOISE ist erreicht
+
+**Ursache:** Die App begrenzt die Aktionen jeder Person, damit ein Fehler nicht viel Geld kostet. Zum Beispiel 20 Beurteilungen pro Stunde und 60 pro Tag.
+
+**Lösung:** Warte, bis die Stunde oder der Tag vorbei ist. Die Zahlen stehen unter [Formate und Grenzen](/reference/file-formats-limits). In den Einstellungen lassen sie sich nicht ändern.
+
+## Prüfung
+
+**Verbindung testen** zeigt „Text: funktioniert.“ und „Bild: funktioniert.“

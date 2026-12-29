@@ -1,0 +1,101 @@
+---
+title: Logs und Überwachung
+description: Lies das Log, versteh seine Zeilen, überwache die Health-Adresse und behalte den freien Platz des Servers im Blick.
+keywords: [Log, Logs, Monitoring, Überwachung, Health, Uptime, docker logs, docker stats, Speicherplatz]
+related: [troubleshooting/health-check, troubleshooting/performance, administration/storage]
+---
+
+## Das Log lesen
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+```bash title="Terminal"
+docker compose logs --tail 100 garderobe
+docker compose logs -f garderobe
+```
+
+Der erste Befehl zeigt die letzten 100 Zeilen. Der zweite läuft mit, du beendest ihn mit <Kbd>Strg</Kbd> <Kbd>C</Kbd>. Für die anderen Teile ersetzt du `garderobe` durch `postgresql` oder `migrate`.
+
+</Tab>
+<Tab>
+
+Öffne den Dienst, dann **Logs**, und wähl den Teil.
+
+</Tab>
+</Tabs>
+
+Die App schreibt keine Schlüssel, keine Fotos, keine Namen und keine Worte von Leuten ins Log. Deine Domain kann darin stehen. Lies ein Log, bevor du es veröffentlichst.
+
+## Was die Zeilen bedeuten
+
+Zeilen über normale Arbeit:
+
+| Zeile | Bedeutung |
+| --- | --- |
+| `ai answer` | Eine Antwort des KI-Anbieters. `model` ist das Modell, `ms` die Zeit, `firstTextMs` die Zeit bis zum ersten Text, `inputTokens` und `outputTokens` die Menge, die der Anbieter meldet. Mit `failed` steht der Code des Fehlers dabei |
+| `looks ready` | Die KI-Looks für einen Tag. `ms` ist die ganze Zeit, `firstLookMs` die Zeit bis zum ersten Look, `picturesMs` die Zeit für das Vorbereiten der Bilder, `sheets` die Zahl der gesendeten Bildbögen, `pieces` die Zahl der verfügbaren Teile, `looks` die Zahl der Looks, die die Prüfung bestanden haben |
+
+Zeilen über ein Problem:
+
+| Zeile | Bedeutung | Was tun |
+| --- | --- | --- |
+| `health check failed:` | Datenbank oder Foto-Speicher antwortet nicht | [Health-Check](/troubleshooting/health-check) |
+| `db pool error` | Eine Verbindung zur Datenbank ist abgebrochen | Nach einem Neustart der Datenbank normal, sonst [Datenbank](/troubleshooting/database) |
+| `media read failed` | Ein Foto lässt sich nicht lesen oder entschlüsseln | [Fotos](/troubleshooting/photos) |
+| `upload failed` | Ein Upload wurde unterbrochen oder nicht gespeichert | [Fotos](/troubleshooting/photos) |
+| `ai key cannot be decrypted` | <EnvVar name="ENCRYPTION_KEY" /> passt nicht zum gespeicherten API-Key | [Verschlüsselung](/troubleshooting/encryption) |
+| `DEFAULT_AI_BASE_URL is not usable` | Die Adresse der gemeinsamen KI ist falsch oder gesperrt | [Ein Anbieter für alle](/ai/default-provider) |
+| `password reset mail could not be sent` | Der Mailserver hat die Nachricht abgelehnt | [E-Mail](/troubleshooting/email) |
+| `place search failed`, `weather refresh failed` | Der fremde Dienst antwortet nicht | [Wetter und Ort](/troubleshooting/weather-location) |
+| `update check failed` | GitHub antwortet nicht. Ohne Folgen für die App | Nichts, oder mit <EnvVar name="UPDATE_CHECK" /> abschalten |
+
+## Die Health-Adresse überwachen
+
+`https://deine-domain/api/health` braucht keine Anmeldung und zeigt nichts Privates.
+
+| Antwort | Bedeutung |
+| --- | --- |
+| Status 200, `{"ok":true}` | App, Datenbank und Foto-Speicher funktionieren |
+| Status 503, `{"ok":false}` | Ein Teil fällt aus. Das Log nennt ihn |
+| Keine Antwort oder 502 | Der Container oder der Proxy steht |
+
+Trag die Adresse in ein Überwachungsprogramm wie [Uptime Kuma](https://github.com/louislam/uptime-kuma) ein, mit einer Abfrage pro Minute. Lass es auf einem anderen Computer laufen, sonst fällt es zusammen mit dem Server aus.
+
+Docker prüft dieselbe Adresse im Container alle 15 Sekunden. Nach fünf Fehlern gilt der Container als `unhealthy`. Docker zeigt das an, startet den Container deshalb aber nicht neu.
+
+## Den Platz überwachen
+
+Eine volle Festplatte ist der häufigste Grund für einen plötzlichen Ausfall, weil PostgreSQL nicht mehr schreiben kann.
+
+```bash title="Terminal"
+df -h
+docker system df
+docker stats --no-stream
+```
+
+Der erste Befehl zeigt den freien Platz des Servers, der zweite, was Docker belegt, der dritte Arbeitsspeicher und Prozessor jedes Containers.
+
+Alte Images bleiben nach jedem Update auf der Festplatte. Dieser Befehl löscht nur Images, die zu keinem Container gehören:
+
+```bash title="Terminal"
+docker image prune -a
+```
+
+<Callout type="danger">Nimm nie `docker volume prune -a` und kein `docker system prune` mit `--volumes`. Gibt es die Container in diesem Moment nicht, kann Docker deine Datenbank und deine Fotos löschen.</Callout>
+
+## Die Größe der Logs begrenzen
+
+Docker bewahrt Logs ohne Grenze auf. In der `compose.override.yaml` kannst du eine setzen:
+
+```yaml title="compose.override.yaml"
+services:
+  garderobe:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+```
+
+Danach `docker compose up -d --wait`. [Docker: JSON file logging driver](https://docs.docker.com/engine/logging/drivers/json-file/)

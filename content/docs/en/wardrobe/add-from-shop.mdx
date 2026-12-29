@@ -1,0 +1,61 @@
+---
+title: Add from a shop link or an online search
+description: Take picture and data from the product page of something you own. The link works for everybody and is free, the search needs OpenAI or OpenRouter.
+keywords: [shop link, product page, online search, second-hand, price, article number, web search]
+related: [ai/providers/openai, ai/providers/openrouter, wardrobe/edit-items, security/data-protection]
+---
+
+A shop picture is often better than your own photo, and the page already knows brand, material and article number. This is meant for clothes that you **already own**.
+
+| | Shop link | Online search |
+| --- | --- | --- |
+| You need | The address of the product page | Brand, print or name |
+| AI provider | No | OpenAI or OpenRouter |
+| Cost | None | Web searches, in addition to the tokens |
+
+## From a shop link
+
+<Steps>
+
+### Copy the address
+
+Open the page of the product in your browser and copy its address. Sold-out products work too, as long as the page exists.
+
+### Paste it
+
+Tap <NavPath path="Add > Piece from a shop link" />, paste it and let it be read. Your server opens the page. The shop sees the address of your server, not yours.
+
+### Choose and save
+
+You see name, brand, material, colour, article number, price and up to 20 pictures. Choose the picture and, if there are several, your colour. Enter your size yourself.
+
+</Steps>
+
+If the product is already in your closet, the app says so before you save.
+
+**For a piece that you already have**, use <NavPath path="More > Get data from the shop" />. It fills only gaps and does not change what is there.
+
+## Search online
+
+1. Switch it on under <NavPath path="Settings > AI > Search for products online" />: **Offer online search**. There you also choose the country and whether second-hand offers count.
+2. Tap <NavPath path="Add > Search for a product online" /> or, on a piece, **Search online**.
+3. Check the words in the field. Only these words are sent, no photo. The clearer the brand and the lettering, the better.
+4. Look at the results. Nothing is chosen automatically. Tap the right one and save it.
+
+If the piece has a photo, your model for pictures compares it with up to five shop pictures. This is a second request.
+
+A search can take more than a minute. The same search shows the stored result for one week and costs nothing again. Possible are 20 searches per hour and 60 per day.
+
+## Prices
+
+The price of the shop is shown with its date. It does not count as your purchase price. Enter what you paid under <NavPath path="More > Change details" />, then the [statistics](/outfits/history-statistics) calculate the cost per wear.
+
+## Problems
+
+| You see | Cause and solution |
+| --- | --- |
+| The shop does not hand over the page | Some shops block requests from servers. The link stays with the piece, and you choose a picture yourself |
+| This provider has no web search that OUTFITNOISE can use | Only OpenAI and OpenRouter have one. Shop links always work |
+| No results | Use fewer and clearer words, for example only brand and lettering |
+
+<Callout type="info">Shop pictures are usually protected by copyright. Keep them in your own closet and do not pass them on.</Callout>

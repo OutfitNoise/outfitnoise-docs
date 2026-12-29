@@ -1,0 +1,114 @@
+---
+title: Aktualisieren und zurückgehen
+description: So installierst du eine neue Version sicher, welche Versionen die Datenbank ändern und wie du zur alten zurückkehrst, wenn etwas schiefgeht.
+keywords: [Update, Aktualisierung, latest, pull, Rollback, Version, Digest, Release]
+related: [maintenance/backup, maintenance/migrations, troubleshooting/updates, reference/version]
+---
+
+Die App aktualisiert sich nie selbst. Du entscheidest, wann eine neue Version kommt, und es dauert ein bis zwei Minuten.
+
+## Gibt es eine neue Version?
+
+Öffne <NavPath path="Einstellungen > Allgemein" />. Unter **Über OUTFITNOISE** steht die installierte Version. Als Betreiber siehst du dort auch, ob es eine neuere stabile gibt, mit einem Link zu ihren Hinweisen.
+
+Dafür fragt der Server GitHub, wenn du die Einstellungen öffnest, höchstens alle 12 Stunden. GitHub sieht die Adresse des Servers, aber nicht, wer fragt und welche Version installiert ist. <EnvVar name="UPDATE_CHECK" /> schaltet das ab.
+
+Alle Versionen stehen auf der [Release-Seite](https://github.com/OutfitNoise/OUTFITNOISE/releases). Für eine Nachricht von GitHub wählst du dort **Watch → Custom → Releases**.
+
+## Aktualisieren
+
+<Steps>
+
+### Backup machen
+
+[Backup](/maintenance/backup). Lass das nicht aus: Ändert eine Version die Datenbank, ist das Backup der einzige Weg zurück.
+
+### Hinweise lesen
+
+Lies die Hinweise aller Versionen zwischen deiner und der neuen, und die [Tabelle unten](#versionen-die-die-datenbank-ändern).
+
+### Version in der Konfiguration ansehen
+
+| <EnvVar name="GARDEROBE_IMAGE" /> endet auf | Was zu tun ist |
+| --- | --- |
+| `:latest` | Nichts. Das ist immer die neueste stabile Version, und wir empfehlen sie |
+| `:0.9.0` oder eine andere Nummer | Die neue Nummer eintragen |
+| `@sha256:…` | Den Digest von der Release-Seite eintragen |
+
+### Image laden und starten
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+Im Ordner mit der `docker-compose.yml`:
+
+```bash title="Terminal"
+docker compose pull
+docker compose up -d --wait
+```
+
+Der erste Befehl lädt das neue Image, der zweite ersetzt die Container und wartet, bis die App gesund ist.
+
+</Tab>
+<Tab>
+
+Wähl im Menü neben **Restart** den Punkt **Pull latest and restart**. In manchen Versionen von Coolify heißt er **Restart (pull latest)**.
+
+Der Knopf **Restart** allein lädt nichts Neues, auch nicht mit `latest`.
+
+</Tab>
+</Tabs>
+
+### Prüfen
+
+1. `https://deine-domain/api/health` antwortet `{"ok":true}`.
+2. <NavPath path="Einstellungen > Allgemein" /> zeigt die neue Version.
+3. Ein Foto öffnet sich.
+
+</Steps>
+
+Führ für ein Update nicht `scripts/setup.sh` aus. Passiert es aus Versehen, geschieht nichts: Das Skript stoppt, weil die `.env` schon da ist.
+
+### Muss sich die docker-compose.yml ändern?
+
+Meistens nicht. Steht es in den Hinweisen einer Version, lade die neue Datei. In einem geklonten Ordner:
+
+```bash title="Terminal"
+git pull
+```
+
+Deine `.env` und `compose.override.yaml` bleiben, wie sie sind. In Coolify fügst du den neuen Inhalt der `docker-compose.coolify.yml` in den Dienst ein.
+
+## Zurück zur alten Version
+
+1. Trag die alte Version in <EnvVar name="GARDEROBE_IMAGE" /> ein, mit Nummer oder Digest, **nicht** `latest`.
+2. Lade und starte sie wie oben.
+3. Hat die neue Version die Datenbank geändert, [spiel auch das Backup](/maintenance/restore) von vor dem Update ein. Migrationen laufen nur vorwärts.
+
+<Callout type="danger" title="Datenverlust">Eine Wiederherstellung ersetzt den ganzen Inhalt der Datenbank. Alles, was nach dem Backup eingetragen wurde, ist weg.</Callout>
+
+## Versionen, die die Datenbank ändern
+
+| Update auf | Migration | Was sich ändert | Weg zurück |
+| --- | --- | --- | --- |
+| 0.3.1 | `0011_languages` | Farben, Materialien und andere Wörter werden unabhängig von der Sprache | Backup nötig |
+| 0.4.0 | `0012_appearance` bis `0014_ask_again_for_ai_looks` | Neue Spalten für das Theme und für die Looks der KI | Backup empfohlen |
+| 0.5.1 | `0015_real_world_details` | Die Antwort zur Passform wird in Ober- und Unterkörper geteilt, manche Antworten werden Listen | Backup nötig |
+| 0.6.1 | `0016_worn_garments` | Neue Tabelle für einzelne Teile, die jemand als getragen eingetragen hat | Backup nötig |
+| 0.8.0 | `0017_looks_with_photos` | Eine Einstellung mehr: ob die KI die Teile sehen darf. Sie ist aus | Backup empfohlen |
+
+Version 0.9.0 ändert nichts an der Datenbank.
+
+## latest oder eine feste Version?
+
+| | `latest` | Nummer oder Digest |
+| --- | --- | --- |
+| Update | Laden und starten | Wert ändern, dann laden und starten |
+| Gefahr | Jedes Deployment, das das Image lädt, kann ein Update sein | Dir kann eine Sicherheitsreparatur entgehen |
+| Passt für | Die meisten | Mehrere Server, die gleich sein müssen |
+
+`latest` wandert nur mit stabilen Versionen weiter. Nur die neueste stabile Version bekommt Sicherheitsreparaturen.
+
+## Quellen
+
+[Docker: docker compose pull](https://docs.docker.com/reference/cli/docker/compose/pull/), [Changelog der App](https://github.com/OutfitNoise/OUTFITNOISE/blob/main/CHANGELOG.md)

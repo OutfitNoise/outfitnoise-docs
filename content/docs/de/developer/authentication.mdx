@@ -1,0 +1,64 @@
+---
+title: Anmeldung
+description: Wie Konten entstehen, wie eine Anmeldung geprüft wird und welche Regeln Server Actions und API-Routen schützen.
+keywords: [better auth, Sitzung, Cookie, Einladung, Einrichtungscode, Rate-Limit, csrf, Authentifizierung]
+related: [security/overview, developer/api, administration/invitations]
+---
+
+[Better Auth](https://better-auth.com/) kümmert sich um Passwörter, Sitzungen und Links für ein neues Passwort. Das Anlegen von Konten ist eigener Code der App, weil es keine offene Registrierung gibt.
+
+## Ein Konto anlegen
+
+`lib/auth/register.ts` kennt zwei Zugänge: den Einrichtungscode für das erste Konto und eine Einladung für alle anderen. Beide werden in derselben Transaktion verbraucht, die das Konto anlegt. So können zwei Leute denselben Code nicht gleichzeitig benutzen.
+
+Das erste Konto bekommt die Rolle `operator`, alle anderen die Rolle `member`. Nur der Betreiber sieht Einladungen und die Prüfung auf neue Versionen. Die Rolle gibt **keinen** Zugriff auf die Kleiderschränke anderer.
+
+## Anmelden
+
+<Diagram caption="Vom Formular zur ersten Seite. Ein Skript im Browser sieht die Id der Sitzung nie.">
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as Server Action
+  participant D as PostgreSQL (auth)
+  B->>A: E-Mail-Adresse und Passwort
+  A->>D: Versuche für Adresse und Konto zählen
+  D-->>A: Unter der Grenze
+  A->>D: Passwort-Hash vergleichen
+  D-->>A: Richtig, Sitzung anlegen
+  A-->>B: Cookie (httpOnly, SameSite=Lax, Secure bei HTTPS)
+  B->>A: Nächste Seite mit Cookie
+  A->>D: Sitzung gültig?
+  D-->>A: Id der Person
+```
+
+</Diagram>
+
+| Regel | Wert |
+| --- | --- |
+| Länge eines Passworts | 10 bis 128 Zeichen |
+| Sitzung | 30 Tage, bei Benutzung einmal am Tag erneuert. Keine Kopie in einem Cookie, darum gilt Abmelden sofort |
+| Link für ein neues Passwort | 30 Minuten, einmal. Danach enden alle anderen Sitzungen |
+| Anmelden | 5 Versuche pro Minute für jedes Konto, 10 für jede Internetadresse |
+
+## Eigenen Code schützen
+
+| Ort | Was du aufrufst |
+| --- | --- |
+| Seite, Server Action | `withUserTransaction(…)`. Ohne Anmeldung führt es zur Anmeldeseite |
+| Route, die schreibt | Zuerst `isSameOrigin(request)`, dann `getSessionUser()`, dann die Eingabe mit zod prüfen |
+| Id aus einer Anfrage | Nichts Besonderes: Row Level Security findet keine fremde Zeile. Antworte wie bei einer fehlenden, damit niemand erfährt, dass es sie gibt |
+
+```ts title="app/api/example/route.ts"
+export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return problem(403, "errors.refused");
+  const user = await getSessionUser();
+  if (!user) return problem(401, "errors.signInAgain");
+  // prüfen, dann als diese Person arbeiten
+}
+```
+
+Bei Server Actions prüft Next.js die Herkunft selbst. Routen brauchen die erste Zeile.
+
+Die Adresse des Besuchers für die Grenzen kommt aus dem letzten Eintrag in `X-Forwarded-For`, den der Proxy ergänzt. [Reverse Proxy](/installation/reverse-proxy)

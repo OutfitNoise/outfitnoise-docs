@@ -1,0 +1,57 @@
+---
+title: Problem oder Sicherheitslücke melden
+description: Schreib einen Fehlerbericht, der sich schnell lösen lässt, schlag eine Funktion vor und melde ein Sicherheitsproblem vertraulich.
+keywords: [Fehlerbericht, Issue, Sicherheit, Sicherheitslücke, Funktionswunsch, melden]
+related: [troubleshooting, community/contributing, security/overview]
+---
+
+## Welcher Weg?
+
+| Was | Wohin |
+| --- | --- |
+| Frage, „wie mache ich …“ | [Discord](https://discord.gg/TGqtqbKYub) |
+| Fehler in der App | [Fehlerbericht](https://github.com/OutfitNoise/OUTFITNOISE/issues/new?template=bug-report.yml) |
+| Idee oder Wunsch | [Idee oder Wunsch](https://github.com/OutfitNoise/OUTFITNOISE/issues/new?template=feature-request.yml) |
+| Fehler in dieser Dokumentation | **Problem melden** am Rand des Artikels |
+| Sicherheitsproblem | **[Vertraulich](#sicherheitsprobleme)** |
+
+## Ein Bericht, der hilft
+
+Sieh zuerst in die [Fehlersuche](/troubleshooting) und durchsuch die [vorhandenen Issues](https://github.com/OutfitNoise/OUTFITNOISE/issues). Schreib dann:
+
+1. **Version**, aus <NavPath path="Einstellungen > Allgemein" />
+2. **Installation**: Docker Compose oder Coolify, und dessen Version
+3. **Gerät und Browser**, wenn du es in der Oberfläche siehst
+4. **Schritte**: Was hast du der Reihe nach getan?
+5. **Erwartet und tatsächlich**: Was hätte passieren sollen, was ist passiert?
+6. **Log-Zeilen** aus diesem Moment, ohne private Daten
+
+Ein Beispiel:
+
+```text
+Version 0.9.0, Docker Compose auf Debian 13, Firefox 148 auf Android
+
+1. Closet öffnen, Hinzufügen wählen
+2. Drei Fotos auf einmal auswählen
+3. 3 Teile hinzufügen drücken
+
+Erwartet: drei neue Teile.
+Tatsächlich: zwei Teile, beim dritten steht "Das Foto wurde nicht gespeichert."
+Log: upload failed { name: 'Error' }
+```
+
+<Callout type="security">Entfern vor dem Veröffentlichen deine Domain, E-Mail-Adressen und Namen. Füg nie die `.env`, Schlüssel, Passwörter, Einrichtungscodes, Einladungslinks oder Fotos von Personen an.</Callout>
+
+## Sicherheitsprobleme
+
+Bitte öffne **kein** öffentliches Issue, keinen Pull Request und schreib keine Nachricht auf Discord.
+
+1. Öffne den [Security-Tab](https://github.com/OutfitNoise/OUTFITNOISE/security) des Repositorys.
+2. Wähl **Report a vulnerability**. Nur du und der Maintainer können das lesen.
+3. Beschreib die Version, die Installation, was jemand damit erreicht, welches Konto er braucht, und die Schritte, am besten mit erfundenen Daten.
+
+Fehlt der Knopf, öffne ein normales Issue mit dem Titel „Security contact“ und **ohne Einzelheiten**. Der Maintainer öffnet dann einen vertraulichen Weg.
+
+Teste nur an deiner eigenen Installation. Veröffentliche Einzelheiten bitte erst, wenn es eine Reparatur gibt. Du bekommst eine Antwort im Bericht, und der Hinweis zur Reparatur nennt dich, wenn du möchtest. Eine Person betreut das Projekt, darum gibt es keine zugesagte Zeit und keine Belohnung.
+
+Nur die neueste stabile Version bekommt Sicherheitsreparaturen. Probleme deines KI-Anbieters, deines Proxys oder von Coolify gehören zu diesen Projekten.

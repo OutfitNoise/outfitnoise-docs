@@ -1,0 +1,212 @@
+---
+title: Install with Docker Compose
+description: The complete guide for your own server, from installing Docker to the first backup. Each command is explained, with the result you should see.
+keywords: [docker compose, setup.sh, setup.ps1, server, vps, ubuntu, debian, install]
+related: [configuration/minimal, installation/reverse-proxy, maintenance/updates, troubleshooting/startup]
+---
+
+At the end of this guide, OUTFITNOISE runs on your server, starts again after a reboot, is reachable through HTTPS and has a first backup. Plan about 30 minutes. For Coolify, there is a [guide of its own](/installation/coolify).
+
+You need a Linux server with an Intel or AMD processor, a user who may use `sudo`, and a domain that points to the server. [All requirements](/installation/requirements)
+
+<Steps>
+
+### Install Docker
+
+Skip this step if `docker compose version` already shows a version from 2 on.
+
+Docker describes the installation for each system. Use the official page for yours, because the packages of the distribution are often old:
+
+- [Ubuntu](https://docs.docker.com/engine/install/ubuntu/)
+- [Debian](https://docs.docker.com/engine/install/debian/)
+- [Other systems](https://docs.docker.com/engine/install/)
+
+Then check both parts:
+
+```bash title="Terminal"
+docker --version
+docker compose version
+```
+
+**Expected result:** two version numbers. If the second command is unknown, the package `docker-compose-plugin` is missing.
+
+If you see `permission denied while trying to connect to the Docker daemon socket`, put `sudo` in front of each Docker command.
+
+### Get the files
+
+Choose a place for the installation, for example `/opt/outfitnoise`:
+
+```bash title="Terminal"
+sudo git clone https://github.com/OutfitNoise/OUTFITNOISE.git /opt/outfitnoise
+sudo chown -R "$USER" /opt/outfitnoise
+cd /opt/outfitnoise
+```
+
+The first command loads the repository. The second one makes you the owner, so that you can edit files without `sudo`. You need three things from it:
+
+<FileTree>
+
+- /opt/outfitnoise
+  - docker-compose.yml: the containers
+  - scripts/setup.sh: creates the configuration
+  - ops: backup and restore
+  - .env: your configuration, created in the next step
+
+</FileTree>
+
+<Callout type="important">Keep the name of this folder. Docker Compose uses it for the names of the volumes. With another folder name, Docker creates new, empty volumes and your data seems to be gone.</Callout>
+
+### Create the configuration
+
+Replace the address with yours. Write it exactly as people will open it in the browser, with `https://` and without a path:
+
+<Tabs group="os" items={["Linux and macOS", "Windows"]}>
+<Tab>
+
+```bash title="Terminal"
+sh scripts/setup.sh --image ghcr.io/outfitnoise/outfitnoise:latest --url https://clothes.example.org
+```
+
+</Tab>
+<Tab>
+
+```powershell title="Terminal"
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -Image ghcr.io/outfitnoise/outfitnoise:latest -Url https://clothes.example.org
+```
+
+</Tab>
+</Tabs>
+
+The script writes `.env`. It creates every password and key at random, makes the file readable only for you, and shows no value on the screen. If `.env` already exists, it changes nothing.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--image` / `-Image` | required | Which version. `:latest` is the newest stable one |
+| `--url` / `-Url` | `http://localhost:3000` | The address of the app |
+| `--port` / `-Port` | `3000` | The port on the server |
+| `--dir` / `-Dir` | the folder above `scripts` | Where `.env` is written |
+
+**Expected result:** a message that `.env` was created, followed by the next steps.
+
+### Save the two keys
+
+Without these two values, photos and API keys are lost, even with a backup. Show them once and copy them into your password manager:
+
+```bash title="Terminal"
+grep ENCRYPTION_KEY .env
+```
+
+<Callout type="security">`.env` contains every secret of the installation. Do not send it to anybody, do not put it in Git, and never post it in an issue or on Discord.</Callout>
+
+### Start the containers
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+`up` creates and starts everything, `-d` runs it in the background, and `--wait` ends the command only when the app is healthy. Docker starts three containers in this order:
+
+1. `postgresql`, the database
+2. `migrate`, a short job that creates tables and roles and then stops
+3. `garderobe`, the app
+
+**Expected result:** all lines end with `Healthy`, `Exited` or `Started`, and no line is red.
+
+### Check the state
+
+```bash title="Terminal"
+docker compose ps -a
+curl http://127.0.0.1:3000/api/health
+```
+
+**Expected result:** `garderobe` and `postgresql` are `healthy`, `migrate` is `Exited (0)`. The second command answers `{"ok":true}`.
+
+If not, read the log: `docker compose logs --tail 100 garderobe`. [Start problems](/troubleshooting/startup)
+
+### Add HTTPS
+
+The app now listens only on the server itself, at `127.0.0.1:3000`. A reverse proxy brings it to the internet with a certificate. With Caddy, it is three lines:
+
+```text title="/etc/caddy/Caddyfile"
+clothes.example.org {
+	reverse_proxy 127.0.0.1:3000
+}
+```
+
+[Complete examples for Caddy, nginx and Traefik](/installation/reverse-proxy)
+
+### Create your account
+
+Open your domain. Show the setup code and enter it on the page:
+
+```bash title="Terminal"
+grep SETUP_TOKEN .env
+```
+
+Go on with the [first setup](/getting-started/first-setup), then come back for the last two steps.
+
+### Restart after a reboot
+
+There is nothing to do. The containers have the rule `restart: unless-stopped`: Docker starts them again after a crash and after a reboot. Test it once:
+
+```bash title="Terminal"
+sudo reboot
+```
+
+After a minute, the app must be reachable again. If it is not, Docker itself does not start with the system: `sudo systemctl enable docker`.
+
+### Make the first backup
+
+```bash title="Terminal"
+sh ops/backup.sh "$(docker compose ps -q garderobe)" "$(docker compose ps -q postgresql)" "$HOME/outfitnoise-$(date +%F)"
+```
+
+The app stops for the time of the copy. **Expected result:** `Backup written to …`. Copy the folder to another computer. [Automatic backups and restore](/maintenance/backup)
+
+</Steps>
+
+## Where your data is
+
+Docker keeps it in two volumes. They survive updates, restarts and `docker compose down`.
+
+| Volume | Content |
+| --- | --- |
+| `<folder>_postgresql-data` | Accounts, pieces, looks, settings |
+| `<folder>_garderobe-media` | The encrypted photos |
+
+```bash title="Terminal"
+docker volume ls
+```
+
+<Callout type="danger">`docker compose down --volumes` and `docker volume rm` delete them for good.</Callout>
+
+## Change a setting later
+
+Edit `.env`, then run the start command again. Docker creates only the containers whose settings changed:
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+A plain `docker compose restart` does **not** read `.env` again.
+
+Own additions, for example an Ollama container or another network, belong into a file `compose.override.yaml` in the same folder. Docker Compose reads it by itself, and an update of `docker-compose.yml` does not overwrite it.
+
+## Useful commands
+
+| Task | Command |
+| --- | --- |
+| Follow the log | `docker compose logs -f garderobe` |
+| Stop, keep the data | `docker compose stop` |
+| Start again | `docker compose start` |
+| Restart the app only | `docker compose restart garderobe` |
+| [Update](/maintenance/updates) | `docker compose pull && docker compose up -d --wait` |
+
+## Next
+
+<Cards>
+<Card title="Invite people" href="/administration/invitations">Each person gets a closet of their own</Card>
+<Card title="Connect an AI provider" href="/ai/connect">Optional</Card>
+<Card title="All settings" href="/configuration/environment-variables">Search and filter every variable</Card>
+<Card title="Update safely" href="/maintenance/updates">Backup, pull, check</Card>
+</Cards>

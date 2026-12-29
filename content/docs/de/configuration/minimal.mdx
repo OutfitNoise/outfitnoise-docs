@@ -1,0 +1,81 @@
+---
+title: Minimale Konfiguration
+description: Die wenigen Werte, die du selbst einträgst, für Docker Compose, Coolify und lokale Entwicklung. Alles andere hat einen Standard oder wird für dich erzeugt.
+keywords: [minimal, Pflicht, .env, setup.sh, GARDEROBE_IMAGE, BETTER_AUTH_URL]
+related: [configuration/environment-variables, configuration/examples, configuration/secrets]
+---
+
+Du entscheidest zwei Dinge: welche Version läuft und unter welcher Adresse. Passwörter und Schlüssel müssen auch da sein, aber die erzeugt ein Skript oder Coolify.
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+```bash title="Terminal"
+sh scripts/setup.sh --image ghcr.io/outfitnoise/outfitnoise:latest --url https://clothes.example.org
+```
+
+Dieser eine Befehl schreibt eine vollständige `.env`. Du wählst nur die beiden Werte darin.
+
+</Tab>
+<Tab>
+
+```ini title="Environment Variables"
+GARDEROBE_IMAGE=ghcr.io/outfitnoise/outfitnoise:latest
+```
+
+Trag die Domain im Feld **Domains** des Teils `garderobe` ein, zum Beispiel `https://clothes.example.org`. Coolify leitet daraus die Adresse ab und erzeugt alle geheimen Werte.
+
+</Tab>
+</Tabs>
+
+## Was am Ende da sein muss
+
+Fehlt einer dieser Werte, startet nichts.
+
+<EnvList names={["GARDEROBE_IMAGE", "BETTER_AUTH_URL", "BETTER_AUTH_SECRET", "SETUP_TOKEN", "ENCRYPTION_KEY", "MEDIA_ENCRYPTION_KEY", "DB_PASSWORD", "AUTH_DB_PASSWORD", "POSTGRES_USER", "POSTGRES_PASSWORD"]} />
+
+## Die Datei von Hand anlegen
+
+Das Setup-Skript ist der sicherere Weg. Geht es nicht, zum Beispiel weil der Server weder `openssl` noch PowerShell hat, erzeugst du die Werte auf einem anderen Computer:
+
+```bash title="Terminal"
+openssl rand -base64 32   # ENCRYPTION_KEY
+openssl rand -base64 32   # MEDIA_ENCRYPTION_KEY, ein anderer Wert
+openssl rand -hex 32      # BETTER_AUTH_SECRET
+openssl rand -hex 32      # SETUP_TOKEN
+openssl rand -hex 32      # DB_PASSWORD
+openssl rand -hex 32      # AUTH_DB_PASSWORD
+openssl rand -hex 32      # POSTGRES_PASSWORD
+```
+
+Trag sie in das [vollständige Beispiel](/configuration/examples) ein, nenn die Datei `.env` und mach sie nur für dich lesbar:
+
+```bash title="Terminal"
+chmod 600 .env
+```
+
+<Callout type="danger" title="Nur für eine neue Installation">Erzeuge diese Werte nie neu, wenn die Installation schon Daten hat. Nimm sie aus deinem Backup. Mit einem neuen Foto-Schlüssel sind alle vorhandenen Fotos unlesbar.</Callout>
+
+## Vor dem Start prüfen
+
+Dieser Befehl liest die Compose-Datei und die `.env` und startet nichts. Mit `--quiet` gibt er keine geheimen Werte aus:
+
+```bash title="Terminal"
+docker compose config --quiet
+```
+
+**Erwartetes Ergebnis:** keine Ausgabe. Fehlt ein Wert, siehst du zum Beispiel `required variable BETTER_AUTH_SECRET is missing a value: missing in .env`.
+
+## Was du später ergänzen kannst
+
+Nichts davon ist für den Start nötig:
+
+| Ich möchte | Variablen | Anleitung |
+| --- | --- | --- |
+| Links für neue Passwörter per E-Mail verschicken | <EnvVar name="SMTP_URL" />, <EnvVar name="MAIL_FROM" /> | [E-Mail](/administration/email) |
+| Allen eine KI anbieten | <EnvVar name="DEFAULT_AI_ENABLED" /> und vier weitere | [Ein Anbieter für alle](/ai/default-provider) |
+| Ollama im eigenen Netz nutzen | <EnvVar name="AI_ALLOWED_PRIVATE_HOSTS" /> | [Ollama](/ai/providers/ollama) |
+| Den Platz für Fotos ändern | <EnvVar name="MEDIA_QUOTA_MB" /> | [Speicher](/administration/storage) |
+| GitHub nicht nach neuen Versionen fragen | <EnvVar name="UPDATE_CHECK" /> | [Updates](/maintenance/updates) |
+
+Ein KI-Anbieter nur für dich braucht keine Variable. Du trägst ihn in der App ein: [KI verbinden](/ai/connect).

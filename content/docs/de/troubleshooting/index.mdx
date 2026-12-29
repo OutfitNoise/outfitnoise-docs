@@ -1,0 +1,80 @@
+---
+title: Ein Problem finden und lösen
+description: Fang hier an, wenn etwas nicht geht. Such dein Anzeichen in der Tabelle, führ drei harmlose Befehle aus und erfahre, was in eine Bitte um Hilfe gehört.
+keywords: [Fehlersuche, Hilfe, Fehler, Problem, geht nicht, Support]
+related: [maintenance/monitoring, community/report, reference/errors]
+---
+
+Siehst du eine Meldung in der App oder im Log? Gib sie wörtlich in die Suche ein, mit <Kbd>Strg</Kbd> <Kbd>K</Kbd> oder <Kbd>⌘</Kbd> <Kbd>K</Kbd>.
+
+## Was siehst du?
+
+| Anzeichen | Lies |
+| --- | --- |
+| Nichts startet, ein Container beendet sich wieder, `missing a value`, `denied` | [Startprobleme](/troubleshooting/startup) |
+| Nur in Coolify ist etwas anders | [Coolify](/troubleshooting/coolify) |
+| `password authentication failed`, `migrate` endet mit einem Fehler | [Datenbank](/troubleshooting/database) |
+| Anmeldung abgelehnt, Einrichtungscode falsch, „Anfrage abgelehnt.“ | [Anmeldung und Einrichtung](/troubleshooting/sign-in-setup) |
+| Keine Mail für ein vergessenes Passwort | [E-Mail](/troubleshooting/email) |
+| Die Verbindung zur KI klappt nicht | [KI-Anbieter](/troubleshooting/ai-provider) |
+| Die KI antwortet, aber schlecht oder langsam | [KI-Ergebnisse](/troubleshooting/ai-results) |
+| Fotos fehlen, ein Upload bricht ab, die Kamera bleibt zu | [Fotos und Kamera](/troubleshooting/photos) |
+| Etwas mit Schlüsseln | [Schlüssel](/troubleshooting/encryption) |
+| Kein Wetter, kein Ort gefunden | [Wetter und Ort](/troubleshooting/weather-location) |
+| Es begann nach einem Update | [Probleme nach einem Update](/troubleshooting/updates) |
+| Alles ist langsam | [Geschwindigkeit](/troubleshooting/performance) |
+| `unhealthy`, `{"ok":false}`, 502 | [Health-Check](/troubleshooting/health-check) |
+
+## Der erste Blick
+
+Diese Befehle lesen nur. Sie ändern nichts:
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+Im Ordner mit der `docker-compose.yml`:
+
+```bash title="Terminal"
+docker compose ps -a
+docker compose logs --tail 100 garderobe
+docker compose logs --tail 100 migrate
+```
+
+</Tab>
+<Tab>
+
+Öffne den Dienst, sieh dir die Zustände an und öffne dann **Logs** für `garderobe` und `migrate`.
+
+</Tab>
+</Tabs>
+
+So sieht es aus, wenn alles gut ist:
+
+| Teil | Zustand |
+| --- | --- |
+| `garderobe` | `Up … (healthy)` |
+| `postgresql` | `Up … (healthy)` |
+| `migrate` | `Exited (0)`. Das ist richtig: Er arbeitet nur beim Start |
+
+## Drei Dinge, die nie helfen
+
+<Callout type="danger" title="Das löscht oder sperrt deine Daten">
+
+- `docker compose down --volumes` oder das Löschen von Volumes
+- Neue Schlüssel erzeugen oder das Setup-Skript in einem leeren Ordner starten, „um neu anzufangen“
+- Den Dienst in Coolify löschen und neu anlegen
+
+</Callout>
+
+Fast jedes Problem ist ein falscher Wert. Die Daten sind noch da.
+
+## Um Hilfe bitten
+
+Helfen die Artikel nicht, frag auf [Discord](https://discord.gg/TGqtqbKYub) oder [öffne ein Issue](https://github.com/OutfitNoise/OUTFITNOISE/issues/new/choose). Schreib dazu:
+
+- die Version, aus <NavPath path="Einstellungen > Allgemein" /> oder den Wert von <EnvVar name="GARDEROBE_IMAGE" />
+- Docker Compose oder Coolify, und das System des Servers
+- was du getan hast, was du erwartet hast und was stattdessen passiert ist
+- die Zeilen aus dem Log, die dazugehören
+
+Füg **nie** die `.env`, Schlüssel, Passwörter, Einrichtungscodes, Einladungslinks oder Fotos von Personen an. Lies das Log, bevor du es einfügst: Deine Domain kann darin stehen.

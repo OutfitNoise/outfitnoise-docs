@@ -1,0 +1,77 @@
+---
+title: Probleme mit Fotos und Kamera
+description: Fotos sind nicht sichtbar, ein Upload bricht ab, der Speicher ist voll, ein Format lässt sich nicht lesen, oder die Handykamera öffnet sich nicht.
+keywords: [Foto, Upload, "413", 8 MB, HEIC, Kamera, Bildspeicher ist voll, keine Fotos sichtbar, Hintergrund]
+related: [wardrobe/add-photo, wardrobe/pictures, administration/storage, troubleshooting/encryption]
+---
+
+## Kein Foto ist mehr sichtbar
+
+**Anzeichen:** Die Teile sind da, aber alle Bilder sind leer. Oft nach einem Umzug oder mit einer neuen `.env`.
+
+**Diagnose:** Das Log zeigt `media read failed`:
+
+```bash title="Terminal"
+docker compose logs --tail 200 garderobe | grep "media read failed"
+```
+
+| Ursache | Lösung |
+| --- | --- |
+| Ein anderer <EnvVar name="MEDIA_ENCRYPTION_KEY" /> als vorher | Trag den alten Wert ein und starte neu. Es wurde keine Datei verändert. [Schlüssel](/troubleshooting/encryption) |
+| Das Volume mit den Fotos ist ein anderes | [Die Daten scheinen weg zu sein](/troubleshooting/startup) |
+| Nur die Datenbank wurde wiederhergestellt, zum Beispiel mit dem Backup von Coolify | Spiel auch `media.tar` ein: [Wiederherstellen](/maintenance/restore) |
+
+**Prüfung:** Nach dem Neuladen der Seite öffnet sich ein Foto.
+
+Fehlt nur **ein** Foto, ist seine Datei beschädigt oder gelöscht. Mach ein neues.
+
+## Der Upload bricht ab
+
+| Meldung | Ursache | Lösung |
+| --- | --- | --- |
+| Das Foto ist zu groß. Erlaubt sind 8 MB. | Die Datei liegt über der Grenze | Die App verkleinert Fotos vor dem Hochladen. Klappt das nicht, nimm ein kleineres Foto oder einen Screenshot davon |
+| `413 Request Entity Too Large`, Seite des Proxys | Der Proxy erlaubt nur kleine Uploads | Bei nginx `client_max_body_size 10m;` setzen. [Reverse Proxy](/installation/reverse-proxy) |
+| Das Foto wurde nicht gespeichert. Versuch es noch einmal. | Der Server konnte es nicht schreiben | Such im Log nach `upload failed`, dann sieh nach dem freien Platz |
+| Keine Verbindung | Das Handy hat das Netz verloren | Versuch es noch einmal. Das Teil wurde nicht angelegt |
+
+## Der Bildspeicher ist voll
+
+**Ursache:** Diese Person hat den Platz aus <EnvVar name="MEDIA_QUOTA_MB" /> aufgebraucht, oder die Festplatte des Servers ist voll.
+
+**Diagnose:** `df -h` auf dem Server. Hat die Festplatte Platz, ist es die Grenze der Person.
+
+**Lösung:** Lösch Teile oder alte Beurteilungen, die du nicht mehr brauchst, oder heb die Grenze an. Sie gilt für jede Person:
+
+```ini title=".env"
+MEDIA_QUOTA_MB=4096
+```
+
+[Speicher](/administration/storage)
+
+## Dieses Bild lässt sich nicht lesen
+
+Die App liest JPEG, PNG und WebP.
+
+| Format | Was zu tun ist |
+| --- | --- |
+| HEIC vom iPhone | Meist wandelt das iPhone es beim Auswählen um. Wenn nicht: **Einstellungen → Kamera → Formate → Maximale Kompatibilität** |
+| GIF, TIFF, RAW | Speichere es mit einem anderen Programm als JPEG |
+| Eine beschädigte Datei | Öffne sie auf dem Handy. Geht sie dort auch nicht auf, mach ein neues Foto |
+
+## Die Kamera öffnet sich nicht
+
+**Mögliche Ursachen und Lösungen:**
+
+| Ursache | Lösung |
+| --- | --- |
+| Die Adresse hat kein HTTPS | Browser erlauben die Kamera nur mit `https://` oder auf `localhost`. [Reverse Proxy](/installation/reverse-proxy) |
+| Die Erlaubnis wurde abgelehnt | Erlaube die Kamera für diese Seite in den Einstellungen des Browsers und lade neu |
+| Eine andere App benutzt die Kamera | Schließ sie |
+
+Bis dahin wählst du ein Foto aus der Galerie. Das geht ohne Erlaubnis.
+
+## Der Hintergrund wurde nicht gut entfernt
+
+Das kostenlose Verfahren arbeitet im Browser und braucht einen ruhigen Hintergrund mit Kontrast. Ein weißes Hemd an einer weißen Wand klappt nicht.
+
+**Lösung:** Fotografiere vor einem dunkleren oder helleren Hintergrund oder nimm das Freistellen mit KI. [Bilder](/wardrobe/pictures)

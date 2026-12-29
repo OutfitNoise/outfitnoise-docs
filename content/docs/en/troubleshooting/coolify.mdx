@@ -1,0 +1,81 @@
+---
+title: Problems with Coolify
+description: The service is unhealthy, migrate shows Exited, the domain gives 502 or 503, or an update changes nothing. Causes and solutions for Coolify.
+keywords: [coolify, unhealthy, exited, no available server, "502", "503", SERVICE_URL, pull latest]
+related: [installation/coolify, configuration/coolify-variables, troubleshooting/health-check]
+---
+
+## migrate shows Exited
+
+**Symptoms:** one part of the service is **Exited**, and Coolify can show the whole service in another colour.
+
+**Cause:** `migrate` prepares the database at each start and then stops. This is right. The Compose file marks the job with `exclude_from_hc`, so that Coolify does not count it for the health of the service.
+
+**Diagnosis:** open **Logs** of `migrate`. The last line must be `schema is up to date`.
+
+**Solution:** nothing, if this line is there. If there is a line that starts with `migrate:`, see [Database](/troubleshooting/database).
+
+**Verification:** `garderobe` and `postgresql` are **Running (healthy)**.
+
+## The domain shows 502, 503 or “no available server”
+
+**Possible causes and solutions:**
+
+| Cause | Check | Solution |
+| --- | --- | --- |
+| The app still starts | State of `garderobe` | Wait one minute |
+| The app is not healthy | **Logs** of `garderobe` | [Health check](/troubleshooting/health-check). The proxy of Coolify sends no request to an unhealthy container |
+| The domain belongs to the wrong part | Settings of `postgresql` and `migrate` | Only `garderobe` gets a domain |
+| Wrong port | Field **Domains** | The app listens on 3000. With `:3000` at the end of the domain, Coolify knows it |
+
+**Verification:** `https://your-domain/api/health` answers `{"ok":true}`.
+
+## The certificate is missing or invalid
+
+**Possible causes:** the DNS entry does not point to this server yet, port 80 is closed, or the domain was entered with `http://`.
+
+**Diagnosis:** on your own computer:
+
+```bash title="Terminal"
+nslookup your-domain
+```
+
+**Solution:** correct the DNS entry, open the ports 80 and 443, enter the domain with `https://` and deploy again. With a proxy such as Cloudflare in front, set its encryption mode to **Full (strict)**, otherwise the page redirects in circles.
+
+**Verification:** the browser shows the lock.
+
+## Sign-in is refused, or links contain :3000
+
+**Cause:** the address inside of the app is not the address in the browser. Coolify derives it from the domain.
+
+**Diagnosis:** in the **Terminal** of `garderobe`:
+
+```bash title="Terminal"
+printenv BETTER_AUTH_URL
+```
+
+**Solution:** correct the domain of `garderobe` and deploy again. The value must be `https://your-domain`, without a port.
+
+**Verification:** you can sign in. More in [Sign-in and setup](/troubleshooting/sign-in-setup).
+
+## An update changes nothing
+
+**Symptoms:** <NavPath path="Settings > General" /> still shows the old version.
+
+**Cause:** the button **Restart** starts the image that is already on the server. This also counts for `latest`.
+
+**Solution:** use **Pull latest and restart** in the menu next to **Restart**. If <EnvVar name="GARDEROBE_IMAGE" /> contains a number or a digest, change it first.
+
+**Verification:** the settings show the new version.
+
+## Photos are missing after the service was created again
+
+**Cause:** deleting a service also deletes its variables. The new service has new keys, or even new volumes.
+
+**Solution:** if the volumes still exist, enter the old value in `SERVICE_REALBASE64_32_MEDIAKEY` and deploy. Otherwise [restore a backup](/maintenance/restore). Without the old key, nobody can open the photos.
+
+**Verification:** a photo opens.
+
+## Your report
+
+The automatic tests of the project do not run on a real Coolify. If something is different for you, please [report it](/community/report) with the version of Coolify.

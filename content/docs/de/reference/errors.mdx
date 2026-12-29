@@ -1,0 +1,99 @@
+---
+title: Meldungen und Fehler
+description: Alle Meldungen der App und die wichtigsten Zeilen im Log, Wort für Wort, mit ihrer Bedeutung und dem Weg zur Lösung.
+keywords: [Fehler, Meldung, Code, Log, Bedeutung, gescheitert, abgelehnt, Fehlerliste]
+related: [troubleshooting, developer/api, maintenance/monitoring]
+---
+
+Durchsuch diese Seite mit <Kbd>Strg</Kbd> <Kbd>F</Kbd> oder alle Seiten mit <Kbd>Strg</Kbd> <Kbd>K</Kbd>. Die Texte sind genau die von Version 0.9.0. Spricht deine App Englisch, öffne die englische Ausgabe dieser Seite.
+
+## KI
+
+Der Code steht in der Antwort des Servers und in den Zeilen `ai` im Log.
+
+| Meldung | Code | Lösung |
+| --- | --- | --- |
+| Es ist noch kein KI-Anbieter mit passendem Modell eingerichtet. Ergänze ihn in den Einstellungen. | `not_configured` | [Anbieter verbinden](/ai/connect) |
+| Diese Anbieter-Adresse ist nicht verwendbar. Trage die vollständige https-Adresse der API ein, ohne Zugangsdaten, Parameter oder Weiterleitung … | `invalid_url` | [Mehr dazu](/troubleshooting/ai-provider#diese-anbieter-adresse-ist-nicht-verwendbar) |
+| Diese Adresse liegt in einem gesperrten Netz. Nutze eine öffentliche Adresse oder lass den Betreiber das private Ziel in AI_ALLOWED_PRIVATE_HOSTS freigeben. | `blocked_address` | [Mehr dazu](/troubleshooting/ai-provider#diese-adresse-liegt-in-einem-gesperrten-netz) |
+| Der API-Key fehlt oder wird nicht akzeptiert. Trage ihn in den Einstellungen neu ein. | `unauthorized` | [Mehr dazu](/troubleshooting/ai-provider#der-api-key-fehlt-oder-wird-nicht-akzeptiert) |
+| Der Anbieter kennt dieses Modell oder diese Adresse nicht. Prüfe Modellname und Base-URL. | `model_not_found` | [Mehr dazu](/troubleshooting/ai-provider#der-anbieter-kennt-dieses-modell-nicht) |
+| Dieses Modell verarbeitet keine Bilder. Wähle in den Einstellungen ein Vision-Modell. | `images_unsupported` | [Modelle wählen](/ai/choose-models) |
+| Der Anbieter hat nicht rechtzeitig geantwortet. Versuch es erneut oder wähle ein schnelleres Modell. | `timeout` | [Mehr dazu](/troubleshooting/ai-provider#der-anbieter-hat-nicht-rechtzeitig-geantwortet) |
+| Beim Anbieter ist das Limit oder Guthaben ausgeschöpft. Warte kurz oder prüfe dein Konto beim Anbieter. | `rate_limited` | [Mehr dazu](/troubleshooting/ai-provider#limit-oder-guthaben-ist-ausgeschöpft) |
+| Der Anbieter ist nicht erreichbar. Prüfe die Base-URL und ob der Dienst läuft. | `unreachable` | [Mehr dazu](/troubleshooting/ai-provider#der-anbieter-ist-nicht-erreichbar) |
+| Die Antwort des Modells war nicht verwertbar. Versuch es erneut oder wähle ein anderes Modell. | `invalid_output` | [Mehr dazu](/troubleshooting/ai-results#die-antwort-des-modells-war-nicht-verwertbar) |
+| Der Anbieter hat die Anfrage mit einem Fehler beendet. Versuch es später erneut. | `provider_error` | [Mehr dazu](/troubleshooting/ai-provider#der-anbieter-hat-die-anfrage-mit-einem-fehler-beendet) |
+| Dieses Modell oder dieser Anbieter sucht nicht im Web. Das geht mit OpenAI oder OpenRouter und einem Textmodell, das Werkzeuge nutzen kann. | `search_unsupported` | [Anbieter](/ai/providers) |
+| Dieses Modell stellt keine Bilder frei. Trage in den Einstellungen ein Bildmodell ein, das transparente Hintergründe kann. | `edit_unsupported` | [Modelle wählen](/ai/choose-models) |
+| Das Limit für KI-Anfragen in OUTFITNOISE ist erreicht. Nach Ablauf der Stunde oder des Tages geht es weiter. | `limit_reached` | [Alle Grenzen](/reference/file-formats-limits) |
+| Zu diesem Teil gibt es kein lesbares Foto. Lade ein neues hoch. | `photo_missing` | [Fotos](/troubleshooting/photos) |
+| Die Analyse wurde unterbrochen. Starte sie erneut. | `interrupted` | Der Server ist während der Arbeit neu gestartet. Starte die Analyse noch einmal |
+
+## Anmeldung und Konto
+
+| Meldung | Lösung |
+| --- | --- |
+| E-Mail-Adresse oder Passwort stimmt nicht. | [Mehr dazu](/troubleshooting/sign-in-setup#e-mail-adresse-oder-passwort-stimmt-nicht) |
+| Dieser Einrichtungscode stimmt nicht oder wurde schon benutzt. | [Mehr dazu](/troubleshooting/sign-in-setup#dieser-einrichtungscode-stimmt-nicht-oder-wurde-schon-benutzt) |
+| Diese Einladung ist abgelaufen oder wurde schon benutzt. Bitte um einen neuen Link. | Der Betreiber legt eine [neue Einladung](/administration/invitations) an |
+| Für diese E-Mail-Adresse gibt es schon ein Konto. | Melde dich an oder nimm eine andere Adresse |
+| Diese Installation verschickt keine E-Mails. Der Betreiber kann dein Passwort auf dem Server zurücksetzen. | [E-Mail](/administration/email) |
+| Dieser Link ist abgelaufen oder wurde schon benutzt. Fordere einen neuen an. | Ein Link für ein neues Passwort gilt einmal und 30 Minuten lang |
+| Zu viele Versuche. Warte eine Minute. | Warte. Weitere Versuche verlängern die Zeit. [Mehr dazu](/troubleshooting/sign-in-setup#zu-viele-versuche-warte-eine-minute) |
+| Zu viele Versuche. Warte fünf Minuten. | Dasselbe für seltene Aktionen wie ein neues Passwort oder den Download der Daten |
+| Das bisherige Passwort stimmt nicht. | Gemeint ist das Passwort, mit dem du dich angemeldet hast |
+| Das Passwort stimmt nicht. Es wurde nichts gelöscht. | Dein Konto und alle Daten sind noch da |
+| Das Passwort braucht mindestens 10 Zeichen. | Wähl ein längeres |
+| Melde dich neu an. | Deine Sitzung ist zu Ende. Deine letzte Eingabe wurde nicht gespeichert |
+| Anfrage abgelehnt. | [Mehr dazu](/troubleshooting/sign-in-setup#anfrage-abgelehnt) |
+
+## Fotos und Teile
+
+| Meldung | Lösung |
+| --- | --- |
+| Das Foto ist zu groß. Erlaubt sind 8 MB. | Dein Browser konnte das Foto nicht verkleinern. Nimm ein anderes oder verkleinere es vorher |
+| Dieses Bild lässt sich nicht lesen. Nimm ein Foto als JPEG, PNG oder WebP. | [Mehr dazu](/troubleshooting/photos#dieses-bild-lässt-sich-nicht-lesen) |
+| Der Bildspeicher ist voll. Das Foto wurde nicht gespeichert. | [Mehr dazu](/troubleshooting/photos#der-bildspeicher-ist-voll) |
+| Das Foto wurde nicht gespeichert. Versuch es noch einmal. | Passiert es wieder, sieh ins Log: [Die App kann keine Fotos schreiben](/troubleshooting/health-check#die-app-kann-keine-fotos-schreiben) |
+| Das Freistellen hat nicht geklappt. Dein Foto ist unverändert. | Versuch es noch einmal oder behalte das Foto mit Hintergrund. [Bilder](/wardrobe/pictures) |
+| Das Foto wurde inzwischen geändert. Stell es noch einmal frei. | Du hast das Foto in einem anderen Tab ersetzt |
+| Eine Angabe passt nicht. Prüfe Preis, Farbe, Shop-Link und Textlänge. | [Alle Grenzen](/reference/file-formats-limits) |
+| Dieses Teil gibt es nicht mehr. | Es wurde in einem anderen Tab oder auf einem anderen Gerät gelöscht. Lade die Seite neu |
+
+## Shops und Online-Suche
+
+| Meldung | Lösung |
+| --- | --- |
+| Dieser Shop lässt OUTFITNOISE nicht auf die Seite. Der Link bleibt gespeichert; das Bild kannst du selbst hochladen. | Viele Shops lehnen Programme ab. Das ist kein Fehler deiner Installation |
+| Diese Seite gibt es im Shop nicht mehr. Prüfe den Link. | Der Artikel ist ausverkauft oder die Adresse unvollständig |
+| Der Shop ist nicht erreichbar. Prüfe den Link oder versuch es später noch einmal. | Öffne den Link im Browser. Geht er dort auf, versuch es später noch einmal |
+| Auf dieser Seite stehen keine lesbaren Produktdaten. Nimm den Link direkt vom Produkt oder lade das Bild selbst hoch. | Nimm die Seite eines einzelnen Artikels, keine Liste |
+| Das ist kein Link zu einer Shop-Seite. Kopiere ihn aus der Adresszeile. | Er muss mit `https://` beginnen |
+| Du hast gerade sehr viele Shop-Seiten abgefragt. In einer Stunde geht es weiter. | Warte eine Stunde |
+
+## Wetter und Ort
+
+| Meldung | Lösung |
+| --- | --- |
+| Die Ortssuche antwortet gerade nicht. Versuch es später noch einmal. | [Mehr dazu](/troubleshooting/weather-location#die-ortssuche-antwortet-gerade-nicht) |
+
+## Anderes
+
+| Meldung | Lösung |
+| --- | --- |
+| Mehr als 100 Einträge gehen nicht. Lösche zuerst einen. | [Noise AI Memory](/outfits/noise-ai) ist voll |
+| Noise AI antwortet noch. Lade die Seite gleich neu. | Eine Frage ist noch offen, vielleicht in einem anderen Tab |
+| Das passt nicht mehr zu den Fragen im Stilprofil. Lade die Seite neu. | Die App wurde aktualisiert, während die Seite offen war |
+| Das hat nicht geklappt. Versuch es noch einmal. | Ein unerwarteter Fehler. Im Log steht eine Zeile dazu |
+
+## Zeilen im Log
+
+| Zeile | Bedeutung | Lies |
+| --- | --- | --- |
+| `Missing environment variable …` | Ein Pflichtwert ist leer | [Startprobleme](/troubleshooting/startup) |
+| `… must be base64 for exactly 32 bytes` | Ein Schlüssel ist ungültig | [Schlüssel](/troubleshooting/encryption) |
+| `password authentication failed for user …` | Ein Datenbankpasswort passt nicht zur Datenbank | [Datenbank](/troubleshooting/database) |
+| `ai key cannot be decrypted` | <EnvVar name="ENCRYPTION_KEY" /> wurde geändert | [Schlüssel](/troubleshooting/encryption#ai-key-cannot-be-decrypted) |
+
+So öffnest du das Log: [Logs und Überwachung](/maintenance/monitoring)

@@ -1,0 +1,55 @@
+---
+title: OpenRouter
+description: Ein Key für Modelle vieler Firmen. Leg einen Key mit Guthabengrenze an, filtere die Modellliste und stell die Regeln für deine Daten ein.
+keywords: [openrouter, Guthaben, kostenlose Modelle, zdr, zero data retention, Modellliste, sk-or]
+related: [ai/connect, ai/choose-models, ai/privacy-costs, wardrobe/add-from-shop]
+---
+
+OpenRouter reicht deine Anfrage an andere Firmen weiter. Du bekommst viele Modelle mit einem Key und einem Guthaben. Alle KI-Funktionen der App gehen damit, auch Online-Suche und Freistellen.
+
+| | |
+| --- | --- |
+| Base-URL | `https://openrouter.ai/api/v1` |
+| Key beginnt mit | `sk-or-` |
+| Bezahlung | Guthaben im Voraus |
+
+## Key anlegen
+
+1. Melde dich bei [openrouter.ai](https://openrouter.ai/) an.
+2. Lade Guthaben auf.
+3. Leg unter **Keys** einen Key an. Gib ihm ein **Credit limit**: Ein Fehler oder ein gestohlener Key kann dann nie mehr kosten.
+
+Weiter geht es mit [Schritt 2 beim Verbinden](/ai/connect).
+
+## Welche Modelle
+
+Namen haben die Form `firma/modell`. Filtere in der [Modellliste](https://openrouter.ai/models) nach
+
+- **Input: Image** für das Modell für Bilder,
+- **Supported parameters: structured_outputs** für beide,
+- **tools**, wenn du die Online-Suche willst.
+
+Beispiele, die am 28. Dezember 2026 beides konnten: `openai/gpt-6.1-terra` und `mistralai/mistral-5-flash`.
+
+Zum **Freistellen** muss das Modell einen transparenten Hintergrund zurückgeben. Die Einstellungen der App nennen ein Beispiel. Modelle, die nur Bilder aus Worten erzeugen, gehen nicht.
+
+## Kostenlose Modelle
+
+Namen mit `:free` am Ende kosten nichts. Sie haben enge Grenzen: 20 Anfragen pro Minute, und 50 pro Tag, wenn du weniger als 10 Credits gekauft hast, sonst 1.000 pro Tag ([Grenzen](https://openrouter.ai/docs/api/reference/limits)). Sie sind oft überlastet, und manche Firmen benutzen kostenlose Anfragen für eigene Zwecke. Gut für einen Test, nicht für Fotos von dir.
+
+## Deine Daten
+
+Zwei Firmen sind beteiligt: OpenRouter und die, die das Modell betreibt. OpenRouter gibt an, Anfragen ohne deine Zustimmung nicht zu speichern. Was die andere Firma macht, hängt von ihren Regeln ab. In deinen [Datenschutz-Einstellungen](https://openrouter.ai/settings/privacy) kannst du nur Firmen erlauben, die nichts aufheben (zero data retention). Dann fehlen einige Modelle.
+
+## Probleme
+
+| Meldung in der App | Bei OpenRouter heißt das meistens |
+| --- | --- |
+| Beim Anbieter ist das Limit oder Guthaben ausgeschöpft. | Guthaben leer, Grenze des Keys erreicht (402) oder zu viele Anfragen mit einem kostenlosen Modell (429) |
+| Der Anbieter kennt dieses Modell oder diese Adresse nicht. | Der Name ist unvollständig. `gpt-6.1-terra` ist falsch, `openai/gpt-6.1-terra` ist richtig |
+| Dieselbe Meldung, obwohl das Modell in der Liste steht | Deine Datenschutz-Einstellungen schließen alle Firmen aus, die es anbieten |
+| Dieses Modell verarbeitet keine Bilder. | Das Modell nimmt keine Bilder an |
+
+## Preise
+
+Jedes Modell zeigt seinen Preis in der [Modellliste](https://openrouter.ai/models). Die [Online-Suche](https://openrouter.ai/docs/guides/features/server-tools/web-search) kostet extra.

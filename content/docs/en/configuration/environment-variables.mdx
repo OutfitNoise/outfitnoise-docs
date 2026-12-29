@@ -1,0 +1,32 @@
+---
+title: Environment variables
+description: Every environment variable of OUTFITNOISE, searchable and with filters. Purpose, format, default, example, effect of a wrong value and where to enter it.
+keywords: [environment variables, env, reference, .env, configuration, settings, secrets]
+related: [configuration/minimal, configuration/examples, configuration/coolify-variables, configuration/secrets]
+---
+
+Type a name or a word into the search field, or choose filters. Click a variable for all details. Each one has its own link that you can copy.
+
+You do not need most of them. Start with the [minimal configuration](/configuration/minimal).
+
+<Callout type="security">Examples of secrets are empty on purpose. Never use a value from a documentation, from a forum or from a website that generates passwords. The field “How to create it” shows a command for your own computer.</Callout>
+
+<EnvReference />
+
+## What the groups mean
+
+| Group | Meaning |
+| --- | --- |
+| Required | Without this value, the app does not start |
+| Sometimes | Necessary only together with another variable or for a key change |
+| Optional | Has a sensible default |
+| Automatic | Set by the Compose file, by Coolify or by the image. You enter nothing |
+| Development | Only for work on the code and for tests |
+| CI only | Only in the GitHub Actions of the project |
+
+There are no deprecated variables in version 0.9.0.
+
+## Two notes about the optional ones
+
+- <EnvVar name="WEATHER_URL" />, <EnvVar name="GEOCODING_URL" /> and <EnvVar name="DB_POOL_MAX" /> are known to the app, but the Compose files do not pass them on. An entry in `.env` alone has no effect. [How to pass them on](/configuration/network)
+- There is no variable for the model that removes backgrounds. Each person enters it under <NavPath path="Settings > AI" />.

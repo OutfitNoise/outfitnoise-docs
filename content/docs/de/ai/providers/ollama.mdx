@@ -1,0 +1,146 @@
+---
+title: Ollama auf dem eigenen Server
+description: Betreib selbst ein Modell, damit kein Foto dein Netz verlässt. Als Container neben der App oder auf einem anderen Rechner, mit Freigabe der Adresse und genug Kontext.
+keywords: [ollama, lokal, eigenes Modell, gpu, OLLAMA_CONTEXT_LENGTH, AI_ALLOWED_PRIVATE_HOSTS, qwen3-vl, gesperrtes Netz]
+related: [ai/choose-models, configuration/network, ai/default-provider, troubleshooting/ai-provider]
+---
+
+[Ollama](https://ollama.com/) lässt KI-Modelle auf deinem eigenen Rechner laufen. Bilder und Texte bleiben dort, und es gibt keine Rechnung. Dafür brauchst du passende Hardware, und die Antworten kleiner Modelle sind schwächer.
+
+| | |
+| --- | --- |
+| Base-URL, selbes Compose-Projekt | `http://ollama:11434/v1` |
+| Base-URL, anderer Rechner | `http://<adresse>:11434/v1` |
+| Key | Keiner. Verlangt das Feld einen, trag irgendein Wort ein |
+| Geht | Erkennen, beurteilen, Looks, Noise AI. Keine Online-Suche, kein Freistellen mit KI |
+
+## Ist dein Rechner stark genug?
+
+Auf eine Antwort zu einem Bild wartet die App [höchstens 120 Sekunden](/ai/choose-models), auf Looks 105. Ohne Grafikkarte schaffen das die meisten Modelle, die Bilder verstehen, nicht. Zur Orientierung: eine Grafikkarte mit **mindestens 12 GB Speicher** für ein Modell mit etwa 8 Milliarden Parametern und genug Kontext. Das ist eine Empfehlung, gemessen hat das Projekt es nicht.
+
+<Steps>
+
+### Ollama starten
+
+<Tabs group="ollama" items={["Neben der App", "Auf einem anderen Rechner"]}>
+<Tab>
+
+Leg eine `compose.override.yaml` neben die `docker-compose.yml`:
+
+```yaml title="compose.override.yaml"
+services:
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    volumes: [ollama:/root/.ollama]
+    environment:
+      OLLAMA_CONTEXT_LENGTH: "32768"
+volumes:
+  ollama:
+```
+
+Für eine Karte von NVIDIA installiere das [NVIDIA Container Toolkit](https://docs.ollama.com/docker) und ergänze beim Dienst:
+
+```yaml
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
+```
+
+In Coolify trägst du den Dienst in die Compose-Datei der Ressource ein.
+
+</Tab>
+<Tab>
+
+[Installiere Ollama](https://ollama.com/download). Normalerweise antwortet es nur auf dem eigenen Rechner. Setz für den Ollama-Dienst diese zwei Umgebungsvariablen und starte ihn neu ([Anleitung](https://docs.ollama.com/faq)):
+
+```ini
+OLLAMA_HOST=0.0.0.0:11434
+OLLAMA_CONTEXT_LENGTH=32768
+```
+
+<Callout type="security">Ollama hat keine Anmeldung. Wer den Port erreicht, kann es benutzen. Öffne ihn nur für den Server der App, nie für das Internet.</Callout>
+
+</Tab>
+</Tabs>
+
+### Adresse in der App freigeben
+
+Die App lehnt Adressen in privaten Netzen ab, damit niemand über sie deinen Router erreicht. Du gibst genau eine frei:
+
+<Tabs group="ollama" items={["Neben der App", "Auf einem anderen Rechner"]}>
+<Tab>
+
+```ini title=".env"
+AI_ALLOWED_PRIVATE_HOSTS=ollama:11434
+```
+
+</Tab>
+<Tab>
+
+```ini title=".env"
+AI_ALLOWED_PRIVATE_HOSTS=192.168.1.30:11434
+```
+
+</Tab>
+</Tabs>
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+`localhost` lässt sich nie freigeben. Im Container ist `localhost` der Container selbst, nicht dein Server.
+
+### Modell laden
+
+Es muss Bilder verstehen. Achte in der [Bibliothek](https://ollama.com/search?c=vision) auf das Kennzeichen **vision**. Beispiel:
+
+```bash title="Terminal"
+docker compose exec ollama ollama pull qwen3-vl:8b
+```
+
+Auf einem anderen Rechner lässt du `docker compose exec ollama` weg.
+
+### In der App eintragen
+
+<NavPath path="Einstellungen > KI" />: **Ollama** wählen, bei Bedarf die Adresse anpassen, **Modelle laden**, das Modell in beiden Feldern wählen, speichern und testen.
+
+</Steps>
+
+## Der Kontext entscheidet
+
+Der Kontext ist die Menge, die ein Modell auf einmal liest. Mit weniger als 24 GB Grafikspeicher nimmt Ollama von sich aus nur 4.096 Tokens ([Dokumentation](https://docs.ollama.com/context-length)). Das ist zu wenig für deinen Closet: Ollama schneidet den Anfang ab, und die Antwort ist unbrauchbar. Deshalb steht oben `OLLAMA_CONTEXT_LENGTH`.
+
+Sieh nach, während eine Anfrage läuft:
+
+```bash title="Terminal"
+docker compose exec ollama ollama ps
+```
+
+Bei `CONTEXT` muss dein Wert stehen. Bei `PROCESSOR` sollte `100% GPU` stehen. Steht dort ein Anteil CPU, passt das Modell nicht in die Grafikkarte und wird langsam. Nimm dann ein kleineres Modell oder weniger Kontext.
+
+## Gut zu wissen
+
+- Lass **Die KI darf deine Teile sehen** am Anfang aus. Bis zu fünf Bildblätter sind viel für ein kleines Modell.
+- Ollama entlädt ein Modell nach ein paar Minuten, und die nächste Anfrage wartet auf das Laden. `OLLAMA_KEEP_ALIVE=24h` hält es im Speicher.
+- Modelle mit `cloud` im Namen laufen **nicht** auf deinem Rechner und unterstützen laut Ollama keine strukturierte Ausgabe.
+- Um es allen anzubieten, nimm einen [Anbieter für alle](/ai/default-provider).
+
+## Probleme
+
+| Meldung in der App | Ursache und Lösung |
+| --- | --- |
+| Diese Adresse liegt in einem gesperrten Netz. | <EnvVar name="AI_ALLOWED_PRIVATE_HOSTS" /> fehlt oder ist anders. Name und Port müssen genau wie in der Base-URL sein |
+| Der Anbieter ist nicht erreichbar. | Ollama läuft nicht oder lauscht nur auf dem eigenen Rechner. Teste vom Container aus, siehe unten |
+| Der Anbieter hat nicht rechtzeitig geantwortet. | Zu langsam. Sieh dir `ollama ps` an, nimm ein kleineres Modell |
+| Der Anbieter kennt dieses Modell oder diese Adresse nicht. | Noch nicht geladen, oder am Ende der Adresse fehlt `/v1` |
+| Die Antwort des Modells war nicht verwertbar. | Zu wenig Kontext, oder das Modell ist zu klein |
+
+Teste den Weg von der App zu Ollama:
+
+```bash title="Terminal"
+docker compose exec garderobe node -e "fetch('http://ollama:11434/v1/models').then(r=>r.text()).then(console.log,e=>console.log(String(e.cause??e)))"
+```
+
+Du solltest eine Liste mit deinem Modell sehen.

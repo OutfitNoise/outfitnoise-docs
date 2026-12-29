@@ -1,0 +1,114 @@
+---
+title: Update and go back
+description: How to install a new version safely, which versions change the database, and how to return to the old one if something goes wrong.
+keywords: [update, upgrade, latest, pull, rollback, version, digest, release]
+related: [maintenance/backup, maintenance/migrations, troubleshooting/updates, reference/version]
+---
+
+The app never updates itself. You decide when a new version comes, and the update takes one or two minutes.
+
+## Is there a new version?
+
+Open <NavPath path="Settings > General" />. Under **About OUTFITNOISE** you see the installed version. If you are the operator, you also see whether a newer stable one exists, with a link to its notes.
+
+For this, the server asks GitHub when you open the settings, at most every 12 hours. GitHub sees the address of the server, but not who asks and not which version is installed. <EnvVar name="UPDATE_CHECK" /> switches it off.
+
+All versions are on the [release page](https://github.com/OutfitNoise/OUTFITNOISE/releases). For a message from GitHub, choose **Watch → Custom → Releases** there.
+
+## Update
+
+<Steps>
+
+### Make a backup
+
+[Backup](/maintenance/backup). Do not skip it: if a version changes the database, the backup is the only way back.
+
+### Read the notes
+
+Read the notes of all versions between yours and the new one, and the [table below](#versions-that-change-the-database).
+
+### Look at the version in the configuration
+
+| <EnvVar name="GARDEROBE_IMAGE" /> ends with | What to do |
+| --- | --- |
+| `:latest` | Nothing. This is always the newest stable version, and we recommend it |
+| `:0.9.0` or another number | Enter the new number |
+| `@sha256:…` | Enter the digest from the release page |
+
+### Load the image and start it
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+In the folder with `docker-compose.yml`:
+
+```bash title="Terminal"
+docker compose pull
+docker compose up -d --wait
+```
+
+The first command loads the new image, the second one replaces the containers and waits until the app is healthy.
+
+</Tab>
+<Tab>
+
+In the menu next to **Restart**, choose **Pull latest and restart**. In some versions of Coolify it is called **Restart (pull latest)**.
+
+The button **Restart** alone loads nothing new, also with `latest`.
+
+</Tab>
+</Tabs>
+
+### Check it
+
+1. `https://your-domain/api/health` answers `{"ok":true}`.
+2. <NavPath path="Settings > General" /> shows the new version.
+3. A photo opens.
+
+</Steps>
+
+Do not run `scripts/setup.sh` for an update. If you do it by mistake, nothing happens: the script stops because `.env` exists.
+
+### Does docker-compose.yml have to change?
+
+Usually not. If the notes of a version say so, load the new file. In a folder that you cloned:
+
+```bash title="Terminal"
+git pull
+```
+
+Your `.env` and `compose.override.yaml` stay as they are. In Coolify, paste the new content of `docker-compose.coolify.yml` into the service.
+
+## Go back to the old version
+
+1. Enter the old version in <EnvVar name="GARDEROBE_IMAGE" />, with a number or a digest, **not** `latest`.
+2. Load and start it as above.
+3. If the new version changed the database, also [restore the backup](/maintenance/restore) from before the update. Migrations run only forward.
+
+<Callout type="danger" title="Data loss">A restore replaces the whole content of the database. Everything that people entered after the backup is gone.</Callout>
+
+## Versions that change the database
+
+| Update to | Migration | What changes | Way back |
+| --- | --- | --- | --- |
+| 0.3.1 | `0011_languages` | Colours, materials and other words become independent of the language | Backup needed |
+| 0.4.0 | `0012_appearance` to `0014_ask_again_for_ai_looks` | New columns for the theme and for the looks of the AI | Backup recommended |
+| 0.5.1 | `0015_real_world_details` | The answer about fit is split into upper and lower body, some answers become lists | Backup needed |
+| 0.6.1 | `0016_worn_garments` | New table for single pieces that somebody recorded as worn | Backup needed |
+| 0.8.0 | `0017_looks_with_photos` | One more setting: whether the AI may see the pieces. It is off | Backup recommended |
+
+Version 0.9.0 changes nothing in the database.
+
+## latest or a fixed version?
+
+| | `latest` | Number or digest |
+| --- | --- | --- |
+| Update | Load and start | Change the value, then load and start |
+| Danger | Each deployment that loads the image can be an update | You may miss a security repair |
+| Fits | Most people | Several servers that must be the same |
+
+`latest` moves only for stable versions. Only the newest stable version gets security repairs.
+
+## Sources
+
+[Docker: docker compose pull](https://docs.docker.com/reference/cli/docker/compose/pull/), [Changelog of the app](https://github.com/OutfitNoise/OUTFITNOISE/blob/main/CHANGELOG.md)

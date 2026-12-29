@@ -1,0 +1,240 @@
+{
+  "common": {
+    "skip": "Zum Inhalt springen",
+    "docs": "Dokumentation",
+    "homeLink": "OUTFITNOISE Dokumentation, Startseite",
+    "github": "GitHub",
+    "website": "Website",
+    "discord": "Discord",
+    "newTab": "öffnet eine externe Seite",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "close": "Schließen"
+  },
+  "nav": {
+    "main": "Seiten der Dokumentation",
+    "language": "Sprache",
+    "open": "Navigation öffnen",
+    "close": "Navigation schließen",
+    "title": "Navigation",
+    "links": "Weitere Links",
+    "breadcrumbs": "Du bist hier",
+    "home": "Doku",
+    "previous": "Vorherige Seite",
+    "next": "Nächste Seite",
+    "neighbours": "Vorherige und nächste Seite"
+  },
+  "appearance": {
+    "button": "Theme: {theme}. Ändern",
+    "title": "Theme",
+    "text": "Verändert die ganze Dokumentation. Dein Browser merkt es sich.",
+    "mode": "Helligkeit",
+    "modes": { "light": "Hell", "dark": "Dunkel", "system": "Wie das Gerät" },
+    "themes": {
+      "noise": { "subtitle": "Das Original" },
+      "blush": { "subtitle": "Sanft & verspielt" },
+      "vogue": { "subtitle": "Leiser Luxus" },
+      "pure": { "subtitle": "Klar & einfach" },
+      "earth": { "subtitle": "Natürlich du" },
+      "chrome": { "subtitle": "Digitale Identität" }
+    }
+  },
+  "search": {
+    "open": "Dokumentation durchsuchen",
+    "placeholder": "Seiten, Einstellungen, Fehlermeldungen suchen …",
+    "short": "Suchen",
+    "title": "Dokumentation durchsuchen",
+    "hint": "Gib ein Wort ein, den Namen einer Variable wie BETTER_AUTH_URL oder eine Fehlermeldung.",
+    "popular": "Oft gebraucht",
+    "loading": "Suche läuft …",
+    "none": "Nichts gefunden für „{query}“.",
+    "noneHint": "Versuch es mit einem Wort weniger oder mit einem Teil der Fehlermeldung. Gesucht wird nur in den deutschen Seiten.",
+    "error": "Die Suche hat nicht geantwortet. Prüfe deine Verbindung und versuch es noch einmal.",
+    "count": "{count} Treffer",
+    "keys": "↑ ↓ zum Auswählen, Enter zum Öffnen, Esc zum Schließen",
+    "exact": "Genauer Treffer"
+  },
+  "page": {
+    "toc": "Auf dieser Seite",
+    "copyLink": "Link zur Seite kopieren",
+    "linkCopied": "Link kopiert",
+    "edit": "Diese Seite bearbeiten",
+    "report": "Fehler in der Doku melden",
+    "related": "Passende Seiten",
+    "verified": "Geprüft mit Version {version} am {date}",
+    "unreleased": "Noch nicht veröffentlicht",
+    "unreleasedText": "Diese Seite beschreibt eine Funktion, die es nur in der Entwicklungsversion gibt. In Version {version} fehlt sie.",
+    "headingLink": "Link zu diesem Abschnitt",
+    "sectionPages": "Artikel in diesem Bereich"
+  },
+  "components": {
+    "callouts": {
+      "info": "Info",
+      "tip": "Tipp",
+      "important": "Wichtig",
+      "warning": "Achtung",
+      "security": "Sicherheit",
+      "danger": "Daten können verloren gehen"
+    },
+    "navPath": "Weg in der App",
+    "enlarge": "Bild vergrößern",
+    "desktop": "Desktop",
+    "mobile": "Handy",
+    "since": "Seit {version}",
+    "table": "Tabelle, seitlich verschiebbar",
+    "code": "Code, seitlich verschiebbar",
+    "terminal": "Terminal",
+    "diagram": "Diagramm",
+    "diagramSource": "Diagramm als Text",
+    "release": {
+      "version": "Dokumentierte Version",
+      "released": "Veröffentlicht",
+      "verified": "Seiten geprüft",
+      "image": "Genaues Image",
+      "notes": "Hinweise zum Release"
+    }
+  },
+  "env": {
+    "search": "Variablen suchen",
+    "searchPlaceholder": "Name oder Zweck, zum Beispiel SMTP",
+    "category": "Bereich",
+    "all": "Alle",
+    "need": "Nötig",
+    "deployment": "Installation",
+    "count": "{count} von {total} Variablen",
+    "none": "Keine Variable passt. Entferne einen Filter oder ändere die Suche.",
+    "reset": "Alle Filter entfernen",
+    "details": "Einzelheiten",
+    "copyName": "Namen kopieren",
+    "copyExample": "Beispiel kopieren",
+    "link": "Link zu {name}",
+    "sensitive": "Geheim",
+    "sensitiveHint": "Veröffentliche diesen Wert nie",
+    "default": "Standard",
+    "noDefault": "keiner",
+    "example": "Beispiel",
+    "type": "Typ und Format",
+    "allowed": "Erlaubte Werte",
+    "range": "Bereich",
+    "where": "Wo du sie einträgst",
+    "generate": "So erzeugst du sie",
+    "usage": "Gelesen",
+    "runtime": "Beim Start oder im Betrieb des Containers. Nie beim Bauen",
+    "tool": "Wenn der Befehl oder die Pipeline läuft",
+    "change": "Nach einer Änderung",
+    "depends": "Gehört zusammen mit",
+    "wrong": "Wenn sie falsch ist",
+    "compose": "In Docker Compose",
+    "coolify": "In Coolify",
+    "needs": {
+      "required": "Pflicht",
+      "conditional": "Manchmal",
+      "optional": "Optional",
+      "automatic": "Automatisch",
+      "development": "Entwicklung",
+      "ci": "Nur CI"
+    },
+    "needHints": {
+      "required": "Ohne sie startet die Installation nicht",
+      "conditional": "Nur zusammen mit einer anderen Einstellung nötig",
+      "optional": "Die App läuft auch ohne sie",
+      "automatic": "Die Compose-Datei, das Image oder Coolify setzt sie. Nicht selbst eintragen",
+      "development": "Nur für die Arbeit am Quelltext",
+      "ci": "Nur in der Pipeline"
+    },
+    "categories": {
+      "application": "Anwendung",
+      "authentication": "Anmeldung",
+      "database": "Datenbank",
+      "encryption": "Verschlüsselung",
+      "storage": "Fotospeicher",
+      "email": "E-Mail",
+      "ai": "KI",
+      "network": "Netzwerk",
+      "coolify": "Magische Variablen von Coolify",
+      "development": "Entwicklung und Tests",
+      "ci": "CI und Release"
+    },
+    "deployments": { "compose": "Docker Compose", "coolify": "Coolify", "local": "Lokale Entwicklung", "ci": "CI" },
+    "places": {
+      "compose": "In der Datei .env neben der docker-compose.yml",
+      "coolify": "Deine Ressource in Coolify → Environment Variables",
+      "local": "In deiner Shell oder in der Datei .env.local",
+      "ci": "Im Workflow oder in den Einstellungen des Repositorys auf GitHub",
+      "automatic": "Nirgends. Sie wird für dich gesetzt"
+    },
+    "changes": {
+      "restart": "App neu starten mit docker compose up -d, in Coolify mit Restart",
+      "redeploy": "Neu deployen, damit auch der Migrations-Job läuft",
+      "rotation": "Nie ohne den Plan für den Schlüsselwechsel ändern",
+      "never": "Nicht ändern",
+      "none": "Gilt ab dem nächsten Lauf"
+    }
+  },
+  "footer": {
+    "label": "Fußzeile",
+    "describes": "Diese Seiten beschreiben OUTFITNOISE {version}",
+    "release": "Versionshinweise",
+    "changelog": "Änderungen",
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "license": "Open Source unter AGPL-3.0-only"
+  },
+  "home": {
+    "title": "OUTFITNOISE Dokumentation",
+    "metaTitle": "OUTFITNOISE Dokumentation: digitalen Kleiderschrank einrichten und nutzen",
+    "description": "So installierst, nutzt und betreibst du OUTFITNOISE, den digitalen Kleiderschrank auf deinem Server: Anleitungen, alle Einstellungen, KI und Fehlerhilfe.",
+    "intro": "OUTFITNOISE ist ein digitaler Kleiderschrank auf deinem eigenen Server. Er speichert Fotos deiner Kleidung, stellt passend zum Wetter Looks zusammen und bewertet, was du trägst. Den KI-Anbieter suchst du selbst aus.",
+    "startTitle": "Was möchtest du tun?",
+    "audiences": {
+      "users": {
+        "title": "Benutzen",
+        "text": "Jemand hat dir einen Zugang gegeben. Lerne, wie du deinen Schrank füllst, Looks bekommst und ein Outfit bewerten lässt."
+      },
+      "hosts": {
+        "title": "Installieren und betreiben",
+        "text": "Eine Instanz auf dem eigenen Server installieren, einstellen, aktualisieren und sichern."
+      },
+      "admins": { "title": "Verwalten", "text": "Leute einladen, Grenzen setzen, eine Standard-KI anbieten und E-Mails versenden." },
+      "developers": { "title": "Mitentwickeln", "text": "Die Architektur verstehen, den Quelltext starten und etwas beitragen." }
+    },
+    "links": {
+      "firstSteps": "Erste Teile und erste Looks",
+      "navigation": "Dich zurechtfinden",
+      "aiConnect": "KI-Anbieter verbinden",
+      "compose": "Mit Docker Compose installieren",
+      "coolify": "Mit Coolify installieren",
+      "minimal": "Die kleinste Konfiguration",
+      "updates": "Sicher aktualisieren",
+      "backup": "Alles sichern",
+      "admin": "Was der Administrator macht",
+      "invitations": "Leute einladen",
+      "defaultAi": "Eine Standard-KI anbieten",
+      "email": "E-Mails versenden",
+      "architecture": "Architektur",
+      "localDevelopment": "Aus dem Quelltext starten",
+      "contributing": "Mitmachen"
+    },
+    "shortcutsTitle": "Nachschlagen",
+    "shortcuts": {
+      "env": { "title": "Umgebungsvariablen", "text": "Jede Einstellung des Servers suchen und filtern" },
+      "providers": { "title": "KI-Anbieter", "text": "Adressen, Schlüssel und Modelle für sechs Anbieter" },
+      "troubleshooting": { "title": "Fehlerhilfe", "text": "Genaue Fehlermeldungen und was du tun kannst" },
+      "faq": { "title": "Häufige Fragen", "text": "Kurze Antworten zu Kosten, Datenschutz und Daten" }
+    },
+    "sectionsTitle": "Alle Bereiche",
+    "articles": "{count, plural, one {# Artikel} other {# Artikel}}",
+    "communityTitle": "Kommst du nicht weiter?",
+    "communityText": "Frag auf Discord oder öffne ein Issue. Poste nie Passwörter, Schlüssel, private Fotos oder unbearbeitete Logs."
+  },
+  "notFound": {
+    "title": "Diese Seite gibt es nicht",
+    "text": "Die Adresse ist falsch, oder die Seite ist umgezogen. Such danach oder fang auf der Startseite an.",
+    "home": "Zur Startseite"
+  },
+  "error": {
+    "title": "Die Seite konnte nicht angezeigt werden",
+    "text": "Bitte versuch es noch einmal. Bleibt es dabei, melde es auf GitHub.",
+    "retry": "Nochmal versuchen"
+  }
+}

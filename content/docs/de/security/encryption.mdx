@@ -1,0 +1,57 @@
+---
+title: So funktioniert die Verschlüsselung
+description: Was mit welchem Schlüssel verschlüsselt ist, was in der Datenbank lesbar bleibt und welche Angriffe das aufhält.
+keywords: [Verschlüsselung, AES-256-GCM, MEDIA_ENCRYPTION_KEY, ENCRYPTION_KEY, https, tls]
+related: [configuration/secrets, maintenance/key-rotation, troubleshooting/encryption]
+---
+
+## Was verschlüsselt ist
+
+| Daten | Im Speicher verschlüsselt | Womit |
+| --- | --- | --- |
+| Fotos, auch kleine Fassungen und freigestellte Bilder | Ja | <EnvVar name="MEDIA_ENCRYPTION_KEY" /> |
+| API-Keys der Leute | Ja | <EnvVar name="ENCRYPTION_KEY" /> |
+| Passwörter | Nur als Hash. Niemand kann sie zurückrechnen | – |
+| Namen von Teilen, Looks, Stilprofil, Unterhaltungen | **Nein.** Geschützt durch die Rechte der Datenbank | – |
+| Der Weg zwischen Browser und Server | Ja, wenn dein Proxy HTTPS anbietet | Zertifikat des Proxys |
+
+Sollen auch die Texte auf der Festplatte verschlüsselt sein, verschlüssle die ganze Festplatte des Servers, unter Linux zum Beispiel mit LUKS.
+
+## Wie es funktioniert
+
+Das Verfahren ist AES-256 im GCM-Modus, für Fotos und API-Keys. Jede Datei bekommt einen neuen zufälligen Startwert. In die Verschlüsselung geht auch ein, wem die Datei gehört: Eine Datei, die jemand in der Datenbank einer anderen Person zuordnet, lässt sich nicht mehr öffnen.
+
+Zu einem API-Key gehört die Adresse des Anbieters. Ändert sich die Adresse, geht der Key nicht mit. So kann niemand deinen Key an einen fremden Server schicken, indem er die Adresse ändert.
+
+<Diagram caption="Ein Foto ist verschlüsselt, bevor es zum ersten Mal auf die Festplatte kommt.">
+
+```mermaid
+flowchart LR
+  U[Upload] --> C[Dekodieren, Metadaten entfernen, als WebP schreiben]
+  C --> E[Verschlüsseln]
+  E --> V[(Volume garderobe-media)]
+  V --> D[Entschlüsseln nach Prüfung der Anmeldung]
+  D --> B[Browser]
+```
+
+</Diagram>
+
+## Was es aufhält und was nicht
+
+| Jemand hat | Sieht er Fotos? |
+| --- | --- |
+| Eine Kopie der Volumes | Nein |
+| Dein Backup ohne die Schlüssel | Nein, aber die Texte in der Datenbank |
+| Dein Backup **und** die Schlüssel | Ja |
+| Zugriff auf den laufenden Server | Ja, die Schlüssel sind dort |
+
+Deshalb gehören die Schlüssel in einen Passwortmanager und nie neben das Backup.
+
+## Regeln für die beiden Schlüssel
+
+- Jeder ist Base64 von genau 32 Bytes. Mit einem anderen Format startet die App nicht.
+- Sie sind voneinander verschieden.
+- Sie ändern sich nie von selbst. Die App erzeugt oder ersetzt nie einen Schlüssel.
+- Ein falscher, aber gültiger Schlüssel verändert nichts. Die Fotos sind nur nicht sichtbar, bis der richtige zurück ist.
+
+[Schlüssel erzeugen und sichern](/configuration/secrets), [Schlüssel wechseln](/maintenance/key-rotation)

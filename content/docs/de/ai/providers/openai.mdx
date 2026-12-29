@@ -1,0 +1,58 @@
+---
+title: OpenAI
+description: Key bei OpenAI anlegen, passende Modelle für OUTFITNOISE wählen, Online-Suche und Freistellen nutzen und die üblichen Fehler lösen.
+keywords: [openai, gpt, gpt-6.1-terra, gpt-image, api-key, Organisation verifizieren, platform.openai.com]
+related: [ai/connect, ai/choose-models, ai/privacy-costs, wardrobe/add-from-shop]
+---
+
+Mit OpenAI gehen alle KI-Funktionen der App: Bilder, Text, Online-Suche und Freistellen.
+
+| | |
+| --- | --- |
+| Base-URL | `https://api.openai.com/v1` |
+| Key beginnt mit | `sk-` |
+| Bezahlung | Nach Verbrauch. Ein ChatGPT-Abo enthält das nicht |
+
+## Key anlegen
+
+1. Melde dich bei der [Plattform](https://platform.openai.com/) an. Sie hat dasselbe Konto wie ChatGPT, aber eine eigene Abrechnung.
+2. Lade unter **Billing** Guthaben auf oder hinterlege eine Zahlungsart. Ohne das wird jede Anfrage abgelehnt.
+3. Setz unter **Limits** ein Budget.
+4. Leg unter **API keys** einen Key nur für OUTFITNOISE an. Kopiere ihn sofort, er wird nur einmal gezeigt.
+
+Weiter geht es mit [Schritt 2 beim Verbinden](/ai/connect).
+
+## Welche Modelle
+
+Geprüft in der [Modellliste](https://developers.openai.com/api/docs/models) am 28. Dezember 2026:
+
+| Feld in der App | Beispiel | Warum |
+| --- | --- | --- |
+| Modell für Bilder | `gpt-6.1-terra` | Versteht Bilder, unterstützt strukturierte Ausgabe |
+| Modell für Text | `gpt-6.1-terra`, oder zum Sparen `gpt-6-luna` | Strukturierte Ausgabe |
+| Modell zum Freistellen | Das Beispiel, das die Einstellungen nennen | Muss einen transparenten Hintergrund erzeugen |
+
+Für die **Online-Suche** nimm `gpt-6.1-terra` als Modell für Text. Laut OpenAI unterstützt `gpt-6-luna` Werkzeuge bei dieser Schnittstelle nur mit abgeschaltetem Nachdenken, und das kann die App nicht einstellen.
+
+## Freistellen braucht eine verifizierte Organisation
+
+OpenAI kann eine [Verifizierung der Organisation](https://platform.openai.com/settings/organization/general) verlangen, bevor es seine Bildmodelle freigibt. Scheitert das Freistellen, obwohl der Key stimmt, sieh zuerst dort nach.
+
+Dasselbe kann bei Antworten passieren, die Stück für Stück ankommen. Die App fragt dann auf normale Weise, und alle Looks erscheinen auf einmal.
+
+## Deine Daten
+
+OpenAI gibt an, dass Inhalte über die API ohne deine Zustimmung nicht zum Training benutzt werden und dass Protokolle gegen Missbrauch bis zu 30 Tage bleiben. [Datenkontrolle bei OpenAI](https://developers.openai.com/api/docs/guides/your-data)
+
+## Probleme
+
+| Meldung in der App | Bei OpenAI heißt das meistens |
+| --- | --- |
+| Der API-Key fehlt oder wird nicht akzeptiert. | Key gelöscht, oder er gehört zu einem Projekt ohne Zugriff auf dieses Modell |
+| Beim Anbieter ist das Limit oder Guthaben ausgeschöpft. | Kein Guthaben, Budget erreicht oder zu viele Anfragen pro Minute für deine Stufe |
+| Der Anbieter kennt dieses Modell oder diese Adresse nicht. | Tippfehler, oder dein Konto darf dieses Modell nicht benutzen |
+| Dieses Modell stellt keine Bilder frei. | Ein Textmodell im Feld zum Freistellen, oder eins ohne transparenten Hintergrund |
+
+## Preise
+
+[Offizielle Preisliste](https://developers.openai.com/api/docs/pricing). Online-Suche und Bilder haben eigene Preise.

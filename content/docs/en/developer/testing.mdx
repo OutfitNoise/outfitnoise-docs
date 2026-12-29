@@ -1,0 +1,60 @@
+---
+title: Testing
+description: Which test fits which change, the commands for each kind, and how the tests work without a real AI provider.
+keywords: [tests, vitest, playwright, unit, database tests, e2e, coverage, mock]
+related: [developer/ci-cd, developer/local-development, community/contributing]
+---
+
+Run what fits your change, not everything. The pipeline runs the rest.
+
+```bash title="Terminal"
+pnpm ci:quick
+```
+
+This is the fast check before each push: format, ESLint, types, code boundaries, languages, documents and the unit tests of the changed files.
+
+## Which test for which change
+
+| Change | At least |
+| --- | --- |
+| Texts, documents | `pnpm i18n:check`, `pnpm docs:check` |
+| Rules, reading of AI answers | A unit test in `tests/unit` |
+| Tables, permissions, queries | A test in `tests/db` |
+| A route or a Server Action | A test in `tests/integration` |
+| A changed flow in the browser | `tests/e2e`, and screenshots in the pull request |
+| A fixed error | A test that fails without the repair |
+
+## Commands
+
+| Command | What it tests | Needs |
+| --- | --- | --- |
+| `pnpm lint`, `pnpm typecheck` | Style and types | – |
+| `pnpm test` | Rules, choice of outfits with 2 × 10,000 random cases, AI layer, addresses, languages | – |
+| `pnpm test:db` | Row level security, accounts, photos and keys against a real PostgreSQL | Docker |
+| `pnpm test:integration` | API, both installations, setup scripts | Docker |
+| `pnpm test:e2e` | Flows in the browser against the finished image | Docker, image |
+| `pnpm test:ops` | Migration, backup, restore, wrong keys | Docker, image |
+| `pnpm test:perf` | Speed with 1,000 pieces | Local database |
+| `pnpm themes:validate`, `pnpm themes:contrast` | Every theme complete and readable | – |
+
+One file or one test:
+
+```bash title="Terminal"
+pnpm test tests/unit/i18n.test.ts
+pnpm test -t "part of the name"
+```
+
+The browser tests once need `npx playwright install chromium firefox webkit`.
+
+## Without a real AI
+
+`tests/support/mock-provider.ts` plays the provider and also knows broken answers, refusals and slow ones. No test calls a real provider, and no test needs a key.
+
+What this cannot show is how good a certain model is. For this, connect a real provider in your development version.
+
+## A good test here
+
+- It checks what a person or another module can observe, not how the code is built.
+- It uses drawn pictures and invented people. Never add real photos.
+- It does not wait for a fixed time, and it does not depend on the order of the tests.
+- It does not repeat texts. In browser tests, `t("wardrobe.add")` gives the text in the language of the run.

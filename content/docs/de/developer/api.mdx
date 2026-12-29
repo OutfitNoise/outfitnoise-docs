@@ -1,0 +1,68 @@
+---
+title: Interne API
+description: Die Routen hinter der Oberfläche, ihre Antworten und Fehlercodes. Sie sind intern und können sich mit jeder Version ändern, außer der Health-Adresse.
+keywords: [API, Routen, Endpunkte, Health, Export, ndjson, Fehlercodes]
+related: [developer/authentication, reference/errors, maintenance/monitoring]
+---
+
+<Callout type="warning">Es gibt keine öffentliche API mit Schlüsseln und kein Versprechen, dass diese Routen gleich bleiben. Sie dienen der eigenen Oberfläche der App. Nur `/api/health` ist für andere Programme gedacht.</Callout>
+
+Die meisten Änderungen nutzen gar keine Route, sondern Server Actions in `app/actions`. Routen gibt es für Dateien, für lange Antworten und für Aktionen, die gleichzeitig laufen müssen.
+
+## Routen
+
+Alle außer `/api/health` und `/api/auth` brauchen eine angemeldete Person. Die schreibenden prüfen auch die Herkunft.
+
+| Route | Methode | Zweck |
+| --- | --- | --- |
+| `/api/health` | GET | Zustand der Installation, ohne Anmeldung |
+| `/api/auth/…` | mehrere | Better Auth |
+| `/api/items` | POST | Neues Teil mit Foto |
+| `/api/items/[id]/photo` | POST | Foto ersetzen |
+| `/api/items/[id]/cutout` | POST, PUT | Hintergrund mit KI entfernen oder ein im Browser freigestelltes Bild speichern |
+| `/api/items/[id]/product` | POST | Bild und Angaben einer Shop-Seite übernehmen |
+| `/api/media/[id]` | GET | Ein Foto, für seinen Besitzer entschlüsselt |
+| `/api/looks` | POST | KI-Looks für einen Tag, oder einen Look vervollständigen. NDJSON |
+| `/api/outfit-scan`, `/compare` | POST | Teile auf einem Outfit-Foto erkennen, unklare vergleichen |
+| `/api/ratings`, `/api/ratings/[id]/compare` | POST | Ein Outfit-Foto beurteilen |
+| `/api/chat` | POST | Nachricht an Noise AI |
+| `/api/inspiration` | POST | Inspirationsbilder auswerten |
+| `/api/shop` | POST | Eine Shop-Seite lesen |
+| `/api/products/search`, `/compare` | POST | Online-Suche |
+| `/api/places` | POST | Einen Ort suchen |
+| `/api/export` | GET | Alle Daten der Person als JSON |
+
+## Fehler
+
+Jeder Fehler hat dieselbe Form. `error` ist für Menschen und folgt ihrer Sprache. `code` ist für Programme und ändert sich nie mit der Sprache:
+
+```json
+{ "error": "Das Foto ist zu groß. Erlaubt sind 8 MB.", "code": "photoTooLarge" }
+```
+
+| Status | Bedeutung |
+| --- | --- |
+| 400, 422 | Die Eingabe passt nicht |
+| 401 | Nicht angemeldet |
+| 403 | Falsche Herkunft |
+| 404 | Gibt es nicht, oder gehört jemand anderem |
+| 413 | Zu groß |
+| 429 | Eine Grenze ist erreicht |
+| 502 | Der KI-Anbieter oder ein Shop ist gescheitert. Der Code stammt aus `lib/ai/errors.ts` |
+| 507 | Der Bildspeicher ist voll |
+
+[Alle Meldungen](/reference/errors)
+
+## Looks als Strom
+
+`/api/looks` antwortet mit einem JSON-Objekt pro Zeile, sobald ein Look fertig ist. Der Header `X-Accel-Buffering: no` sagt nginx, dass es die Zeilen nicht sammeln soll. Teste es mit deinem eigenen Proxy: Erscheinen alle Looks auf einmal, sammelt er sie.
+
+Wer die Seite schließt, beendet nur die Übertragung. Die Arbeit geht weiter, und das Ergebnis wird für den Tag gespeichert.
+
+## Die Health-Adresse benutzen
+
+```bash title="Terminal"
+curl -fsS https://clothes.example.org/api/health
+```
+
+`-f` ergibt beim Status 503 einen Exit-Code ungleich 0. So passt der Befehl in Skripte und Überwachungen. [Logs und Überwachung](/maintenance/monitoring)

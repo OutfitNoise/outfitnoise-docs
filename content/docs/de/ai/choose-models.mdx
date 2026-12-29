@@ -1,0 +1,59 @@
+---
+title: Die richtigen Modelle wählen
+description: Was ein Modell für jedes Feld in den Einstellungen können muss, woran du das erkennst und was du bei langsamen, falschen oder teuren Antworten änderst.
+keywords: [Modell, Vision, strukturierte Ausgabe, json schema, Werkzeuge, Bildmodell, langsam, reasoning, freistellen]
+related: [ai/connect, ai/providers, ai/privacy-costs, troubleshooting/ai-results]
+---
+
+Anbieter ändern ihre Modelle alle paar Monate. Achte deshalb zuerst darauf, was ein Modell **kann**, und erst dann auf seinen Namen.
+
+## Was jedes Feld braucht
+
+| Feld in den Einstellungen | Das Modell muss | Benutzt für |
+| --- | --- | --- |
+| Modell für Bilder | Bilder als Eingabe annehmen und in JSON antworten | Teil erkennen, Outfit-Foto lesen, Outfit beurteilen, aus Bildern lernen, KI-Looks, wenn es deine Teile sehen darf |
+| Modell für Text | In JSON antworten. Für die Online-Suche auch Werkzeuge benutzen | KI-Looks ohne Bilder, Noise AI, Online-Suche |
+| Modell zum Freistellen | Bilder bearbeiten und mit transparentem Hintergrund zurückgeben | Schwierige Hintergründe |
+
+**Die einfachste Wahl:** ein Modell, das Bilder versteht, in den ersten beiden Feldern. Das dritte Feld lässt du leer.
+
+## Wörter in den Listen der Anbieter
+
+| Wort | Bedeutung für dich |
+| --- | --- |
+| Vision, image input, multimodal | Versteht Bilder. Nötig für das erste Feld |
+| Structured outputs, JSON schema | Hält sich an eine feste Form. Für alle Felder am besten. Ohne das bittet die App mit Worten um die Form, und mehr Antworten können scheitern |
+| Tools, function calling | Nötig für die Online-Suche |
+| Reasoning, thinking | Denkt nach, bevor es schreibt. Oft besser, hier aber langsam |
+| Context, 32K, 128K | Wie viel es auf einmal lesen kann. Looks mit Bildern brauchen am meisten, plane mindestens 32K ein |
+| Mini, small, flash, nano | Kleiner, schneller, günstiger |
+
+## Schritt für Schritt besser
+
+| Dir fällt auf | Probier das |
+| --- | --- |
+| Looks dauern sehr lange | Ein schnelleres Modell oder eins ohne langes Nachdenken. Oder schalte **Die KI darf deine Teile sehen** aus |
+| Farben oder Arten stimmen oft nicht | Ein größeres Modell für Bilder |
+| Looks sind langweilig oder wiederholen sich | Ein größeres Modell für das Feld, das die Arbeit macht, siehe unten. Füll auch dein [Stilprofil](/user-guide/style-profile) aus |
+| Oft kommt **Die Antwort des Modells war nicht verwertbar** | Ein Modell mit strukturierter Ausgabe |
+| Es wird zu teuer | Ein kleineres Modell für Text und keine Bilder für Looks |
+
+**Welches Feld arbeitet bei Looks?** Darf die KI deine Teile sehen, das Modell für Bilder, sonst das Modell für Text.
+
+## Zeitgrenzen der App
+
+Nach dieser Zeit gibt die App auf:
+
+| Aufgabe | Höchstens |
+| --- | --- |
+| Frage an das Modell für Bilder | 120 Sekunden |
+| Looks für heute und morgen | 105 Sekunden |
+| Nachricht an Noise AI | 60 Sekunden |
+| Online-Suche | 80 Sekunden |
+| Freistellen mit KI | 140 Sekunden |
+
+Wie lange jede Antwort gedauert hat, sieht der Betreiber im [Log](/maintenance/monitoring).
+
+## Freistellen
+
+Das geht nur mit OpenAI und OpenRouter und nur mit Modellen, die einen transparenten Hintergrund erzeugen können. Die Einstellungen nennen ein Beispiel. Ein Bild kostet deutlich mehr als eine Analyse. Probier zuerst **Hintergrund entfernen** ohne dieses Modell: Einfarbige Hintergründe kosten nichts.

@@ -1,0 +1,98 @@
+---
+title: Probleme bei Anmeldung und Einrichtung
+description: Anfrage abgelehnt, falscher Einrichtungscode, zu viele Versuche, ungültige Einladung oder vergessenes Passwort, mit Ursache und Lösung zu jeder Meldung.
+keywords: [Anfrage abgelehnt, Einrichtungscode stimmt nicht, zu viele Versuche, Einladung abgelaufen, Passwort stimmt nicht, Passwort vergessen]
+related: [administration/invitations, administration/email, installation/reverse-proxy, security/overview]
+---
+
+## Anfrage abgelehnt.
+
+**Anzeichen:** Seiten öffnen sich, aber ein Foto-Upload, eine Suche oder eine KI-Funktion endet mit „Anfrage abgelehnt.“ Das Anmelden kann mit einer allgemeinen Fehlerseite enden.
+
+**Ursache:** Die App nimmt Änderungen nur von ihrer eigenen Adresse an, damit keine andere Website in deinem Namen handeln kann. Sie vergleicht die Adresse im Browser mit dem Header `Host`, den der Proxy schickt, und mit <EnvVar name="BETTER_AUTH_URL" />. Ersetzt der Proxy `Host` und ist auch die Variable falsch, erkennt sich die App nicht wieder.
+
+**Diagnose:** Vergleich beide Zeichen für Zeichen:
+
+```bash title="Terminal"
+docker compose exec garderobe printenv BETTER_AUTH_URL
+```
+
+| Im Browser | Passender Wert |
+| --- | --- |
+| `https://clothes.example.org/` | `https://clothes.example.org` |
+| `https://www.example.org/` | `https://www.example.org`, nicht ohne `www` |
+| `http://192.168.1.20:3000/` | `http://192.168.1.20:3000` |
+
+**Lösung:** Korrigier den Wert und erzeuge den Container neu: `docker compose up -d --wait`. In Coolify korrigierst du die Domain von `garderobe`. Lass den Proxy außerdem den ursprünglichen `Host` weitergeben, bei nginx mit `proxy_set_header Host $host;`. Benutzen die Leute zwei Adressen, lass den Proxy eine auf die andere weiterleiten.
+
+**Prüfung:** Melde dich ab und wieder an.
+
+## Ich melde mich an und lande wieder auf der Anmeldeseite
+
+**Ursache:** Der Browser behält das Cookie nicht. Steht in <EnvVar name="BETTER_AUTH_URL" /> `https://`, funktioniert das Cookie nur über HTTPS.
+
+**Lösung:** Öffne die App über `https://`. Nutzt du sie im Heimnetz ohne HTTPS, trag die Adresse mit `http://` ein. Prüf auch, ob der Browser für diese Seite alle Cookies sperrt.
+
+## Dieser Einrichtungscode stimmt nicht oder wurde schon benutzt.
+
+**Mögliche Ursachen:** Der Code wurde unvollständig kopiert, er gehört zu einer anderen Installation, oder das erste Konto gibt es schon.
+
+**Diagnose:** Zeigt die Seite `/anmelden` ein Anmeldeformular, gibt es das erste Konto. Der Code gilt nur für dieses eine Konto.
+
+**Lösung:** Kopier den Code noch einmal, ohne Leerzeichen am Ende:
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+```bash title="Terminal"
+grep SETUP_TOKEN .env
+```
+
+</Tab>
+<Tab>
+
+**Environment Variables**, der Wert von `SERVICE_PASSWORD_64_SETUP`.
+
+</Tab>
+</Tabs>
+
+Weitere Personen brauchen eine [Einladung](/administration/invitations), nicht den Code.
+
+## Diese Einladung ist abgelaufen oder wurde schon benutzt.
+
+**Ursache:** Eine Einladung gilt einmal und 7 Tage lang. Vielleicht wurde sie auch zurückgezogen.
+
+**Lösung:** Der Betreiber erstellt unter <NavPath path="Einstellungen > Einladungen" /> eine neue.
+
+Siehst du „In diesem Link fehlt der Einladungscode“, ist der Teil nach dem `#` verloren gegangen. Manche Chat-Programme schneiden ihn ab. Kopier den ganzen Link.
+
+## Zu viele Versuche. Warte eine Minute.
+
+**Ursache:** fünf falsche Versuche pro Minute für eine E-Mail-Adresse oder zehn von einer Internetadresse.
+
+**Lösung:** Warte eine Minute, tipp dann langsam oder nimm den Passwortmanager.
+
+**Trifft es alle gleichzeitig:** Der Proxy gibt die Adresse des Besuchers nicht weiter, darum zählen alle als eine Person. Setz im Proxy `X-Forwarded-For`: [Beispiele](/installation/reverse-proxy).
+
+## E-Mail-Adresse oder Passwort stimmt nicht.
+
+Die App sagt nicht, was von beiden falsch ist, damit niemand herausfindet, wer ein Konto hat.
+
+**Lösung:** Probier die andere E-Mail-Adresse. Sieh nach, ob die Feststelltaste an ist. Nimm dann **Passwort vergessen?**
+
+## Passwort vergessen
+
+| Lage | Weg |
+| --- | --- |
+| Die Installation verschickt Mails | **Passwort vergessen?** auf der Anmeldeseite. Der Link gilt 30 Minuten |
+| „Diese Installation verschickt keine E-Mails.“ | Der Betreiber setzt auf dem Server ein neues Passwort |
+
+So macht es der Betreiber. Der Befehl fragt nach dem neuen Passwort und zeigt es nicht an:
+
+```bash title="Terminal"
+docker compose exec garderobe node /app/scripts/reset-password.mjs person@example.org
+```
+
+**Erwartetes Ergebnis:** `Password changed. All devices of this account are signed out.`
+
+**Prüfung:** Melde dich mit dem neuen Passwort an. Kommt keine Mail an, lies [E-Mail](/troubleshooting/email).

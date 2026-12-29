@@ -1,0 +1,18 @@
+{
+  "title": "Troubleshooting",
+  "pages": [
+    "startup",
+    "coolify",
+    "database",
+    "sign-in-setup",
+    "email",
+    "ai-provider",
+    "ai-results",
+    "photos",
+    "encryption",
+    "weather-location",
+    "updates",
+    "performance",
+    "health-check"
+  ]
+}

@@ -1,0 +1,94 @@
+---
+title: How configuration works
+description: Where settings live, how a change reaches the running app, and which values you must never create a second time.
+keywords: [configuration, .env, environment variables, compose, coolify, restart]
+related: [configuration/minimal, configuration/environment-variables, configuration/secrets]
+---
+
+There are two kinds of settings, and they live in different places:
+
+| Kind | Who changes it | Where | Applies to |
+| --- | --- | --- | --- |
+| Settings of the installation | The operator | Environment variables: `.env` or Coolify | Everybody |
+| Settings of a person | Each person | <NavPath path="Settings" /> in the app | Only this person |
+
+This section is about the first kind. The second kind is in [Settings and account](/user-guide/settings-account). There is no administration page in the app that changes environment variables.
+
+## Which file for which installation
+
+| Installation | The values are in | Who creates them |
+| --- | --- | --- |
+| Docker Compose | `.env` next to `docker-compose.yml` | `scripts/setup.sh` or `scripts\setup.ps1` |
+| Coolify | **Configuration → Environment Variables** of the service | Coolify, except <EnvVar name="GARDEROBE_IMAGE" /> |
+| Local development | `.env.local` in the folder of the repository | `pnpm dev:env` |
+
+The Compose file is the bridge: it names every variable that a container gets. A variable that is not in the Compose file never reaches the app, even if you enter it in `.env`.
+
+## Change a value
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+1. Open `.env` with an editor, for example `nano .env`.
+2. Change the line, or add it. One line per variable, without spaces around `=`.
+3. Start again, so that Docker creates the container with the new value:
+
+   ```bash title="Terminal"
+   docker compose up -d --wait
+   ```
+
+4. Check it. This command shows one value of the running container:
+
+   ```bash title="Terminal"
+   docker compose exec garderobe printenv TZ
+   ```
+
+`docker compose restart` is not enough. It starts the old container with the old values.
+
+</Tab>
+<Tab>
+
+1. Open the service, then **Configuration → Environment Variables**.
+2. Change the value and save.
+3. Press **Restart** or **Deploy**. Coolify creates the container again with the new value.
+4. To check it, open the **Terminal** of the part `garderobe` and run `printenv TZ`.
+
+</Tab>
+</Tabs>
+
+<Callout type="security">Use `printenv` with a name. Without a name, it shows all values, including keys and passwords.</Callout>
+
+## Characters that cause trouble
+
+| In the value | Docker Compose | Coolify |
+| --- | --- | --- |
+| `$` | Write `$$`, or put the whole value in single quotes: `'pa$word'` | Switch on **Is Literal?** for the variable |
+| `#` after a space | Starts a comment. Put the value in quotes | No problem |
+| Space | Put the value in quotes: `MAIL_FROM="OUTFITNOISE <clothes@example.org>"` | No problem |
+| `@`, `:`, `/`, `%` in a password inside of an address | URL-encode it, for example `%40` for `@` | The same |
+
+The random values of the setup script and of Coolify contain none of these problems.
+
+## What happens at the start
+
+The app checks its configuration before it accepts the first request. If a required value is missing or a key has the wrong format, it stops and names the variable in its log. It never replaces a value by itself and never falls back to an insecure one.
+
+<Diagram caption="From your entry to the running app. A mistake stops the start and changes no data.">
+
+```mermaid
+flowchart LR
+  E[".env or Coolify"] --> C[Compose file]
+  C -->|missing value| X[Compose stops]
+  C --> A[App starts]
+  A -->|wrong format| Y[App stops and names the variable]
+  A --> R[Ready]
+```
+
+</Diagram>
+
+## Continue
+
+- [Minimal configuration](/configuration/minimal): what you really have to enter
+- [All environment variables](/configuration/environment-variables): searchable reference
+- [Examples](/configuration/examples): complete files to copy
+- [Secrets](/configuration/secrets): create, store and replace them

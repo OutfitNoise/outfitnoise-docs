@@ -1,0 +1,81 @@
+---
+title: Erste Einrichtung
+description: Leg mit dem Einrichtungscode das Betreiberkonto an, sichere die zwei Schlüssel, die niemand ersetzen kann, und beantworte die kurze Einrichtung.
+keywords: [Einrichtungscode, SETUP_TOKEN, erstes Konto, Betreiber, Onboarding]
+related: [configuration/secrets, administration/invitations, maintenance/backup, user-guide/onboarding]
+---
+
+Du brauchst eine laufende Installation. Wenn du noch keine hast, fang mit [Docker Compose](/installation/docker-compose) oder [Coolify](/installation/coolify) an.
+
+<Callout type="security">Mach das direkt nach der Installation. Solange es kein erstes Konto gibt, kann jeder mit dem Einrichtungscode es anlegen und wird damit Betreiber.</Callout>
+
+<Steps>
+
+### Einrichtungscode finden
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+Auf dem Server, im Ordner mit der `docker-compose.yml`:
+
+```bash title="Terminal"
+grep SETUP_TOKEN .env
+```
+
+Der Code ist der Text hinter `=`.
+
+</Tab>
+<Tab>
+
+Öffne den Dienst in Coolify, dann **Configuration → Environment Variables**. Der Code ist der Wert von `SERVICE_PASSWORD_64_SETUP`.
+
+</Tab>
+</Tabs>
+
+### Erstes Konto anlegen
+
+Öffne die Adresse deiner Installation. Die Seite **Das erste Konto anlegen** erscheint. Oben kannst du die Sprache wechseln. Trag ein:
+
+| Feld | Was du einträgst |
+| --- | --- |
+| Einrichtungscode | Den Code aus dem ersten Schritt |
+| Wie sollen wir dich nennen? | Einen Namen für die Begrüßung. Die KI erfährt ihn nie |
+| E-Mail | Damit meldest du dich an. Mails verschickt die App nur, wenn du [E-Mail einrichtest](/administration/email) |
+| Passwort | 10 bis 128 Zeichen. Nimm einen Passwort-Manager |
+
+Dieses Konto ist der **Betreiber**. Der Einrichtungscode gilt genau einmal und hat danach keine Wirkung mehr.
+
+<Shot id="first-account" device="both" alt="Das Formular für das erste Konto mit Einrichtungscode, Name, E-Mail und Passwort" />
+
+### Die zwei Schlüssel sichern
+
+OUTFITNOISE verschlüsselt Fotos und gespeicherte API-Keys. Ohne die Schlüssel sind sie verloren, **auch wenn du ein Backup hast**. Kopiere beide Werte jetzt in einen Passwort-Manager.
+
+| Schützt | Docker Compose, in der `.env` | Coolify |
+| --- | --- | --- |
+| Fotos | <EnvVar name="MEDIA_ENCRYPTION_KEY" /> | `SERVICE_REALBASE64_32_MEDIAKEY` |
+| API-Keys | <EnvVar name="ENCRYPTION_KEY" /> | `SERVICE_REALBASE64_32_AIKEY` |
+
+### Kurze Einrichtung beantworten
+
+Die App fragt jede neue Person nach Sprache, Design und KI-Anbieter. Danach kommen zehn kurze Schritte zu deinem Stil. Bis auf die Sprache ist alles freiwillig, und du kannst es später ändern. [Die Einrichtung im Einzelnen](/user-guide/onboarding)
+
+### Backup einrichten
+
+Mach das, bevor dein Kleiderschrank wächst: [Alles sichern](/maintenance/backup).
+
+</Steps>
+
+## Prüfen, ob es klappt
+
+1. Melde dich unter <NavPath path="Einstellungen > Konto > Abmelden" /> ab und wieder an.
+2. [Füge ein Teil hinzu](/wardrobe/add-photo), mit Foto, und öffne es. Siehst du das Foto, dann funktionieren Speicher und Schlüssel.
+3. Öffne `https://deine-domain/api/health`. Die Antwort ist `{"ok":true}`.
+
+## Wenn etwas nicht klappt
+
+| Meldung | Was du tust |
+| --- | --- |
+| Dieser Einrichtungscode stimmt nicht oder wurde schon benutzt. | Kopiere den Code noch einmal, ohne Leerzeichen. Hat schon jemand das erste Konto angelegt, brauchst du eine [Einladung](/administration/invitations) von dieser Person |
+| Anfrage abgelehnt. | Die Adresse im Browser ist nicht die aus <EnvVar name="BETTER_AUTH_URL" />. Siehe [Anmeldung und Einrichtung](/troubleshooting/sign-in-setup) |
+| Zu viele Versuche. Warte eine Minute. | Warte und gib den Code dann noch einmal ein |

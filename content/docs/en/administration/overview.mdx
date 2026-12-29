@@ -1,0 +1,68 @@
+---
+title: What the operator does
+description: The first account runs the installation. What it can do in the app, what only works on the server, and how to reset a password for somebody.
+keywords: [operator, admin, administrator, roles, reset password, reset-password.mjs, tasks]
+related: [administration/invitations, administration/email, maintenance/backup, security/overview]
+---
+
+The person with the first account is the **operator**. There is no separate admin area. In the app, the operator has two things that others do not have:
+
+- <NavPath path="Settings > Account > Invitations" />
+- Under <NavPath path="Settings > General" /> the note if a newer version exists
+
+Everything else happens on the server.
+
+| Role | Can do in the app |
+| --- | --- |
+| Operator | Everything a member can, invite people, see the update note |
+| Member | Use the own closet |
+
+<Callout type="security" title="What you can and cannot see">The app shows nobody the closet of another person, not even the operator. But whoever controls the server has the keys and the database, and could reach the data technically. Tell this to the people whom you invite.</Callout>
+
+## Your tasks
+
+| How often | What | Guide |
+| --- | --- | --- |
+| Once | Save the two keys in a password manager | [Secrets](/configuration/secrets) |
+| Daily, automatic | Backup, also on another computer | [Backup](/maintenance/backup) |
+| When there is a new version | Read the notes, back up, update | [Updates](/maintenance/updates) |
+| Now and then | Look at disk space and log | [Monitoring](/maintenance/monitoring) |
+| Once a year | Try a restore | [Restore](/maintenance/restore) |
+
+## Reset a password for somebody
+
+This works without a mail server. The input stays invisible, and all devices of the person are signed out.
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+In the folder with `docker-compose.yml`:
+
+```bash title="Terminal"
+docker compose exec garderobe node /app/scripts/reset-password.mjs person@example.org
+```
+
+</Tab>
+<Tab>
+
+In the terminal of the server. First find the name of the container, then use it:
+
+```bash title="Terminal"
+docker ps --format '{{.Names}}' | grep garderobe
+docker exec -it <name> node /app/scripts/reset-password.mjs person@example.org
+```
+
+</Tab>
+</Tabs>
+
+Type the new password and press Enter. You see `Password changed. All devices of this account are signed out.` Then tell it to the person in a safe way. They should change it at once under <NavPath path="Settings > Account" />.
+
+## If you forgot your own password
+
+The same command works for your own address. You only need access to the server.
+
+## Hand over the installation
+
+There is no button for it. If the operator deletes their account, the oldest remaining account becomes the operator. Remember that this also deletes the closet of the old operator. The new operator also needs access to the server and the two keys.
+
+If the last account is deleted, the first setup opens again, with the same setup code.

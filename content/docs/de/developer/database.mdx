@@ -1,0 +1,86 @@
+---
+title: Datenbank
+description: Die Tabellen und wie sie zusammenhängen, die vier Datenbankrollen, Row Level Security und wie du eine Migration hinzufügst.
+keywords: [Datenbank, postgresql, drizzle, Schema, Migration, Row Level Security, RLS, Tabellen, Rollen]
+related: [maintenance/migrations, developer/architecture, security/overview]
+---
+
+PostgreSQL 16 mit zwei Bereichen: `auth` für Konten und `app` für alles andere. Der Aufbau ist einfaches SQL in `db/migrations`. Drizzle beschreibt dieselben Tabellen für TypeScript in `lib/db/schema.ts`.
+
+## Tabellen
+
+<Diagram caption="Die wichtigsten Tabellen. Jede Zeile in app gehört genau einer Person, und mit dem Konto werden alle gelöscht.">
+
+```mermaid
+erDiagram
+  user ||--|| profiles : hat
+  profiles ||--o{ items : besitzt
+  profiles ||--o{ outfits : besitzt
+  profiles ||--o{ day_plans : plant
+  profiles ||--o{ outfit_ratings : fragt
+  profiles ||--o{ chat_messages : schreibt
+  profiles ||--o| ai_settings : waehlt
+  ai_settings ||--o| ai_credentials : "verschlüsselter Key"
+  outfits ||--|{ outfit_items : enthaelt
+  items ||--o{ outfit_items : "Teil von"
+  outfits ||--o{ outfit_feedback : bekommt
+  outfits ||--o{ wear_log : "getragen am"
+  items ||--o{ item_wears : "einzeln getragen"
+  items ||--o{ media : Foto
+  outfit_ratings ||--o{ media : Foto
+  media ||--|{ media_variants : Groessen
+```
+
+</Diagram>
+
+| Tabelle | Inhalt |
+| --- | --- |
+| `auth.user`, `account`, `session`, `verification` | Konten, Passwort-Hash, Anmeldungen, Links für ein neues Passwort |
+| `auth.invitation`, `setup_state`, `rateLimit` | Einladungen, ob der Einrichtungscode benutzt wurde, Grenzen |
+| `app.profiles` | Sprache, Region, Ort, Theme, Stilprofil |
+| `app.items`, `item_pairs` | Teile; welche zwei nie zusammengehören |
+| `app.outfits`, `outfit_items`, `outfit_feedback`, `wear_log`, `item_wears` | Looks, ihre Teile, Feedback, was getragen wurde |
+| `app.day_plans`, `daily_exclusions`, `forecasts` | Anlass, Notiz und gewählter Look eines Tages; für heute abgelehnte Teile; gespeichertes Wetter |
+| `app.learned_preferences`, `memories`, `sightings` | Was die App gelernt hat, Noise AI Memory, auf Outfit-Fotos gesehene Teile |
+| `app.outfit_ratings`, `chat_messages`, `product_searches` | Beurteilungen, Unterhaltung, Online-Suchen |
+| `app.media`, `media_variants`, `media_gc` | Fotos und ihre Größen, zu löschende Dateien |
+| `app.ai_settings`, `ai_credentials`, `ai_usage`, `analysis_jobs` | Anbieter und Modelle, verschlüsselter Key, Grenzen und Tokens, wartende Foto-Analysen |
+| `app.schema_migrations`, `word_ids` | Welche Migrationen gelaufen sind, Wörter früherer Versionen |
+
+## Rollen
+
+| Rolle | Benutzt von | Darf |
+| --- | --- | --- |
+| Administrator (`POSTGRES_USER`) | Datenbank, Job `migrate` | Rollen und Tabellen anlegen |
+| `garderobe_owner` | Niemand meldet sich damit an | Besitzt die Tabellen |
+| `garderobe_app` | Die App | Zeilen der aktuellen Person in `app` |
+| `garderobe_auth` | Die App, nur für Konten | Bereich `auth` |
+
+## Daten einer Person lesen und schreiben
+
+Immer über `withUserTransaction`. Es setzt die Id für eine Transaktion, und die Regeln in der Datenbank benutzen sie:
+
+```ts
+const pieces = await withUserTransaction((tx) => tx.select().from(items));
+```
+
+Das liefert nur die Teile der angemeldeten Person, obwohl in der Abfrage keine Bedingung steht. Ohne Id zeigt die Datenbank gar nichts. Hintergrundjobs nutzen `runAsUser` mit dem Besitzer eines bereits geprüften Jobs.
+
+## Eine Migration hinzufügen
+
+1. Leg die nächste Nummer an, zum Beispiel `db/migrations/0018_short_name.sql`.
+2. Pass `lib/db/schema.ts` an.
+3. Eine neue Tabelle mit persönlichen Daten braucht eine Spalte `user_id`, `ENABLE` und `FORCE ROW LEVEL SECURITY`, eine Policy und nur die Rechte, die `garderobe_app` braucht. Nimm eine vorhandene Datei als Muster.
+4. Führ sie aus und trag die Prüfsumme ein:
+
+   ```bash title="Terminal"
+   pnpm migrate
+   node ci/check-repo.mjs --migrations
+   ```
+
+5. Schreib einen Test in `tests/db`. Ändern sich vorhandene Daten, teste auch das Upgrade.
+6. Ergänze eine Zeile in der Versionstabelle in `docs/deployment/updates.md` und eine in `CHANGELOG.md`.
+
+<Callout type="important">Eine veröffentlichte Migration ändert sich nie, nicht einmal ein Kommentar. Pipeline und `migrate` vergleichen Prüfsummen und lehnen es ab. Einen Fehler korrigierst du mit einer neuen Datei.</Callout>
+
+Jede Datei läuft in einer eigenen Transaktion. Migrationen laufen nur vorwärts. Während die neue arbeitet, kann die alte Version noch laufen. Bevorzuge darum Schritte, die beide verstehen.

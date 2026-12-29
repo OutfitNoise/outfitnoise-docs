@@ -1,0 +1,69 @@
+---
+title: Storage and disk space
+description: Where photos and data are, how much each person may store, how to see the use of the disk and what to do when it becomes full.
+keywords: [MEDIA_QUOTA_MB, disk space, storage limit, volume, garderobe-media, full, quota]
+related: [maintenance/backup, maintenance/monitoring, configuration/environment-variables]
+---
+
+| What | Where | Grows with |
+| --- | --- | --- |
+| Photos, encrypted | Volume `garderobe-media`, in the container under `/data/media` | Each picture. A piece can have an original and a cut-out version |
+| Database | Volume `postgresql-data` | Pieces, looks, conversations. Usually small |
+| Images of Docker | The Docker host | Each update, until you remove old ones |
+
+The server makes photos smaller before it stores them. There is no function to use S3 or another cloud storage.
+
+## The limit per person
+
+<EnvList names={["MEDIA_QUOTA_MB"]} />
+
+The default is 2048 MB. The limit is the same for everybody. If somebody reaches it, new photos are refused with **The picture storage is full**. Existing ones stay.
+
+```ini title=".env"
+MEDIA_QUOTA_MB=4096
+```
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+In Coolify, enter the value in the field of the same name and restart. A smaller value deletes nothing, but people above it cannot add more.
+
+## See how much is used
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+```bash title="Terminal"
+docker compose exec garderobe du -sh /data/media
+docker system df
+df -h /
+```
+
+</Tab>
+<Tab>
+
+```bash title="Terminal"
+docker exec <name of the app container> du -sh /data/media
+docker system df
+df -h /
+```
+
+</Tab>
+</Tabs>
+
+The first command shows the photos of all people together, the second one what Docker uses, the third one the free space of the disk.
+
+## Make room
+
+1. **Remove old images.** After updates, the old versions stay. This removes images that no container uses:
+
+   ```bash title="Terminal"
+   docker image prune -a
+   ```
+
+   To go back to an old version later, Docker loads its image again.
+2. **Move old backups** to another computer.
+3. **Delete pieces that you no longer own.** Their photos disappear with them.
+
+<Callout type="danger">Never use `docker system prune --volumes` or `docker volume prune -a` on this server. If the containers are stopped, these commands can delete the volumes with your data.</Callout>

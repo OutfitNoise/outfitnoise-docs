@@ -1,0 +1,59 @@
+---
+title: Probleme mit Schlüsseln
+description: Die App lehnt beim Start einen Schlüssel ab, Fotos oder API-Keys sind unlesbar, oder ein Schlüssel ist verloren. So findest du den richtigen ohne Datenverlust.
+keywords: [must be base64 for exactly 32 bytes, ai key cannot be decrypted, media read failed, Schlüssel verloren, MEDIA_ENCRYPTION_KEY]
+related: [configuration/secrets, maintenance/key-rotation, security/encryption]
+---
+
+<Callout type="important">Ein falscher Schlüssel zerstört nichts. Die App ändert keine Datei und ersetzt keinen Schlüssel. Experimentiere nicht mit neuen Schlüsseln und lade keine neuen Fotos hoch, bis der richtige zurück ist.</Callout>
+
+## must be base64 for exactly 32 bytes
+
+**Anzeichen:** Die App beendet sich beim Start. Das Log nennt die Variable, zum Beispiel `MEDIA_ENCRYPTION_KEY must be base64 for exactly 32 bytes`.
+
+**Ursache:** Der Wert ist kein vollständiger Schlüssel. Oft fehlt das `=` am Ende, oder es ist ein Passwort in einem anderen Format.
+
+**Diagnose:** Ein richtiger Schlüssel hat 44 Zeichen. Das zeigt die Länge und nicht den Wert:
+
+```bash title="Terminal"
+grep '^MEDIA_ENCRYPTION_KEY=' .env | cut -d= -f2- | tr -d '\r\n' | wc -c
+```
+
+**Lösung:** Kopier den Wert noch einmal aus dem Passwortmanager. Nur für eine **neue** Installation ohne Daten darfst du mit `openssl rand -base64 32` einen erzeugen.
+
+Stimmt die Länge und der Fehler bleibt, such nach Anführungszeichen oder Leerzeichen in der Zeile und nach Windows-Zeilenenden in der Datei.
+
+## Fotos lassen sich nicht lesen
+
+**Anzeichen:** Die App läuft, Teile sind sichtbar, Bilder sind leer. Das Log zeigt `media read failed`.
+
+**Ursache:** <EnvVar name="MEDIA_ENCRYPTION_KEY" /> ist gültig, aber nicht der, mit dem diese Fotos verschlüsselt wurden.
+
+**Lösung:**
+
+1. Such den alten Wert: Passwortmanager, alte `.env`, Backup des Servers, der alte Container mit `docker inspect`, in Coolify `SERVICE_REALBASE64_32_MEDIAKEY`.
+2. Trag ihn ein und erzeuge den Container mit `docker compose up -d --wait` neu.
+3. Hast du den Schlüssel absichtlich gewechselt, gehört der alte mit seiner Nummer in <EnvVar name="MEDIA_ENCRYPTION_KEY_PREVIOUS" />: [Schlüssel wechseln](/maintenance/key-rotation).
+
+**Prüfung:** Ein altes **und** ein neues Foto öffnen sich.
+
+**Fotos aus zwei Zeiten:** Hat jemand mit dem falschen Schlüssel neue Fotos hochgeladen, trag den alten als vorherigen ein, zum Beispiel `1:<alter Wert>`, und den neueren als aktuellen mit der Version 2. Das klappt nur, wenn auch die Fotos aus der falschen Zeit die Nummer 2 tragen. Sonst bleiben die neuen Fotos unlesbar, und du musst sie noch einmal hochladen.
+
+## ai key cannot be decrypted
+
+**Anzeichen:** Die App sagt „Der API-Key fehlt oder wird nicht akzeptiert.“ Das Log zeigt `ai key cannot be decrypted`.
+
+**Ursache:** <EnvVar name="ENCRYPTION_KEY" /> ist nicht der, mit dem der API-Key verschlüsselt wurde.
+
+**Lösung:** Trag den alten Wert wieder ein. Ist er verloren, trägt jede Person ihren API-Key unter <NavPath path="Einstellungen > KI" /> neu ein. Sonst geht nichts verloren.
+
+**Prüfung:** **Verbindung testen** klappt.
+
+## Der Schlüssel ist endgültig verloren
+
+| Schlüssel | Folge |
+| --- | --- |
+| <EnvVar name="ENCRYPTION_KEY" /> | Erzeuge einen neuen. Jede Person trägt ihren API-Key neu ein |
+| <EnvVar name="MEDIA_ENCRYPTION_KEY" /> | Die Fotos sind verloren. Das ist der Sinn der Verschlüsselung: Es gibt keine Hintertür, auch nicht für das Projekt. Teile, Looks und Angaben bleiben. Erzeuge einen neuen Schlüssel und mach neue Fotos |
+
+Such gründlich, bevor du einen neuen Foto-Schlüssel erzeugst.

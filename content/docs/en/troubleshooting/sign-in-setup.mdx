@@ -1,0 +1,98 @@
+---
+title: Problems with sign-in and setup
+description: Request refused, a wrong setup code, too many attempts, an invalid invitation or a forgotten password, with the cause and the solution for each message.
+keywords: [Request refused, setup code is wrong, too many attempts, invitation has expired, email address or password is wrong, forgot password]
+related: [administration/invitations, administration/email, installation/reverse-proxy, security/overview]
+---
+
+## Request refused.
+
+**Symptoms:** pages open, but a photo upload, a search or an AI function ends with “Request refused.” Signing in can end with a general error page.
+
+**Cause:** the app accepts changes only from its own address, so that no other website can act in your name. It compares the address in the browser with the header `Host` that the proxy sends, and with <EnvVar name="BETTER_AUTH_URL" />. If the proxy replaces `Host` and the variable is wrong too, the app does not recognise itself.
+
+**Diagnosis:** compare both, letter by letter:
+
+```bash title="Terminal"
+docker compose exec garderobe printenv BETTER_AUTH_URL
+```
+
+| In the browser | Value that fits |
+| --- | --- |
+| `https://clothes.example.org/` | `https://clothes.example.org` |
+| `https://www.example.org/` | `https://www.example.org`, not without `www` |
+| `http://192.168.1.20:3000/` | `http://192.168.1.20:3000` |
+
+**Solution:** correct the value and create the container again: `docker compose up -d --wait`. In Coolify, correct the domain of `garderobe`. Also let the proxy pass on the original `Host`, for nginx `proxy_set_header Host $host;`. If people use two addresses, let the proxy redirect one to the other.
+
+**Verification:** sign out and in again.
+
+## I sign in and land on the sign-in page again
+
+**Cause:** the browser does not keep the cookie. With `https://` in <EnvVar name="BETTER_AUTH_URL" />, the cookie works only through HTTPS.
+
+**Solution:** open the app through `https://`. If you use it without HTTPS in the home network, enter the address with `http://`. Also check whether the browser blocks all cookies for this page.
+
+## This setup code is wrong or was already used.
+
+**Possible causes:** the code was copied incompletely, it is the value of another installation, or the first account already exists.
+
+**Diagnosis:** if the page `/anmelden` shows a sign-in form, the first account exists. The code works only for this one account.
+
+**Solution:** copy the code again, without a space at the end:
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+```bash title="Terminal"
+grep SETUP_TOKEN .env
+```
+
+</Tab>
+<Tab>
+
+**Environment Variables**, value of `SERVICE_PASSWORD_64_SETUP`.
+
+</Tab>
+</Tabs>
+
+Further people need an [invitation](/administration/invitations), not the code.
+
+## This invitation has expired or was already used.
+
+**Cause:** an invitation works once and for 7 days. It was also possibly withdrawn.
+
+**Solution:** the operator creates a new one under <NavPath path="Settings > Invitations" />.
+
+If you see “The invitation code is missing in this link”, the part after `#` was lost. Some chat programs cut it off. Copy the complete link.
+
+## Too many attempts. Wait one minute.
+
+**Cause:** five wrong attempts per minute for one email address, or ten from one internet address.
+
+**Solution:** wait a minute, then type slowly or use the password manager.
+
+**If this affects everybody at the same time:** the proxy does not send the address of the visitor, so all people count as one. Set `X-Forwarded-For` in the proxy: [Examples](/installation/reverse-proxy).
+
+## The email address or password is wrong.
+
+The app does not say which of the two is wrong, so that nobody can find out who has an account.
+
+**Solution:** try the other email address. Look whether the keyboard writes capitals. Then use **Forgot your password?**
+
+## Forgot the password
+
+| Situation | Way |
+| --- | --- |
+| The installation sends mails | **Forgot your password?** on the sign-in page. The link is valid for 30 minutes |
+| “This installation does not send emails.” | The operator sets a new password on the server |
+
+The operator does it like this. The command asks for the new password and does not show it:
+
+```bash title="Terminal"
+docker compose exec garderobe node /app/scripts/reset-password.mjs person@example.org
+```
+
+**Expected result:** `Password changed. All devices of this account are signed out.`
+
+**Verification:** sign in with the new password. If no mail arrives, see [Email](/troubleshooting/email).

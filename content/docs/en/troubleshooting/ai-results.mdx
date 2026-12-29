@@ -1,0 +1,74 @@
+---
+title: Bad, slow or missing AI results
+description: No looks from the AI, answers that cannot be used, wrong colours or types, long waiting times, and what really improves the result.
+keywords: [no looks, answer could not be used, wrong colour, slow AI, hallucination, Noise AI has no look, quality]
+related: [ai/choose-models, outfits/recommendations, troubleshooting/ai-provider, user-guide/style-profile]
+---
+
+The connection works, but the result does not please you? Most of the time, it is the model or missing details, not the app.
+
+## “Noise AI has no look right now”
+
+**Possible causes:** the provider answered with an error, took too long, or none of its looks passed the check of the app.
+
+**Diagnosis:** the message below the title names the reason. In the log, the line `looks ready` with `looks: 0` means that all suggestions were removed.
+
+**Solution:**
+
+1. Press **Try again** once.
+2. Use **Suggest without AI**. Then the rules of the app put the looks together.
+3. If it happens often, choose a stronger model for text. Small models often name pieces that do not exist, and the app removes such looks.
+
+**Verification:** Today shows looks that carry the note of Noise AI.
+
+## Today shows looks, but not from the AI
+
+**Possible causes and solutions:**
+
+| Cause | Solution |
+| --- | --- |
+| The function is off | <NavPath path="Settings > AI > Outfits for today and tomorrow from the AI" /> |
+| No model for text | Choose one in the same place |
+| Too few pieces are available | A look needs clothes for the upper and lower body and shoes. Pieces in the laundry do not count |
+
+## The model’s answer could not be used
+
+**Cause:** the app expects an answer in a fixed form. It repairs an answer once. If this is not enough, you see this message. Small models and models that “think” for very long have this problem.
+
+**Solution:** try again. If it stays like this, choose another model. [Which models fit](/ai/choose-models)
+
+## Wrong colour, type or material
+
+**Possible causes:** yellow light, a dark photo, a coloured background, or several pieces in one picture.
+
+**Solution:**
+
+- Photograph in daylight, on a plain background, with the whole piece in the picture. [Good photos](/wardrobe/add-photo)
+- Correct the details in the piece. Your entry always counts, and the AI does not overwrite it.
+- Colours of the picture model differ. A stronger model recognises shades better.
+
+## The looks do not suit me
+
+The AI knows only what you told it. This helps most, in this order:
+
+1. Fill in the [style profile](/user-guide/style-profile), above all what you never wear.
+2. Use the feedback below a look: **I like it** and **Not really**, with a reason.
+3. Write a sentence into the note for today, for example “no heels, I walk a lot”.
+4. Switch on <NavPath path="Settings > AI > Let the AI see your pieces" />, so that prints and cuts count. This costs more tokens.
+5. Delete wrong entries in **Style DNA** and **Noise AI Memory**.
+
+## It takes too long
+
+| What | Normal | If it takes longer |
+| --- | --- | --- |
+| First look | A few seconds to half a minute | Faster model for text |
+| All looks | Up to two minutes at most | The app then stops and shows what is ready |
+| Reading a photo | About 5 to 30 seconds | It works in the background. You can close the page |
+
+The time depends almost only on the model. With pictures for the looks, the model has to read up to five sheets, and this needs time. The log shows the times: [Logs](/maintenance/monitoring).
+
+Looks are made once per day and then saved. Opening the page again costs no time and no money.
+
+## The AI invents things
+
+The app removes pieces that are not in your closet. In a conversation or a rating, however, the text can still contain mistakes, for example about brands or prices. Do not rely on it for facts.

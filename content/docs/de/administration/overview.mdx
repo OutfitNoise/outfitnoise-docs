@@ -1,0 +1,68 @@
+---
+title: Was der Betreiber macht
+description: Das erste Konto betreibt die Installation. Was es in der App kann, was nur auf dem Server geht und wie du für jemanden ein Passwort zurücksetzt.
+keywords: [Betreiber, Admin, Administrator, Rollen, Passwort zurücksetzen, reset-password.mjs, Aufgaben]
+related: [administration/invitations, administration/email, maintenance/backup, security/overview]
+---
+
+Die Person mit dem ersten Konto ist der **Betreiber**. Einen eigenen Admin-Bereich gibt es nicht. In der App hat der Betreiber zwei Dinge, die andere nicht haben:
+
+- <NavPath path="Einstellungen > Konto > Einladungen" />
+- Unter <NavPath path="Einstellungen > Allgemein" /> den Hinweis, wenn es eine neuere Version gibt
+
+Alles andere passiert auf dem Server.
+
+| Rolle | Kann in der App |
+| --- | --- |
+| Betreiber | Alles, was Mitglieder können, Personen einladen, den Update-Hinweis sehen |
+| Mitglied | Den eigenen Closet benutzen |
+
+<Callout type="security" title="Was du siehst und was nicht">Die App zeigt niemandem den Closet einer anderen Person, auch dem Betreiber nicht. Wer den Server kontrolliert, hat aber die Schlüssel und die Datenbank und könnte die Daten technisch erreichen. Sag das den Personen, die du einlädst.</Callout>
+
+## Deine Aufgaben
+
+| Wie oft | Was | Anleitung |
+| --- | --- | --- |
+| Einmal | Die zwei Schlüssel in einem Passwort-Manager sichern | [Geheimnisse](/configuration/secrets) |
+| Täglich, automatisch | Backup, auch auf einem anderen Rechner | [Backup](/maintenance/backup) |
+| Bei einer neuen Version | Hinweise lesen, sichern, aktualisieren | [Updates](/maintenance/updates) |
+| Ab und zu | Speicherplatz und Log ansehen | [Überwachung](/maintenance/monitoring) |
+| Einmal im Jahr | Eine Wiederherstellung ausprobieren | [Wiederherstellung](/maintenance/restore) |
+
+## Für jemanden ein Passwort zurücksetzen
+
+Das geht ohne Mailserver. Die Eingabe bleibt unsichtbar, und alle Geräte der Person werden abgemeldet.
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+Im Ordner mit der `docker-compose.yml`:
+
+```bash title="Terminal"
+docker compose exec garderobe node /app/scripts/reset-password.mjs person@example.org
+```
+
+</Tab>
+<Tab>
+
+Im Terminal des Servers. Such zuerst den Namen des Containers und setz ihn dann ein:
+
+```bash title="Terminal"
+docker ps --format '{{.Names}}' | grep garderobe
+docker exec -it <name> node /app/scripts/reset-password.mjs person@example.org
+```
+
+</Tab>
+</Tabs>
+
+Tippe das neue Passwort ein und drück Enter. Du siehst `Password changed. All devices of this account are signed out.` Teile es dann der Person auf einem sicheren Weg mit. Sie sollte es unter <NavPath path="Einstellungen > Konto" /> gleich ändern.
+
+## Wenn du dein eigenes Passwort vergessen hast
+
+Derselbe Befehl geht auch für deine eigene Adresse. Du brauchst nur Zugang zum Server.
+
+## Die Installation übergeben
+
+Einen Knopf dafür gibt es nicht. Löscht der Betreiber sein Konto, wird das älteste verbliebene Konto zum Betreiber. Denk daran, dass damit auch der Closet des alten Betreibers gelöscht ist. Der neue Betreiber braucht außerdem Zugang zum Server und die zwei Schlüssel.
+
+Wird das letzte Konto gelöscht, öffnet sich die erste Einrichtung wieder, mit demselben Einrichtungscode.

@@ -1,0 +1,4 @@
+{
+  "title": "Providers",
+  "pages": ["openai", "openrouter", "groq", "mistral", "ollama", "lm-studio", "other-compatible"]
+}

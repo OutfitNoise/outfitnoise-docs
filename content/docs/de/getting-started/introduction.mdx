@@ -1,0 +1,65 @@
+---
+title: Was ist OUTFITNOISE?
+description: OUTFITNOISE ist ein digitaler Kleiderschrank auf deinem eigenen Server. Hier liest du, was die App kann, was sie braucht und was privat bleibt.
+keywords: [Überblick, Funktionen, Kleiderschrank-App, selbst hosten]
+related: [getting-started/quick-start, installation/requirements, ai/how-it-works, security/data-protection]
+---
+
+Du fotografierst deine Kleidung einmal. Danach weiß OUTFITNOISE, was du besitzt, schlägt Outfits passend zu Wetter und Anlass vor und merkt sich, was du wirklich trägst. Die App läuft auf einem Server, den du kontrollierst, für dich allein oder für ein paar Menschen, die du einlädst.
+
+<Shot id="today" device="both" alt="Die Seite Heute mit einem Look aus Regenjacke, Pullover, Hemd, Hose und Stiefeln" caption="Heute zeigt einen Look groß und die anderen daneben. Alle Kleidungsstücke auf diesen Bildern sind gezeichnet." />
+
+## Was du damit machen kannst
+
+| Aufgabe | Wo in der App | Braucht einen KI-Anbieter |
+| --- | --- | --- |
+| Foto und Angaben zu jedem Teil sammeln | <NavPath path="Closet" /> | Nein |
+| Looks für heute und morgen bekommen | <NavPath path="Heute" /> | Nein. Mit Anbieter kann die KI sie auswählen |
+| Selbst ein Outfit zusammenstellen | <NavPath path="Outfits" /> | Nein |
+| Sehen, was du oft trägst und was nie | <NavPath path="Statistik" /> | Nein |
+| Farbe, Art und Muster aus einem Foto lesen | Beim Hinzufügen | Ja |
+| Alle Teile aus einem Outfit-Foto übernehmen | <NavPath path="Neu" /> | Ja |
+| Ein Outfit-Foto beurteilen lassen | <NavPath path="Outfits" /> | Ja |
+| Über Kleidung reden | <NavPath path="Noise AI" /> | Ja |
+
+Die App spricht Deutsch und Englisch, hat [sechs Designs](/themes/overview) und läuft im Browser auf Handy, Tablet und Computer. Auf dem Handy kannst du sie wie eine App auf den Startbildschirm legen.
+
+## Was wo läuft
+
+Eine Installation besteht aus einem Container mit der App und einem Container mit einer PostgreSQL-Datenbank. Mehr ist nicht nötig.
+
+<Diagram caption="Dein Browser spricht nur mit deinem Server. Der Server fragt andere Dienste nur für Funktionen, die sie brauchen.">
+
+```mermaid
+flowchart LR
+  B[Dein Handy oder Computer] -->|HTTPS| A[OUTFITNOISE auf deinem Server]
+  A --> D[(Datenbank)]
+  A --> P[(Verschlüsselte Fotos)]
+  A -.->|freiwillig| AI[Dein KI-Anbieter]
+  A -.->|freiwillig| W[Wetter und Ortssuche]
+  A -.->|freiwillig| S[Shop-Seiten]
+```
+
+</Diagram>
+
+Dein Browser schickt nie etwas direkt an einen KI-Anbieter. Die App hat kein Tracking und sendet keine Statistik an das Projekt. [Datenschutz](/security/data-protection) nennt jeden Dienst, der etwas bekommen kann.
+
+## Drei Wörter, die dir begegnen
+
+- **OUTFITNOISE** ist der Name des Produkts.
+- **garderobe** ist der technische Name. Du siehst ihn beim Container, bei der Datenbank und in Variablen wie <EnvVar name="GARDEROBE_IMAGE" />. Er bleibt, weil ein neuer Name bestehende Installationen kaputt machen würde.
+- **Betreiber** ist die Person mit dem ersten Konto. Sie kann andere einladen, sieht deren Kleiderschränke in der App aber nicht.
+
+## Was es nicht ist
+
+- Es ist kein Shop und hat keine Werbung.
+- Es bringt keine eigene KI mit. Du suchst dir einen Anbieter und bezahlst ihn direkt, oder du betreibst selbst ein Modell. Mehr unter [So arbeitet die KI](/ai/how-it-works).
+- Es ist kein Online-Dienst des Projekts. Es gibt keinen zentralen Server, bei dem du dich anmelden könntest.
+- Es gibt keine App in einem App-Store.
+
+## Wie es weitergeht
+
+<Cards>
+<Card title="Installieren" href="/getting-started/quick-start">Vom leeren Server bis zum ersten Look</Card>
+<Card title="Benutzen" href="/getting-started/first-steps">Du wurdest eingeladen? Fang hier an</Card>
+</Cards>

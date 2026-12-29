@@ -1,0 +1,102 @@
+---
+title: Wiederherstellen und Server umziehen
+description: Spiel ein Backup in eine laufende Installation ein oder zieh alles auf einen neuen Server um, ohne Fotos oder Schlüssel zu verlieren.
+keywords: [Wiederherstellen, Restore, ops/restore.sh, Umzug, neuer Server, Notfall, verlorener Schlüssel]
+related: [maintenance/backup, maintenance/key-rotation, configuration/secrets]
+---
+
+<Callout type="danger" title="Datenverlust">Eine Wiederherstellung ersetzt den ganzen Inhalt der Datenbank im Ziel. Alles, was dort nach dem Backup eingetragen wurde, ist weg. Probier sie nie in der Installation aus, die du benutzt.</Callout>
+
+## Drei Bedingungen
+
+1. Das Ziel ist eine **laufende** Installation. Das Skript braucht beide Container.
+2. Es hat **dieselbe Version** wie die, die das Backup gemacht hat. Aktualisiere danach, nicht davor.
+3. Es hat die **alten Schlüssel**. Ohne <EnvVar name="MEDIA_ENCRYPTION_KEY" /> öffnet sich kein Foto.
+
+<Diagram caption="Backup und Wiederherstellung. Die Schlüssel gehen einen eigenen Weg.">
+
+```mermaid
+flowchart LR
+  A[Alte Installation] -->|ops/backup.sh| B["database.dump, media.tar"]
+  A -->|durch dich| K[Passwortmanager]
+  B -->|ops/restore.sh| N[Neue Installation]
+  K -->|vor dem ersten Start| N
+```
+
+</Diagram>
+
+## Wiederherstellen
+
+<Steps>
+
+### Die Namen der Container setzen
+
+Wie beim [Backup](/maintenance/backup). Mit Docker Compose:
+
+```bash title="Terminal"
+WEB=$(docker compose ps -q garderobe)
+DB=$(docker compose ps -q postgresql)
+```
+
+### Das Skript ausführen
+
+```bash title="Terminal"
+sh ops/restore.sh "$WEB" "$DB" /backup/outfitnoise-2026-12-28
+```
+
+Es tut der Reihe nach: Prüfsummen prüfen, App anhalten, Datenbank in einer Transaktion wiederherstellen, Fotos hinzufügen, App starten. Scheitert die Datenbank, bleibt ihr alter Inhalt. Vorhandene Fotos mit demselben Namen werden ersetzt, andere bleiben.
+
+Bricht das Skript mit einem Fehler ab, kann die App angehalten bleiben. Starte sie mit `docker start "$WEB"` wieder.
+
+**Erwartetes Ergebnis:** `Restored. Check /api/health and open a photo.`
+
+### Prüfen
+
+1. `https://deine-domain/api/health` antwortet `{"ok":true}`.
+2. Du kannst dich mit dem alten Passwort anmelden.
+3. **Ein Foto öffnet sich.** Nur das beweist, dass der Schlüssel stimmt.
+
+</Steps>
+
+## Auf einen anderen Server umziehen
+
+1. Mach auf dem alten Server ein Backup und halt die App an, damit danach niemand mehr etwas einträgt.
+2. Kopier den Ordner des Backups auf den neuen Server.
+3. Leg dort die Installation mit den **alten Schlüsseln** an:
+
+   <Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+   <Tab>
+
+   Kopier die `docker-compose.yml`, den Ordner `ops`, deine `compose.override.yaml`, falls du eine hast, und die alte `.env`. Führ `setup.sh` **nicht** aus: Es würde neue Schlüssel erzeugen.
+
+   </Tab>
+   <Tab>
+
+   Leg den Dienst an, aber starte noch kein Deployment. Trag die alten Werte von `SERVICE_REALBASE64_32_AIKEY` und `SERVICE_REALBASE64_32_MEDIAKEY` ein. Hast du je einen Schlüssel gewechselt, trag auch seine Versionsnummer und den vorherigen Schlüssel ein. Neue Datenbank-Passwörter darf Coolify erzeugen.
+
+   </Tab>
+   </Tabs>
+
+4. Ändert sich die Adresse, setz bei Docker Compose <EnvVar name="BETTER_AUTH_URL" /> oder in Coolify die Domain.
+5. Starte die gleiche Version und warte, bis `garderobe` gesund ist. Sie ist noch leer, leg kein Konto an.
+6. Spiel das Backup wie oben beschrieben ein.
+7. Ändere den DNS-Eintrag. Lösch die alte Installation erst, wenn alles funktioniert.
+
+So ziehst du auch von Docker Compose zu Coolify um und zurück. Beide nutzen dieselben Daten.
+
+## Wenn ein Wert verloren ist
+
+| Verloren | Was passiert |
+| --- | --- |
+| <EnvVar name="ENCRYPTION_KEY" /> | Fotos und Daten sind in Ordnung. Alle tragen ihren API-Key neu ein |
+| <EnvVar name="MEDIA_ENCRYPTION_KEY" /> | Die Fotos sind verloren. Teile und alle Angaben bleiben. Man kann neue Fotos machen |
+| <EnvVar name="BETTER_AUTH_SECRET" /> | Alle melden sich neu an |
+| Datenbank-Passwörter | Trag neue Werte ein. `migrate` setzt die der App-Rollen |
+
+Bevor du aufgibst, such den Wert hier: in der alten `.env`, in Coolify, im Passwortmanager, in einem alten Backup des Servers und im alten Container, solange es ihn gibt:
+
+```bash title="Terminal"
+docker inspect <Name des Containers>
+```
+
+<Callout type="security">Die Ausgabe enthält alle geheimen Werte der Installation. Kopier sie nicht in ein Issue.</Callout>

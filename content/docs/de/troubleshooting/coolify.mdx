@@ -1,0 +1,81 @@
+---
+title: Probleme mit Coolify
+description: Der Dienst ist unhealthy, migrate zeigt Exited, die Domain liefert 502 oder 503, oder ein Update ändert nichts. Ursachen und Lösungen für Coolify.
+keywords: [coolify, unhealthy, exited, no available server, "502", "503", SERVICE_URL, pull latest]
+related: [installation/coolify, configuration/coolify-variables, troubleshooting/health-check]
+---
+
+## migrate zeigt Exited
+
+**Anzeichen:** Ein Teil des Dienstes ist **Exited**, und Coolify zeigt vielleicht den ganzen Dienst in einer anderen Farbe.
+
+**Ursache:** `migrate` bereitet bei jedem Start die Datenbank vor und beendet sich dann. Das ist richtig. Die Compose-Datei kennzeichnet den Job mit `exclude_from_hc`, damit Coolify ihn nicht für die Gesundheit des Dienstes zählt.
+
+**Diagnose:** Öffne **Logs** von `migrate`. Die letzte Zeile muss `schema is up to date` sein.
+
+**Lösung:** Nichts, wenn diese Zeile da steht. Steht dort eine Zeile, die mit `migrate:` beginnt, lies [Datenbank](/troubleshooting/database).
+
+**Prüfung:** `garderobe` und `postgresql` sind **Running (healthy)**.
+
+## Die Domain zeigt 502, 503 oder „no available server“
+
+**Mögliche Ursachen und Lösungen:**
+
+| Ursache | Prüfen | Lösung |
+| --- | --- | --- |
+| Die App startet noch | Zustand von `garderobe` | Eine Minute warten |
+| Die App ist nicht gesund | **Logs** von `garderobe` | [Health-Check](/troubleshooting/health-check). Der Proxy von Coolify schickt keine Anfrage an einen Container, der nicht gesund ist |
+| Die Domain gehört zum falschen Teil | Einstellungen von `postgresql` und `migrate` | Nur `garderobe` bekommt eine Domain |
+| Falscher Port | Feld **Domains** | Die App lauscht auf 3000. Mit `:3000` am Ende der Domain weiß Coolify das |
+
+**Prüfung:** `https://deine-domain/api/health` antwortet `{"ok":true}`.
+
+## Das Zertifikat fehlt oder ist ungültig
+
+**Mögliche Ursachen:** Der DNS-Eintrag zeigt noch nicht auf diesen Server, Port 80 ist zu, oder die Domain wurde mit `http://` eingetragen.
+
+**Diagnose:** Auf deinem eigenen Computer:
+
+```bash title="Terminal"
+nslookup deine-domain
+```
+
+**Lösung:** Korrigier den DNS-Eintrag, öffne die Ports 80 und 443, trag die Domain mit `https://` ein und starte ein neues Deployment. Steht ein Proxy wie Cloudflare davor, stell dessen Verschlüsselung auf **Full (strict)**, sonst leitet die Seite im Kreis weiter.
+
+**Prüfung:** Der Browser zeigt das Schloss.
+
+## Die Anmeldung wird abgelehnt, oder Links enthalten :3000
+
+**Ursache:** Die Adresse in der App ist nicht die Adresse im Browser. Coolify leitet sie aus der Domain ab.
+
+**Diagnose:** Im **Terminal** von `garderobe`:
+
+```bash title="Terminal"
+printenv BETTER_AUTH_URL
+```
+
+**Lösung:** Korrigier die Domain von `garderobe` und starte ein neues Deployment. Der Wert muss `https://deine-domain` sein, ohne Port.
+
+**Prüfung:** Du kannst dich anmelden. Mehr unter [Anmeldung und Einrichtung](/troubleshooting/sign-in-setup).
+
+## Ein Update ändert nichts
+
+**Anzeichen:** <NavPath path="Einstellungen > Allgemein" /> zeigt noch die alte Version.
+
+**Ursache:** Der Knopf **Restart** startet das Image, das schon auf dem Server liegt. Das gilt auch für `latest`.
+
+**Lösung:** Nimm **Pull latest and restart** im Menü neben **Restart**. Steht in <EnvVar name="GARDEROBE_IMAGE" /> eine Nummer oder ein Digest, ändere sie zuerst.
+
+**Prüfung:** Die Einstellungen zeigen die neue Version.
+
+## Nach dem Neuanlegen des Dienstes fehlen die Fotos
+
+**Ursache:** Mit einem Dienst löscht Coolify auch seine Variablen. Der neue Dienst hat neue Schlüssel oder sogar neue Volumes.
+
+**Lösung:** Gibt es die Volumes noch, trag den alten Wert in `SERVICE_REALBASE64_32_MEDIAKEY` ein und starte ein Deployment. Sonst [spiel ein Backup ein](/maintenance/restore). Ohne den alten Schlüssel kann niemand die Fotos öffnen.
+
+**Prüfung:** Ein Foto öffnet sich.
+
+## Deine Meldung
+
+Die automatischen Tests des Projekts laufen nicht auf einem echten Coolify. Ist bei dir etwas anders, [melde es](/community/report) bitte mit der Version von Coolify.

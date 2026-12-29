@@ -1,0 +1,48 @@
+---
+title: Mitmachen
+description: Hilf OUTFITNOISE mit und ohne Code, vom guten Fehlerbericht bis zu deinem ersten Pull Request, in der App oder in dieser Dokumentation.
+keywords: [mitmachen, beitragen, Pull Request, Open Source, Hilfe, Übersetzung, Dokumentation, Discord]
+related: [community/report, developer/local-development, community/license]
+---
+
+OUTFITNOISE wird von einer Person in ihrer Freizeit betreut. Jede Hilfe zählt, auf Englisch oder Deutsch.
+
+## Ohne Code
+
+| Du möchtest | Weg |
+| --- | --- |
+| Etwas fragen oder zeigen | [Discord](https://discord.gg/TGqtqbKYub) |
+| Einen Fehler melden, etwas vorschlagen | [Ein Problem melden](/community/report) |
+| Diese Seiten verbessern | **Diese Seite bearbeiten** am Rand jedes Artikels |
+| Mit einem Screenreader oder alten Handy testen | Melde, was nicht geht. Das hilft besonders |
+| Anderen davon erzählen | Gib dem [Projekt auf GitHub](https://github.com/OutfitNoise/OUTFITNOISE) einen Stern |
+
+## Diese Dokumentation verbessern
+
+1. Öffne den Artikel und wähl **Diese Seite bearbeiten**. GitHub legt eine eigene Kopie für dich an.
+2. Ändere den Text. Jeden Artikel gibt es zweimal, unter `content/docs/en` und `content/docs/de`. Kannst du nur eine der Sprachen, schreib das in den Pull Request.
+3. Beschreib in ein, zwei Sätzen, was falsch war oder gefehlt hat, und öffne den Pull Request.
+
+Die Regeln für Artikel stehen in [`docs/authoring.md`](https://github.com/OutfitNoise/outfitnoise-docs/blob/main/docs/authoring.md) im Repository `outfitnoise-docs`.
+
+## Die App ändern
+
+1. Für eine kleine Reparatur öffnest du direkt einen Pull Request. Bei etwas Größerem öffne zuerst ein Issue und warte auf eine Antwort. Das bewahrt dich vor Arbeit, die nicht passt.
+2. Richte das Projekt ein: [Lokale Entwicklung](/developer/local-development).
+3. Forke das Repository und leg einen Branch von `main` an. Ein Thema pro Pull Request.
+4. Jeder sichtbare Text braucht Englisch und Deutsch: [Internationalisierung](/developer/internationalization).
+5. Bemerken Leute die Änderung, ergänze eine Zeile unter „Unreleased“ in `CHANGELOG.md`.
+6. Führ `pnpm ci:quick` aus.
+7. Der Titel folgt [Conventional Commits](https://www.conventionalcommits.org/), zum Beispiel `fix: photo stays visible after deletion`.
+
+Die Pipeline muss grün sein. Beim ersten Beitrag startet der Maintainer sie von Hand, das kann einen Moment dauern.
+
+Hast du mit einer KI gearbeitet, bist du trotzdem für das Ergebnis verantwortlich: Versteh es, teste es und sei sicher, dass du es beitragen darfst.
+
+## Veröffentliche nie
+
+Schlüssel, Passwörter, die `.env`, Einrichtungscodes, Einladungslinks, Logs mit privaten Daten und Fotos von echten Menschen oder privaten Kleiderschränken. Das gilt auch für Screenshots. Der Demo-Kleiderschrank aus `pnpm seed` ist gezeichnet, den darfst du nutzen.
+
+## Wie wir miteinander umgehen
+
+Der [Verhaltenskodex](https://github.com/OutfitNoise/OUTFITNOISE/blob/main/CODE_OF_CONDUCT.md) gilt für alle, auf GitHub und auf Discord.

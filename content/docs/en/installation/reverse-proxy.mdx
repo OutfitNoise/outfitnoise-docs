@@ -1,0 +1,135 @@
+---
+title: HTTPS with a reverse proxy
+description: Put Caddy, nginx or Traefik in front of OUTFITNOISE so that it gets a domain and a certificate. With the values that matter and why.
+keywords: [https, caddy, nginx, traefik, certificate, proxy_buffering, X-Forwarded-For, "502", "504"]
+related: [configuration/network, installation/docker-compose, troubleshooting/sign-in-setup, security/hardening]
+---
+
+After an installation with Docker Compose, the app listens only on `127.0.0.1:3000`. Nobody outside of the server can reach it. A reverse proxy takes the requests from the internet, adds HTTPS and hands them on.
+
+**With Coolify, skip this page.** Coolify brings its own proxy, you only enter a domain.
+
+## Why HTTPS is necessary
+
+- Without it, passwords travel readable through the network.
+- Many browsers block the camera and the installation on the home screen for addresses without HTTPS.
+
+## Before you start
+
+1. The DNS entry of your domain points to the server. Check: `nslookup clothes.example.org`.
+2. The ports 80 and 443 are open in the firewall.
+3. The app answers on the server: `curl http://127.0.0.1:3000/api/health` gives `{"ok":true}`.
+
+## Set up the proxy
+
+<Tabs group="proxy" items={["Caddy", "nginx", "Traefik"]}>
+<Tab>
+
+Caddy gets the certificate itself, so it is the easiest way. [Install Caddy](https://caddyserver.com/docs/install), then replace the content of this file:
+
+```text title="/etc/caddy/Caddyfile"
+clothes.example.org {
+	reverse_proxy 127.0.0.1:3000 {
+		transport http {
+			response_header_timeout 180s
+		}
+	}
+}
+```
+
+```bash title="Terminal"
+sudo systemctl reload caddy
+```
+
+</Tab>
+<Tab>
+
+You need a certificate first, for example from Let’s Encrypt with [Certbot](https://certbot.eff.org/). Then:
+
+```nginx title="/etc/nginx/sites-available/outfitnoise"
+server {
+    listen 443 ssl;
+    server_name clothes.example.org;
+    ssl_certificate     /etc/letsencrypt/live/clothes.example.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/clothes.example.org/privkey.pem;
+
+    client_max_body_size 10m;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_read_timeout 180s;
+    }
+}
+```
+
+```bash title="Terminal"
+sudo ln -s /etc/nginx/sites-available/outfitnoise /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+`nginx -t` checks the file before nginx uses it.
+
+</Tab>
+<Tab>
+
+If Traefik runs as a container, it reaches the app through a Docker network. Create a file next to `docker-compose.yml`:
+
+```yaml title="compose.override.yaml"
+services:
+  garderobe:
+    networks: [default, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.outfitnoise.rule=Host(`clothes.example.org`)
+      - traefik.http.routers.outfitnoise.entrypoints=websecure
+      - traefik.http.routers.outfitnoise.tls.certresolver=letsencrypt
+      - traefik.http.services.outfitnoise.loadbalancer.server.port=3000
+networks:
+  proxy:
+    external: true
+```
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+The names `proxy`, `websecure` and `letsencrypt` depend on your Traefik.
+
+</Tab>
+</Tabs>
+
+Then make sure that <EnvVar name="BETTER_AUTH_URL" /> in `.env` is the new address, and start again:
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+<Callout type="info">These three examples come from the documentation of the app. They are not part of its automatic tests. The operator of the project uses the proxy of Coolify.</Callout>
+
+## The values that matter
+
+| Value | Why |
+| --- | --- |
+| Wait for at least 180 seconds | An online search or an AI background removal can take this long. With less, the proxy ends the request with `504` |
+| Uploads of at least 10 MB | One photo may have 8 MB. nginx allows only 1 MB if you set nothing |
+| Do not collect answers (buffering) | Looks of the AI arrive one by one. nginx reads the header `X-Accel-Buffering` of the app and does it right by itself |
+| `X-Forwarded-For` is the address of the visitor | The limits for sign-in count each address separately. Do not take over a value that the visitor sends |
+| A domain or subdomain of its own | The app does not run below a path such as `example.org/outfitnoise` |
+
+## Check that it works
+
+1. Open `https://your-domain/api/health`. The answer is `{"ok":true}`, and the browser shows no certificate warning.
+2. Sign in and add a photo. If you land on the sign-in page again or see **Request refused**, compare <EnvVar name="BETTER_AUTH_URL" /> with the address in the browser: [Sign-in and setup](/troubleshooting/sign-in-setup).
+3. Upload a large photo from your phone. If it stops, the proxy allows only small uploads.
+
+## Problems
+
+| You see | Cause |
+| --- | --- |
+| `502 Bad Gateway` | The app does not run, or the proxy points to the wrong port. Look at `docker compose ps` |
+| `504 Gateway Timeout` | The proxy waits too short. Set 180 seconds |
+| All people are blocked after too many sign-in attempts | The proxy does not send the address of the visitor, so everybody counts as one |

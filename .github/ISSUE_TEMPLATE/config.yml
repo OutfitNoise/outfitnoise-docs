@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Error in the app
+    url: https://github.com/OutfitNoise/OUTFITNOISE/issues/new/choose
+    about: This repository contains only the documentation.

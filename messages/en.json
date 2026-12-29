@@ -1,0 +1,237 @@
+{
+  "common": {
+    "skip": "Skip to content",
+    "docs": "Documentation",
+    "homeLink": "OUTFITNOISE documentation, home page",
+    "github": "GitHub",
+    "website": "Website",
+    "discord": "Discord",
+    "newTab": "opens an external page",
+    "copy": "Copy",
+    "copied": "Copied",
+    "close": "Close"
+  },
+  "nav": {
+    "main": "Documentation pages",
+    "language": "Language",
+    "open": "Open navigation",
+    "close": "Close navigation",
+    "title": "Navigation",
+    "links": "More links",
+    "breadcrumbs": "You are here",
+    "home": "Docs",
+    "previous": "Previous page",
+    "next": "Next page",
+    "neighbours": "Previous and next page"
+  },
+  "appearance": {
+    "button": "Theme: {theme}. Change it",
+    "title": "Theme",
+    "text": "Changes this whole documentation. Your browser remembers it.",
+    "mode": "Brightness",
+    "modes": { "light": "Light", "dark": "Dark", "system": "Like the device" },
+    "themes": {
+      "noise": { "subtitle": "The Original" },
+      "blush": { "subtitle": "Soft & Playful" },
+      "vogue": { "subtitle": "Quiet Luxury" },
+      "pure": { "subtitle": "Clean & Simple" },
+      "earth": { "subtitle": "Naturally You" },
+      "chrome": { "subtitle": "Digital Identity" }
+    }
+  },
+  "search": {
+    "open": "Search the documentation",
+    "placeholder": "Search pages, settings, error messages …",
+    "short": "Search",
+    "title": "Search the documentation",
+    "hint": "Type a word, the name of a variable such as BETTER_AUTH_URL, or an error message.",
+    "popular": "Often needed",
+    "loading": "Searching …",
+    "none": "Nothing found for “{query}”.",
+    "noneHint": "Try one word less, or a part of the error message. Search looks only in the English pages.",
+    "error": "The search did not answer. Check your connection and try again.",
+    "count": "{count} results",
+    "keys": "↑ ↓ to select, Enter to open, Esc to close",
+    "exact": "Exact match"
+  },
+  "page": {
+    "toc": "On this page",
+    "copyLink": "Copy page link",
+    "linkCopied": "Link copied",
+    "edit": "Edit this page",
+    "report": "Report a documentation issue",
+    "related": "Related documentation",
+    "verified": "Checked with version {version} on {date}",
+    "unreleased": "Not released yet",
+    "unreleasedText": "This page describes a function that is only in the development version. Version {version} does not have it.",
+    "headingLink": "Link to this section",
+    "sectionPages": "Articles in this section"
+  },
+  "components": {
+    "callouts": {
+      "info": "Info",
+      "tip": "Tip",
+      "important": "Important",
+      "warning": "Warning",
+      "security": "Security",
+      "danger": "Data can be lost"
+    },
+    "navPath": "Path in the app",
+    "enlarge": "Enlarge the picture",
+    "desktop": "Desktop",
+    "mobile": "Phone",
+    "since": "Since {version}",
+    "table": "Table, scrolls sideways",
+    "code": "Code, scrolls sideways",
+    "terminal": "Terminal",
+    "diagram": "Diagram",
+    "diagramSource": "Diagram as text",
+    "release": {
+      "version": "Documented version",
+      "released": "Released",
+      "verified": "Pages checked",
+      "image": "Exact image",
+      "notes": "Release notes"
+    }
+  },
+  "env": {
+    "search": "Search variables",
+    "searchPlaceholder": "Name or purpose, for example SMTP",
+    "category": "Category",
+    "all": "All",
+    "need": "Needed",
+    "deployment": "Installation",
+    "count": "{count} of {total} variables",
+    "none": "No variable fits. Remove a filter or change the search.",
+    "reset": "Remove all filters",
+    "details": "Details",
+    "copyName": "Copy name",
+    "copyExample": "Copy example",
+    "link": "Link to {name}",
+    "sensitive": "Secret",
+    "sensitiveHint": "Never publish this value",
+    "default": "Default",
+    "noDefault": "none",
+    "example": "Example",
+    "type": "Type and format",
+    "allowed": "Allowed values",
+    "range": "Range",
+    "where": "Where to set it",
+    "generate": "How to create it",
+    "usage": "Read",
+    "runtime": "When the container starts or runs. Never during the build",
+    "tool": "When the command or the pipeline runs",
+    "change": "After a change",
+    "depends": "Belongs together with",
+    "wrong": "If it is wrong",
+    "compose": "In Docker Compose",
+    "coolify": "In Coolify",
+    "needs": {
+      "required": "Required",
+      "conditional": "Sometimes",
+      "optional": "Optional",
+      "automatic": "Automatic",
+      "development": "Development",
+      "ci": "CI only"
+    },
+    "needHints": {
+      "required": "The installation does not start without it",
+      "conditional": "Only needed together with another setting",
+      "optional": "The app works without it",
+      "automatic": "The Compose file, the image or Coolify sets it. Do not enter it",
+      "development": "Only for work on the source code",
+      "ci": "Only in the pipeline"
+    },
+    "categories": {
+      "application": "Application",
+      "authentication": "Sign-in",
+      "database": "Database",
+      "encryption": "Encryption",
+      "storage": "Photo storage",
+      "email": "Email",
+      "ai": "AI",
+      "network": "Network",
+      "coolify": "Coolify magic variables",
+      "development": "Development and tests",
+      "ci": "CI and release"
+    },
+    "deployments": { "compose": "Docker Compose", "coolify": "Coolify", "local": "Local development", "ci": "CI" },
+    "places": {
+      "compose": "The file .env next to docker-compose.yml",
+      "coolify": "Your resource in Coolify → Environment Variables",
+      "local": "Your shell, or the file .env.local",
+      "ci": "The workflow or the settings of the repository on GitHub",
+      "automatic": "Nowhere. It is set for you"
+    },
+    "changes": {
+      "restart": "Restart the app with docker compose up -d, or Restart in Coolify",
+      "redeploy": "Deploy again, so that the migration job runs too",
+      "rotation": "Never change it without the rotation plan",
+      "never": "Do not change it",
+      "none": "Applies to the next run"
+    }
+  },
+  "footer": {
+    "label": "Footer",
+    "describes": "These pages describe OUTFITNOISE {version}",
+    "release": "Release notes",
+    "changelog": "Changelog",
+    "imprint": "Legal notice",
+    "privacy": "Privacy policy",
+    "license": "Open source under AGPL-3.0-only"
+  },
+  "home": {
+    "title": "OUTFITNOISE Documentation",
+    "metaTitle": "OUTFITNOISE Documentation: install, use and run your digital wardrobe",
+    "description": "How to install, use and run OUTFITNOISE, the digital wardrobe on your own server: guides, every setting, AI providers and solutions for errors.",
+    "intro": "OUTFITNOISE is a digital wardrobe that runs on your own server. It stores photos of your clothes, puts outfits together for the weather and rates what you wear, with an AI provider of your choice.",
+    "startTitle": "What do you want to do?",
+    "audiences": {
+      "users": {
+        "title": "Use it",
+        "text": "Someone gave you access. Learn how to fill your closet, get looks and have an outfit rated."
+      },
+      "hosts": { "title": "Install and run it", "text": "Install, configure, update and back up an instance on your own server." },
+      "admins": { "title": "Manage it", "text": "Invite people, set limits, offer a default AI and send email." },
+      "developers": { "title": "Work on it", "text": "Understand the architecture, run the source code and contribute." }
+    },
+    "links": {
+      "firstSteps": "Your first pieces and looks",
+      "navigation": "Find your way around",
+      "aiConnect": "Connect an AI provider",
+      "compose": "Install with Docker Compose",
+      "coolify": "Install with Coolify",
+      "minimal": "The smallest configuration",
+      "updates": "Update safely",
+      "backup": "Back up everything",
+      "admin": "What the administrator does",
+      "invitations": "Invite people",
+      "defaultAi": "Offer a default AI",
+      "email": "Send email",
+      "architecture": "Architecture",
+      "localDevelopment": "Run it from source",
+      "contributing": "Contribute"
+    },
+    "shortcutsTitle": "Look it up",
+    "shortcuts": {
+      "env": { "title": "Environment variables", "text": "Search and filter every setting of the server" },
+      "providers": { "title": "AI providers", "text": "Addresses, keys and models for six providers" },
+      "troubleshooting": { "title": "Troubleshooting", "text": "Exact error messages and what to do" },
+      "faq": { "title": "Frequent questions", "text": "Short answers about costs, privacy and data" }
+    },
+    "sectionsTitle": "All sections",
+    "articles": "{count, plural, one {# article} other {# articles}}",
+    "communityTitle": "Still stuck?",
+    "communityText": "Ask on Discord or open an issue. Never post passwords, keys, private photos or unedited logs."
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "text": "The address is wrong, or the page has moved. Search for it, or start from the home page.",
+    "home": "To the home page"
+  },
+  "error": {
+    "title": "The page could not be shown",
+    "text": "Please try again. If it stays like this, report it on GitHub.",
+    "retry": "Try again"
+  }
+}

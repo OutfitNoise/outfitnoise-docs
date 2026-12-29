@@ -1,0 +1,89 @@
+---
+title: Quick start
+description: The shortest way from a server with Docker to your first look. Try it on your own computer first, or install it for real right away.
+keywords: [install, start, docker, localhost, try]
+related: [installation/docker-compose, installation/coolify, getting-started/first-setup, installation/requirements]
+---
+
+This page is for people who already have Docker. If Docker is new for you, use the complete guide for [Docker Compose](/installation/docker-compose). It explains each step.
+
+## Which way is right for you?
+
+| You have | Use |
+| --- | --- |
+| A computer with Docker Desktop, and you want to look at the app | The steps on this page |
+| A server on which you run Docker yourself | [Docker Compose](/installation/docker-compose) |
+| A server with Coolify | [Coolify](/installation/coolify) |
+| Only a link from somebody who runs OUTFITNOISE | Nothing to install. Go to [First steps](/getting-started/first-steps) |
+
+## Try it on this computer
+
+You need Docker with Compose v2, Git and about 2 GB of free space. The computer must have an Intel or AMD processor, because the image exists only for `linux/amd64`.
+
+<Steps>
+
+### Get the files
+
+```bash title="Terminal"
+git clone https://github.com/OutfitNoise/OUTFITNOISE.git
+cd OUTFITNOISE
+```
+
+You now have a folder with `docker-compose.yml` and the setup scripts.
+
+### Create the configuration
+
+The script writes a file `.env` with random passwords and keys. It prints none of them.
+
+<Tabs group="os" items={["Linux and macOS", "Windows"]}>
+<Tab>
+
+```bash title="Terminal"
+sh scripts/setup.sh --image ghcr.io/outfitnoise/outfitnoise:latest
+```
+
+</Tab>
+<Tab>
+
+```powershell title="Terminal"
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -Image ghcr.io/outfitnoise/outfitnoise:latest
+```
+
+</Tab>
+</Tabs>
+
+You see that `.env` was created, and the next steps.
+
+### Start it
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+Docker loads the images, creates the database and starts the app. The command ends when the app is healthy. The first time takes a few minutes.
+
+### Create your account
+
+Open `http://localhost:3000`. The app asks for a setup code. You find it behind `SETUP_TOKEN=` in the file `.env`. Then follow the [first setup](/getting-started/first-setup).
+
+</Steps>
+
+<Callout type="important">On `localhost`, only this computer can open the app. For a phone, you need a server with HTTPS. Do not enter your real wardrobe in a test: moving it later is possible, but it is more work than starting on the server.</Callout>
+
+## Remove the test again
+
+```bash title="Terminal"
+docker compose down
+```
+
+This stops the app and keeps the data. To also delete the test data:
+
+<Callout type="danger" title="Deletes the database and all photos">
+
+```bash
+docker compose down --volumes
+```
+
+Use this only for a test installation. It cannot be undone.
+
+</Callout>

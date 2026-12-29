@@ -1,0 +1,55 @@
+---
+title: Fotos und Speicher
+description: Was mit einem Foto vom Handy bis zur Festplatte passiert, welche Größen es gibt, wie Dateien gelöscht werden und welche Regeln für neuen Code gelten.
+keywords: [Medien, Foto, sharp, webp, Verschlüsselung, Upload, Varianten, Speicher]
+related: [security/encryption, wardrobe/pictures, administration/storage]
+---
+
+## Der Weg eines Fotos
+
+<Diagram caption="Originaldateien erreichen die Festplatte nie. Der Server schreibt nur eigene, verschlüsselte Fassungen.">
+
+```mermaid
+flowchart LR
+  P[Foto] --> B["Browser: höchstens 1600 px, aufrecht, ohne Metadaten"]
+  B --> U["Upload, höchstens 8 MB"]
+  U --> S["sharp: dekodieren, drei Größen als WebP"]
+  S --> E[Jede Datei verschlüsseln]
+  E --> F["/data/media, zufälliger Name"]
+  E --> D[(Tabelle media_variants)]
+```
+
+</Diagram>
+
+| Fassung | Längste Kante | Wofür |
+| --- | --- | --- |
+| `full` | 1600 px | Detailseite, KI |
+| `card` | 800 px | Closet, Looks |
+| `thumb` | 320 px | Listen, Bögen für die KI |
+| `cutout` | wie das Foto | Das Teil ohne Hintergrund |
+
+## Module
+
+| Datei | Aufgabe |
+| --- | --- |
+| `components/wardrobe/upload.tsx` | Verkleinert das Foto im Browser |
+| `lib/server/upload.ts` | Lehnt zu große Anfragen ab, bevor es sie liest |
+| `lib/media/process.ts` | Prüft das wirkliche Format, schreibt neue Dateien. Höchstens 40 Megapixel, keine Animationen |
+| `lib/media/store.ts` | Verschlüsselt, zählt den Speicher der Person, schreibt, löscht |
+| `lib/media/cutout.ts` | Kanten eines freigestellten Teils |
+| `app/api/media/[id]/route.ts` | Liefert ein Foto an seinen Besitzer |
+
+## Dateien und Datenbank bleiben im Takt
+
+Eine Datei und ihre Zeile lassen sich nicht in einem Schritt schreiben. Die Reihenfolge schützt vor Datenverlust:
+
+- **Schreiben:** zuerst die Datei mit einem vorläufigen Namen, dann der endgültige Name, dann die Zeile. Scheitert die Zeile, wird die Datei gelöscht.
+- **Löschen:** Zuerst geht die Zeile, und der Name der Datei kommt nach `media_gc`. Alle fünf Sekunden löscht der Server die dort genannten Dateien. So geht bei einem Absturz dazwischen nichts verloren.
+- **Aufräumen:** Einmal pro Stunde sucht der Server Dateien, die keine Zeile kennt, und löscht sie, wenn sie älter als eine Stunde sind.
+
+## Regeln
+
+- Ein Pfad kommt nie aus einer Anfrage. Namen kommen aus der Datenbank und müssen einem festen Muster entsprechen.
+- Gib ein Foto nie mit einem öffentlichen Cache aus. Die Route setzt private Header.
+- Speichere nie die Originaldatei. Sie kann den Ort und das Gerät enthalten.
+- Die Speichergrenze (<EnvVar name="MEDIA_QUOTA_MB" />) zählt alle Fassungen einer Person.

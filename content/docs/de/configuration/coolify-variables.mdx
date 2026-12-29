@@ -1,0 +1,61 @@
+---
+title: Coolify-Variablen
+description: Welchen Wert Coolify für welche Einstellung der App erzeugt, was die Namen bedeuten und welche du sichern, in Ruhe lassen oder ändern sollst.
+keywords: [coolify, magic variables, SERVICE_PASSWORD_64, SERVICE_REALBASE64_32, SERVICE_URL, SERVICE_USER]
+related: [installation/coolify, configuration/secrets, troubleshooting/coolify]
+---
+
+Coolify nennt diese Werte *magic environment variables*. Nennt eine Compose-Datei eine Variable, die mit `SERVICE_` beginnt, erzeugt Coolify beim ersten Deployment einen Wert, zeigt ihn unter **Environment Variables** an und behält ihn ab dann.
+
+## Zuordnung
+
+Die Compose-Datei gibt jeden Wert unter einem anderen Namen an die App:
+
+| In Coolify | In der App | Sichern? |
+| --- | --- | --- |
+| `SERVICE_REALBASE64_32_MEDIAKEY` | <EnvVar name="MEDIA_ENCRYPTION_KEY" /> | **Ja, sofort** |
+| `SERVICE_REALBASE64_32_AIKEY` | <EnvVar name="ENCRYPTION_KEY" /> | **Ja, sofort** |
+| `SERVICE_PASSWORD_64_SETUP` | <EnvVar name="SETUP_TOKEN" /> | Nein, nur einmal für das erste Konto nötig |
+| `SERVICE_PASSWORD_64_AUTHSECRET` | <EnvVar name="BETTER_AUTH_SECRET" /> | Nein |
+| `SERVICE_PASSWORD_64_APPDB` | <EnvVar name="DB_PASSWORD" /> | Nein |
+| `SERVICE_PASSWORD_64_AUTHDB` | <EnvVar name="AUTH_DB_PASSWORD" /> | Nein |
+| `SERVICE_USER_POSTGRES` | <EnvVar name="POSTGRES_USER" /> | Nein |
+| `SERVICE_PASSWORD_64_PGADMIN` | <EnvVar name="POSTGRES_PASSWORD" /> | Nein |
+| `SERVICE_URL_GARDEROBE_3000` | <EnvVar name="BETTER_AUTH_URL" /> | Nein, kommt aus der Domain |
+
+## So liest du die Namen
+
+| Teil | Bedeutung |
+| --- | --- |
+| `SERVICE_PASSWORD_64_…` | Ein zufälliges Passwort mit 64 Zeichen |
+| `SERVICE_REALBASE64_32_…` | 32 zufällige Bytes, als Base64 geschrieben. Genau das braucht die App für Schlüssel |
+| `SERVICE_USER_…` | Ein zufälliger Benutzername |
+| `SERVICE_URL_GARDEROBE_3000` | Die öffentliche Adresse des Teils `garderobe`, dessen Container auf Port 3000 lauscht |
+| Das letzte Wort, zum Beispiel `MEDIAKEY` | Nur eine Bezeichnung aus der Compose-Datei, damit man die Werte unterscheiden kann |
+
+Die offizielle Beschreibung steht in der [Coolify-Dokumentation](https://coolify.io/docs/services/configuration/docker-compose).
+
+## Regeln
+
+- **Trag nichts ein** in ein Feld, das mit `SERVICE_` beginnt. Die einzige Ausnahme ist ein Umzug von einer anderen Installation: Dann trägst du die beiden alten Schlüssel **vor** dem ersten Deployment ein. [Auf einen anderen Server umziehen](/maintenance/restore)
+- **Erzeuge keinen Wert neu** und lösch die Variablen nicht. Ein neuer Foto-Schlüssel macht alle Fotos unlesbar, bis der alte Wert zurück ist.
+- **Leg keine Variablen mit den Namen der App an**, etwa `ENCRYPTION_KEY`. Die Compose-Datei für Coolify liest sie nicht.
+- Löschst du den Dienst in Coolify, sind auch diese Werte weg. Sichere vorher die Schlüssel.
+
+## Werte, die du eintragen darfst
+
+Auch diese Felder erscheinen in Coolify, weil die Compose-Datei sie nennt. Lass ein Feld leer, um den Standard zu nutzen.
+
+<EnvList names={["GARDEROBE_IMAGE", "TZ", "MEDIA_QUOTA_MB", "UPDATE_CHECK", "SMTP_URL", "MAIL_FROM", "AI_ALLOWED_PRIVATE_HOSTS", "DEFAULT_AI_ENABLED", "DEFAULT_AI_BASE_URL", "DEFAULT_AI_API_KEY", "DEFAULT_AI_VISION_MODEL", "DEFAULT_AI_TEXT_MODEL"]} />
+
+Für einen Schlüsselwechsel gibt es vier weitere, normalerweise leere: [Schlüssel wechseln](/maintenance/key-rotation).
+
+## Prüfen, welche Adresse die App nutzt
+
+Wird die Anmeldung abgelehnt oder sind Links falsch, sieh dir den Wert im Container an. Öffne in Coolify das **Terminal** von `garderobe`:
+
+```bash title="Terminal"
+printenv BETTER_AUTH_URL
+```
+
+Es muss genau die Adresse im Browser sein, mit `https://` und ohne `:3000`. Wenn nicht, korrigier die Domain und starte ein neues Deployment.

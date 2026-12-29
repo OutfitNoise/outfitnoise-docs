@@ -1,0 +1,116 @@
+---
+title: Start problems
+description: The installation does not start with Docker Compose. Solutions for missing values, images that cannot be loaded, a port in use and containers that stop again.
+keywords: [required variable is missing a value, denied, unauthorized, manifest unknown, no matching manifest, port is already allocated, restarting, exited]
+related: [installation/docker-compose, configuration/minimal, troubleshooting/database, troubleshooting/health-check]
+---
+
+First look at the states: `docker compose ps -a`. Then read the matching part.
+
+## Compose says that a value is missing
+
+**Symptoms:** `required variable BETTER_AUTH_SECRET is missing a value: missing in .env`, and no container is created.
+
+**Possible causes:** `.env` does not exist, is in another folder, or the line is empty.
+
+**Diagnosis:** go to the folder with `docker-compose.yml` and look whether the file is there. This shows only the names, not the values:
+
+```bash title="Terminal"
+ls -l .env
+cut -d= -f1 .env
+```
+
+**Solution:**
+
+- **New installation:** create the file with the [setup script](/configuration/minimal).
+- **Existing installation:** restore the old `.env` from your backup. Do **not** create new values, otherwise photos and API keys are lost.
+
+**Verification:** `docker compose config --quiet` prints nothing.
+
+## The setup script refuses to work
+
+**Symptoms:** `sh scripts/setup.sh` stops because volumes of an earlier installation exist.
+
+**Cause:** this protects you. An installation ran here before, and new keys would lock its photos.
+
+**Solution:** look for the old `.env` and put it back. If you are certain that the old data is worthless, choose another folder name for the new installation. Then Docker uses new volumes and the old ones stay untouched.
+
+**Verification:** `docker volume ls` shows which volumes belong to which folder name.
+
+## The image cannot be loaded
+
+**Symptoms:** `denied`, `unauthorized`, `manifest unknown` or `no matching manifest for linux/arm64/v8`.
+
+| Message | Cause | Solution |
+| --- | --- | --- |
+| `manifest unknown` | This version does not exist, often a typing error | Compare with the [release page](https://github.com/OutfitNoise/OUTFITNOISE/releases). The number has no `v` |
+| `denied`, `unauthorized` | An old sign-in on this server, or an image that is not public | `docker logout ghcr.io`, then load again. For your own private image: `docker login ghcr.io` with a token that has `read:packages` |
+| `no matching manifest for linux/arm64` | The server has an ARM processor | The project publishes only `linux/amd64`. [Build the image yourself](/installation/build-from-source) |
+
+**Diagnosis and verification:** this loads only the image:
+
+```bash title="Terminal"
+docker compose pull garderobe
+uname -m
+```
+
+`x86_64` is fine, `aarch64` is ARM.
+
+## The port is in use
+
+**Symptoms:** `Bind for 127.0.0.1:3000 failed: port is already allocated` or `address already in use`.
+
+**Diagnosis:** see who uses it:
+
+```bash title="Terminal"
+sudo ss -ltnp | grep :3000
+```
+
+**Solution:** choose another port and also change it in the reverse proxy:
+
+```ini title=".env"
+GARDEROBE_PORT=3080
+```
+
+**Verification:** `docker compose up -d --wait`, then `curl http://127.0.0.1:3080/api/health` answers `{"ok":true}`.
+
+## garderobe starts again and again
+
+**Symptoms:** `docker compose ps -a` shows `Restarting`. `up --wait` ends with `container … is unhealthy`.
+
+**Diagnosis:** the reason is in the log:
+
+```bash title="Terminal"
+docker compose logs --tail 50 garderobe
+```
+
+| In the log | Solution |
+| --- | --- |
+| `Missing environment variable …` | Enter the named value. In your own Compose file, also pass it on under `environment` |
+| `ENCRYPTION_KEY must be base64 for exactly 32 bytes` | Copy the complete value again, with the `=` at the end. [Encryption keys](/troubleshooting/encryption) |
+| `ENCRYPTION_KEY_PREVIOUS must look like "1:<base64 of 32 bytes>"` | The number and the colon in front of the old key are missing |
+| No message, but `Exited (137)` | The system stopped the container because the memory was full. See [Speed](/troubleshooting/performance) |
+
+**Verification:** `docker compose ps -a` shows `healthy`.
+
+## migrate ends with an error
+
+**Symptoms:** `service "migrate" didn't complete successfully: exit 1`. The app does not start.
+
+**Solution:** read `docker compose logs migrate`, then [Database](/troubleshooting/database).
+
+## The data seems to be gone after a move of the folder
+
+**Symptoms:** the app shows the first setup, although you have accounts.
+
+**Cause:** Docker Compose names the volumes after the folder. With a new folder name, it created new, empty volumes.
+
+**Diagnosis:** `docker volume ls` shows two pairs, for example `outfitnoise_postgresql-data` and `new-name_postgresql-data`.
+
+**Solution:** stop the new one with `docker compose down`, without any option. Give the folder its old name, or enter the old name in `.env`, and start again:
+
+```ini title=".env"
+COMPOSE_PROJECT_NAME=outfitnoise
+```
+
+**Verification:** you can sign in with your old account.

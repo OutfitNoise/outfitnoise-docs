@@ -1,0 +1,54 @@
+---
+title: Data protection
+description: Where your data is, which services receive what, how to download or delete everything, and what a restart, a backup and a deleted account mean.
+keywords: [privacy, GDPR, data, export, delete account, Open-Meteo, Photon, tracking]
+related: [ai/privacy-costs, security/encryption, user-guide/settings-account, configuration/network]
+---
+
+Your wardrobe is on the server of the installation. The app has no tracking and no advertising, sends no statistics to the project, and loads no fonts or scripts from other servers.
+
+This is a technical description, not legal advice. Whoever runs an installation for other people is responsible for it.
+
+## Where the data is
+
+| Data | Place |
+| --- | --- |
+| Accounts and sign-ins | PostgreSQL, area `auth`. Passwords only as a hash |
+| Pieces, looks, style profile, conversations, ratings | PostgreSQL, area `app`. Each person reaches only their own rows |
+| Photos | Volume `garderobe-media`, encrypted |
+| API keys | PostgreSQL, encrypted |
+
+## What can leave the server
+
+| Recipient | What | When |
+| --- | --- | --- |
+| Open-Meteo | Your position, rounded to about 1 km | Only if you chose a place |
+| Photon (`photon.komoot.io`) | The text that you type into the search for a place | Only while you search |
+| Your AI provider | Depends on the function, see [the complete list](/ai/privacy-costs). Never name, email address or place | Only if you set it up |
+| A shop | The request for the page and its pictures | Only for a shop link or an online search |
+| GitHub | The question for the newest version, nothing else | When the operator opens the settings, at most every 12 hours. <EnvVar name="UPDATE_CHECK" /> switches it off |
+| Your mail server | Email address and link | Only for a forgotten password |
+
+These services see the address of the server, not yours. Your browser talks only to your own installation.
+
+## What stays here unless you allow it
+
+Sizes, body, age and gender from the style profile stay on the server until you allow the use in the [style profile](/user-guide/style-profile). Pictures of your pieces go to the AI for looks only if you switch on <NavPath path="Settings > AI > Let the AI see your pieces" />.
+
+## Your rights in the app
+
+| I want to | Where |
+| --- | --- |
+| See what the app learned about me | <NavPath path="Style DNA" /> and Noise AI Memory |
+| Correct or delete it | At the same place |
+| Take my data with me | <NavPath path="Settings > Account > Download my data" />: a JSON file without photos and without the API key |
+| Delete everything | <NavPath path="Settings > Account > Delete account" /> |
+
+<Callout type="danger" title="Delete account">The account, all pieces, photos, looks and conversations are deleted at once. This cannot be undone. Backups of the operator contain the data until the operator deletes them.</Callout>
+
+## For operators
+
+- Say which AI provider you offer, if you use the [shared provider](/ai/default-provider): its rules then count for everybody.
+- Decide how long you keep [backups](/maintenance/backup), because they contain deleted accounts.
+- The log contains no names and no words of people. Your proxy writes its own log with internet addresses.
+- For a public installation, you need your own privacy policy.

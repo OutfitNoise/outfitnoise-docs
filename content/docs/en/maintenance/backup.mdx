@@ -1,0 +1,121 @@
+---
+title: Make a backup
+description: Back up the database, the photos and the two keys, check the result, and let the server do it every night.
+keywords: [backup, ops/backup.sh, database.dump, media.tar, cron, sha256sum, coolify backup]
+related: [maintenance/restore, configuration/secrets, administration/storage]
+---
+
+A complete backup has three parts. If one is missing, you cannot get everything back.
+
+| Part | Contains | Who makes it |
+| --- | --- | --- |
+| `database.dump` | Accounts, pieces, looks, settings | The script `ops/backup.sh` |
+| `media.tar` | The photos, still encrypted | The script `ops/backup.sh` |
+| The two keys and their version numbers | See [Secrets](/configuration/secrets) | **You**, in a password manager, separate from the rest |
+
+## You need
+
+- The folder `ops` of the [repository](https://github.com/OutfitNoise/OUTFITNOISE/tree/main/ops) on the server. With Docker Compose you already have it. For Coolify, clone the repository into any folder.
+- A shell on the Docker host with `sh`, Docker and `sha256sum`. Each Linux has this. On Windows, use Git Bash or WSL.
+- Free space for the database and all photos.
+
+## Back up now
+
+<Steps>
+
+### Find the two containers
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+In the folder with `docker-compose.yml`:
+
+```bash title="Terminal"
+WEB=$(docker compose ps -q garderobe)
+DB=$(docker compose ps -q postgresql)
+```
+
+</Tab>
+<Tab>
+
+Show the names. The app starts with `garderobe-`, the database with `postgresql-`:
+
+```bash title="Terminal"
+docker ps --format '{{.Names}}'
+```
+
+Then enter them, for example:
+
+```bash title="Terminal"
+WEB=garderobe-abc123
+DB=postgresql-abc123
+```
+
+</Tab>
+</Tabs>
+
+### Run the script
+
+The folder at the end must be outside of the installation. The script creates it:
+
+```bash title="Terminal"
+sh ops/backup.sh "$WEB" "$DB" "/backup/outfitnoise-$(date +%F)"
+```
+
+**The app stops for the time of the copy**, so that database and photos belong together. It starts again by itself, also after an error.
+
+**Expected result:** `Backup written to /backup/outfitnoise-2026-12-28. Copy it to another host.`
+
+### Check the files
+
+```bash title="Terminal"
+(cd /backup/outfitnoise-2026-12-28 && sha256sum -c SHA256SUMS)
+```
+
+**Expected result:** two lines that end with `OK`.
+
+### Copy the folder to another computer
+
+Docker volumes survive an update, but not a broken disk. For example with `rsync`:
+
+```bash title="Terminal"
+rsync -a /backup/outfitnoise-2026-12-28 user@other-computer:/backup/
+```
+
+</Steps>
+
+<Callout type="security">The photos in the backup are encrypted, the database is not. It contains accounts, pieces, answers about style and conversations. Treat the files as private data. Only your user can read them.</Callout>
+
+## Every night
+
+This example for `cron` on Linux makes a backup at 03:30. Open the list with `sudo crontab -e` and add one line. Replace both paths:
+
+```text title="crontab"
+30 3 * * * cd /opt/outfitnoise && sh ops/backup.sh "$(docker compose ps -q garderobe)" "$(docker compose ps -q postgresql)" "/backup/outfitnoise-$(date +\%F)" >> /var/log/outfitnoise-backup.log 2>&1
+```
+
+In a crontab, `%` needs the `\` in front of it.
+
+For Coolify, the names of the containers change with each deployment. Let the line look for them:
+
+```text title="crontab"
+30 3 * * * cd /opt/outfitnoise && sh ops/backup.sh "$(docker ps -q --filter name=^garderobe-)" "$(docker ps -q --filter name=^postgresql-)" "/backup/outfitnoise-$(date +\%F)" >> /var/log/outfitnoise-backup.log 2>&1
+```
+
+This works only if exactly one container fits each name. If other services on the server also start with `postgresql-`, use a longer part of the name.
+
+- The script does **not** delete old backups. Decide how many you keep, and look at the free space.
+- It does **not** copy anything to another computer. Use for example `rsync` or `restic`.
+- Look into the log file on the next morning.
+
+## What does not replace this backup
+
+| | What is missing |
+| --- | --- |
+| The database backup of Coolify | All photos |
+| <NavPath path="Settings > Account > Download my data" /> | A JSON file of one person, without photos and without API key. The app cannot import it |
+| A snapshot of the server while it runs | Database and photos can be from different moments. Better than nothing |
+
+## Test it once
+
+A backup counts only after a restore. Try it in a second installation: [Restore](/maintenance/restore).

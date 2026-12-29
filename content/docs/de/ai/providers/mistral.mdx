@@ -1,0 +1,48 @@
+---
+title: Mistral
+description: Ein europäischer Anbieter mit Modellen, die Bilder verstehen. Key mit Ablaufdatum anlegen, Modelle wählen und dem Training widersprechen.
+keywords: [mistral, Europa, eu, mistral-small, mistral-large, ministral, admin.mistral.ai]
+related: [ai/connect, ai/choose-models, ai/privacy-costs]
+---
+
+Mistral ist ein Unternehmen aus Frankreich. Seine Modelle verstehen Bilder und strukturierte Antworten. Online-Suche und Freistellen mit KI gehen damit in OUTFITNOISE nicht.
+
+| | |
+| --- | --- |
+| Base-URL | `https://api.mistral.ai/v1` |
+| Bezahlung | Nach Verbrauch |
+
+## Key anlegen
+
+1. Melde dich im [Admin-Bereich](https://admin.mistral.ai/) an.
+2. Richte die Bezahlung ein und dort auch eine Ausgabengrenze.
+3. Leg unter [API → API Keys](https://admin.mistral.ai/organization/api-keys) einen Key an. Du kannst ihm ein Ablaufdatum geben. Notiere es: Danach sagt die App, dass der Key nicht akzeptiert wird.
+
+Weiter geht es mit [Schritt 2 beim Verbinden](/ai/connect).
+
+## Welche Modelle
+
+Geprüft in der [Dokumentation von Mistral](https://docs.mistral.ai/) am 28. Dezember 2026:
+
+| Feld in der App | Beispiel | Hinweis |
+| --- | --- | --- |
+| Modell für Bilder | `mistral-large-4-0` | Versteht Bilder. Kleiner: `mistral-small-2506` |
+| Modell für Text | Dasselbe oder `mistral-small-latest` | Strukturierte Ausgabe |
+
+Namen mit `-latest` am Ende führen immer zur neuesten Version. Das ist bequem, aber Antworten können sich ändern, ohne dass du etwas geändert hast. Ein Name mit Datum oder Nummer bleibt gleich, bis Mistral das Modell entfernt.
+
+## Deine Daten
+
+Ob Mistral deine Inhalte zum Training benutzen darf, hängt von deinem Tarif ab und lässt sich ausschalten. Etwas anderes ist es, gar nichts zu speichern (zero data retention). Das musst du beantragen. [Training und deine Daten bei Mistral](https://help.mistral.ai/en/articles/455207)
+
+## Probleme
+
+| Meldung in der App | Bei Mistral heißt das meistens |
+| --- | --- |
+| Der API-Key fehlt oder wird nicht akzeptiert. | Der Key ist abgelaufen, oder er ist ganz neu und noch nicht aktiv. Warte ein paar Minuten |
+| Beim Anbieter ist das Limit oder Guthaben ausgeschöpft. | Ausgabengrenze erreicht oder zu viele Anfragen pro Sekunde für deine Stufe |
+| Der Anbieter kennt dieses Modell oder diese Adresse nicht. | Das Modell wurde entfernt. Lade die Modelle neu |
+
+## Preise
+
+[Offizielle Preisliste](https://mistral.ai/pricing)

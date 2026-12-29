@@ -1,0 +1,52 @@
+---
+title: Voraussetzungen
+description: Welchen Server, welche Software, Domain und wie viel Speicher OUTFITNOISE braucht, was gemessen ist und was nur eine Empfehlung ist.
+keywords: [cpu, ram, arm64, amd64, domain, https, Speicherplatz, Hardware, Minimum]
+related: [installation/docker-compose, installation/coolify, configuration/network, administration/storage]
+---
+
+## Die kurze Liste
+
+| Was | Nötig | Warum |
+| --- | --- | --- |
+| Server oder Computer | Ja, mit Prozessor von Intel oder AMD (`linux/amd64`) | Das veröffentlichte Image gibt es nur dafür. Ein Raspberry Pi oder ein anderes ARM-Gerät kann es nicht starten |
+| Docker mit Compose v2 **oder** Coolify | Ja | Beide Wege starten dieselben Container |
+| Domain mit HTTPS | Für den echten Einsatz ja | Ohne HTTPS sperren viele Browser die Kamera und das Installieren als App |
+| PostgreSQL | Nein, ist dabei | Die Installation startet ihr eigenes PostgreSQL 16 |
+| KI-Anbieter | Nein | Closet, Looks nach Regeln, Planung und Statistik gehen ohne |
+| Mailserver | Nein | Nur für „Passwort vergessen?“ |
+
+## Prozessor und Arbeitsspeicher
+
+Das Projekt hat kein Minimum gemessen. Als Startpunkt für ein paar Personen plane **2 Prozessorkerne und 2 GB freien Arbeitsspeicher** ein. Das ist eine Empfehlung, keine getestete Grenze. Die Arbeit der KI passiert beim Anbieter, der Server selbst tut wenig: Er verkleinert Bilder, entfernt einfarbige Hintergründe und berechnet Looks.
+
+Ein Modell auf deinem eigenen Server ist etwas anderes. Was das braucht, steht bei [Ollama](/ai/providers/ollama).
+
+## Speicherplatz
+
+- Die beiden Images brauchen zusammen weniger als 1 GB.
+- Jede Person darf standardmäßig **2048 MB Fotos** speichern. Für alle änderst du das mit <EnvVar name="MEDIA_QUOTA_MB" />.
+- Plane denselben Platz noch einmal für jedes Backup, das du behältst.
+
+Beispiel: Fünf Personen mit der Standardgrenze können bis zu 10 GB belegen. Drei Backups brauchen noch einmal bis zu 30 GB, am besten auf einem anderen Rechner.
+
+## Netzwerk
+
+| Richtung | Port | Wofür |
+| --- | --- | --- |
+| Hinein | 443 (und 80 für das Zertifikat) | Personen öffnen die App über deinen Proxy oder Coolify |
+| Hinaus | 443 | Der Server lädt Images und fragt KI-Anbieter, Wetter, Ortssuche, Shops und GitHub |
+| Hinaus | 465 oder 587 | Nur mit Mailserver |
+
+Die Datenbank braucht nie einen offenen Port. [Welche Adresse die App wann aufruft](/security/data-protection)
+
+## Browser
+
+Ein aktueller Chrome, Edge, Firefox oder Safari. Das Projekt testet jede Änderung mit Chromium, Firefox und WebKit kommen in einem größeren wöchentlichen Lauf dazu. JavaScript muss an sein.
+
+## Bevor du anfängst
+
+- [ ] Du kommst mit einem Terminal auf den Server oder kannst Coolify öffnen
+- [ ] Der DNS-Eintrag deiner Domain zeigt auf den Server
+- [ ] Du hast einen Passwort-Manager für die zwei Schlüssel
+- [ ] Du weißt, wohin ein Backup außerhalb dieses Servers kann

@@ -1,0 +1,60 @@
+---
+title: Checkliste für Betreiber
+description: Was du auf deinem Server prüfen solltest, damit der Schutz der App auch zählt, von HTTPS und Firewall bis zu Updates und getesteten Backups.
+keywords: [Absichern, Härtung, Checkliste, Firewall, https, X-Forwarded-For, Produktion, Server]
+related: [security/overview, installation/reverse-proxy, configuration/network, maintenance/backup]
+---
+
+Geh diese Liste nach der Installation und ein- bis zweimal im Jahr durch.
+
+## Erreichbarkeit
+
+- **Überall HTTPS.** `http://` führt zu `https://`, und das Zertifikat erneuert sich selbst.
+- **Nur der Proxy ist offen.** Aus einem anderen Netz darf Port 3000 nicht antworten. <EnvVar name="GARDEROBE_BIND" /> ist `127.0.0.1`.
+- **Die Datenbank hat keinen Port** auf dem Server. Hast du für ein Werkzeug einen ergänzt, binde ihn an `127.0.0.1`.
+- **Der Proxy setzt `X-Forwarded-For` selbst.** Sonst zählen bei den Grenzen alle als eine Person, oder jemand umgeht die Grenzen. [Beispiele](/installation/reverse-proxy)
+
+Teste von einem Computer außerhalb deines Netzes:
+
+```bash title="Terminal"
+curl -m 5 http://dein-server:3000/api/health
+curl -sI http://deine-domain | head -n 1
+```
+
+**Erwartetes Ergebnis:** Der erste Befehl scheitert mit einer Zeitüberschreitung oder `Connection refused`. Der zweite zeigt eine Weiterleitung, `301` oder `308`.
+
+## Geheime Werte
+
+- Beide Schlüssel sind im Passwortmanager, getrennt vom Backup.
+- Nur du kannst die `.env` lesen: `ls -l .env` zeigt `-rw-------`.
+- Kein geheimer Wert steht in Git, in einem Issue oder in einem Chat.
+
+## Backups
+
+- Jede Nacht läuft ein Backup und wird auf einen anderen Computer kopiert.
+- Du hast eine Wiederherstellung ausprobiert, und ein Foto hat sich geöffnet.
+- Vor jedem Update machst du ein Backup.
+
+## Updates
+
+- Du erfährst von neuen Versionen: auf GitHub mit **Watch → Custom → Releases** oder unter <NavPath path="Einstellungen > Allgemein" />.
+- Der Server selbst bekommt Sicherheitsupdates, unter Debian und Ubuntu zum Beispiel mit `unattended-upgrades`.
+- Docker ist aktuell.
+
+## Leute und KI
+
+- Zieh Einladungen zurück, die niemand benutzt hat, unter <NavPath path="Einstellungen > Einladungen" />.
+- <EnvVar name="AI_ALLOWED_PRIVATE_HOSTS" /> enthält nur Server, die du brauchst, am besten mit Port.
+- Der Key in <EnvVar name="DEFAULT_AI_API_KEY" /> hat beim Anbieter eine Ausgabengrenze.
+
+## Was die Compose-Datei schon erledigt
+
+Das musst du nicht ergänzen: Die App läuft als Benutzer 1000, ohne Capabilities (`cap_drop: ALL`) und ohne neue Rechte. Pflichtwerte haben keinen Standard, darum läuft keine Installation mit einem bekannten Passwort. Die App bekommt den Administrator der Datenbank nicht.
+
+## Wenn etwas passiert ist
+
+1. Nimm die App vom Netz: Stopp den Proxy oder den Container `garderobe`. Die Daten bleiben.
+2. Sichere die Logs, bevor du Container neu erzeugst: `docker compose logs --no-color > incident.log`.
+3. Wechsle die geheimen Werte, siehe [Ein Schlüssel wurde öffentlich](/maintenance/key-rotation).
+4. Installiere die neueste Version, dann öffne sie wieder.
+5. Liegt es an OUTFITNOISE? [Melde es vertraulich](/community/report).

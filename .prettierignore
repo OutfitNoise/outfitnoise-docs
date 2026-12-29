@@ -1,0 +1,11 @@
+.next/
+pnpm-lock.yaml
+public/
+next-env.d.ts
+playwright-report/
+test-results/
+# Copied from the app without a change
+src/styles/themes/
+.data/
+# Prettier also changes the code in the examples. docs:validate checks the articles.
+content/

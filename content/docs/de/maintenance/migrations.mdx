@@ -1,0 +1,77 @@
+---
+title: Datenbank-Migrationen
+description: Was der Container migrate bei jedem Start tut, warum sein Zustand Exited richtig ist und was mit deinen Daten passiert, wenn eine Migration scheitert.
+keywords: [Migration, migrate, Datenbank, Schema, exited, Exit-Code]
+related: [maintenance/updates, troubleshooting/database, developer/database]
+---
+
+Eine neue Version braucht manchmal eine neue Tabelle oder Spalte. Eine *Migration* ist die SQL-Datei, die diese Änderung macht. Du führst sie nicht selbst aus: Der Container `migrate` tut es bei jedem Start, vor der App.
+
+## Was beim Start passiert
+
+<Diagram caption="Die App startet erst, wenn migrate ohne Fehler fertig ist.">
+
+```mermaid
+flowchart LR
+  D[(postgresql gesund)] --> M[migrate]
+  M --> R[Rollen anlegen, Passwörter setzen]
+  R --> F[Nur die neuen Dateien ausführen]
+  F -->|alles gut| A[garderobe startet]
+  F -->|Fehler| S[Zurückrollen, garderobe startet nicht]
+```
+
+</Diagram>
+
+1. Er legt die beiden Datenbankrollen der App an, falls sie fehlen, und setzt ihre Passwörter aus der Konfiguration.
+2. Er vergleicht die Dateien im Image mit der Tabelle `app.schema_migrations`. Dort steht, was schon gelaufen ist.
+3. Er führt jede neue Datei in einer eigenen Transaktion aus: ganz oder gar nicht.
+4. Er beendet sich. Deshalb zeigt `docker compose ps -a` den Zustand `Exited (0)`. Die Null bedeutet Erfolg.
+
+Gibt es nichts Neues, dauert das etwa eine Sekunde und ändert nichts.
+
+## Das Ergebnis lesen
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+```bash title="Terminal"
+docker compose logs migrate
+```
+
+</Tab>
+<Tab>
+
+Öffne **Logs** des Dienstes und wähl `migrate`.
+
+</Tab>
+</Tabs>
+
+| Zeile im Log | Bedeutung |
+| --- | --- |
+| `applied 0017_looks_with_photos` | Diese Datei ist jetzt gelaufen |
+| `schema is up to date` | Die Datenbank passt zur Version. Der Job ist fertig |
+| `migrate: Migration … failed: …` | Diese Datei ist gescheitert. Ihre Änderung wurde zurückgenommen |
+| `migrate: Migration … was changed after it was applied` | Die Datei im Image ist nicht die, die früher gelaufen ist. Nimm ein offizielles Image |
+| `migrate: Missing environment variable …` | Der genannte Wert fehlt in der Konfiguration |
+
+## Wenn eine Migration scheitert
+
+Deine Daten sind sicher: Die Datenbank hat den Stand nach der letzten Datei, die funktioniert hat, und die neue App ist nicht gestartet.
+
+1. Lies das Log und such die Zeile, die mit `migrate:` beginnt.
+2. Trag die alte Version in <EnvVar name="GARDEROBE_IMAGE" /> ein und starte sie. Die App läuft wieder. Sind andere Dateien desselben Updates schon gelaufen, [spiel das Backup ein](/maintenance/restore).
+3. [Melde den Fehler](/community/report) mit der Zeile aus dem Log und beiden Versionsnummern.
+
+<Callout type="warning">Ändere die Tabellen nicht von Hand und lösch keine Zeilen aus `app.schema_migrations`. Danach passt kein späteres Update mehr.</Callout>
+
+## Kann ich den Stand der Datenbank ansehen?
+
+Ja, ohne etwas zu ändern:
+
+```bash title="Terminal"
+docker compose exec postgresql sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT version FROM app.schema_migrations ORDER BY version"'
+```
+
+**Erwartetes Ergebnis mit 0.9.0:** Die letzte Zeile ist `0017_looks_with_photos`.
+
+Wer selbst Migrationen schreibt, liest [Datenbank](/developer/database).

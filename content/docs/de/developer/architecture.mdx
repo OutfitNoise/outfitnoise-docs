@@ -1,0 +1,79 @@
+---
+title: Architektur
+description: Eine Next.js-Anwendung, eine PostgreSQL-Datenbank und ein Volume für Fotos. Die Ordner des Codes, die Regeln, die ihn zusammenhalten, und der Weg einer Anfrage.
+keywords: [Architektur, next.js, postgresql, Ordner, Server Actions, Struktur, Aufbau]
+related: [developer/local-development, developer/database, developer/ai, security/overview]
+---
+
+OUTFITNOISE ist mit Absicht klein: keine Message Queue, kein Cache-Server, keine eigene KI.
+
+<Diagram caption="Durchgezogene Linien gibt es immer. Gepunktete nur, wenn eine Funktion genutzt wird.">
+
+```mermaid
+flowchart LR
+  browser[Browser oder installierte App] -->|HTTPS| proxy[Reverse Proxy]
+  proxy --> app["garderobe (Next.js)"]
+  app -->|"garderobe_app, garderobe_auth"| db[(PostgreSQL 16)]
+  app --> media[(Verschlüsselte Fotos)]
+  migrate["migrate (läuft einmal)"] --> db
+  app -.-> ai[KI-Anbieter der Person]
+  app -.-> weather[Open-Meteo]
+  app -.-> places[Photon]
+  app -.-> shop[Shop-Seiten]
+  app -.-> mail[Mailserver]
+```
+
+</Diagram>
+
+Next.js 16 mit App Router, React 19, TypeScript, Tailwind CSS 4, Drizzle, Better Auth, use-intl und das AI SDK.
+
+Der technische Name der App ist von Anfang an `garderobe`. Dienste, Volumes, Datenbankrollen und Variablen behalten ihn, weil ein neuer Name vorhandene Installationen kaputt machen würde. Der sichtbare Name ist OUTFITNOISE.
+
+## Ordner
+
+| Ordner | Aufgabe |
+| --- | --- |
+| `app/(app)` | Seiten nach der Anmeldung. Die Adressen sind deutsch (`/schrank`) und in jeder Sprache gleich |
+| `app/(auth)`, `app/(flow)` | Anmeldung und Einladung; Einrichtung und Stilfragen |
+| `app/actions` | Server Actions: jede Änderung, die eine Seite macht |
+| `app/api` | Routen für Uploads, Bilder, KI, Export und Health |
+| `components` | Oberfläche. Kennt keine Theme-Namen und keine festen Texte |
+| `lib/domain` | Regeln ohne Datenbank und Netz: Auswahl von Outfits, Vergleich von Teilen, Stilprofil |
+| `lib/server` | Liest und schreibt für die aktuelle Person |
+| `lib/ai` | Anbieter, Prompts, Schemas, Grenzen, Prüfung von Adressen |
+| `lib/auth`, `lib/crypto`, `lib/db`, `lib/media`, `lib/shop` | Konten, Verschlüsselung, Datenbank, Fotos, Shop-Seiten |
+| `i18n`, `messages` | Sprachen |
+| `themes` | Themes |
+| `sw` | Service Worker: nur die Offline-Seite und statische Dateien, nie private Daten |
+| `db/migrations` | SQL-Dateien |
+| `scripts`, `ops`, `ci` | Entwicklung und Setup; Backup und Wiederherstellung; Pipeline |
+| `demo`, `tests` | Gezeichneter Kleiderschrank und Screenshots; Tests |
+
+## Regeln, die alles zusammenhalten
+
+- **Ein einziger Weg zu den Daten einer Person.** `withUserTransaction` nimmt die Id aus der geprüften Sitzung und setzt sie für die Transaktion. Row Level Security zeigt dann nur die Zeilen dieser Person, auch wenn eine Abfrage die Bedingung vergisst.
+- **Die KI schlägt nur vor.** Jede Antwort wird gegen ein Schema und gegen die Datenbank geprüft, bevor jemand sie sieht.
+- **Jede Adresse wird geprüft**, in `lib/ai/address-policy.ts` und `lib/ai/safe-fetch.ts`, bevor der Server sie aufruft.
+- **Gespeicherte Werte sind Ids**, keine Wörter einer Sprache.
+- **Fotos werden verschlüsselt, bevor sie geschrieben werden.** Eine Route, die die Sitzung prüft, liefert sie aus.
+- **Die App startet nur mit gültigen Schlüsseln** (`instrumentation.ts`, `lib/env.ts`).
+
+## Der Weg eines Looks
+
+1. `lib/server/day-context.ts` sammelt verfügbare Teile, Wetter, Anlass, Profil und Feedback.
+2. Mit KI fragt `lib/server/ai-looks.ts` den Anbieter und speichert die Antwort für den Tag. Hat die Person es erlaubt, legt `lib/server/piece-sheets.ts` nummerierte Bildbögen dazu. Ohne KI wählen `lib/domain/rules.ts` und `lib/domain/score.ts`.
+3. `lib/server/day-view.ts` baut, was Heute zeigt, samt Teilen zum Tauschen. `lib/domain/flat-lay.ts` entscheidet, wo jedes Teil im Bild liegt.
+
+`/api/looks` schickt einen Look nach dem anderen, sobald er fertig ist (NDJSON). So erscheint der erste früh.
+
+## Wo du zu lesen anfängst
+
+| Du willst ändern | Fang an in |
+| --- | --- |
+| Einen Text | `messages/en.json` und `messages/de.json` |
+| Wie Outfits ohne KI gewählt werden | `lib/domain/score.ts` und die Tests dazu |
+| Was der KI gesagt wird | `lib/ai/prompts.ts`, `lib/ai/schemas.ts` |
+| Eine Seite | Ihre `page.tsx` in `app/(app)`, dann die Komponente |
+| Eine Einstellung | `components/settings`, `app/actions/settings.ts` |
+
+[Das Projekt auf deinem Computer einrichten](/developer/local-development)

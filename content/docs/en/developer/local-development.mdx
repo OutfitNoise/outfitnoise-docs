@@ -1,0 +1,77 @@
+---
+title: Local development
+description: Run the app from the source code with a local database, a drawn demo wardrobe and a simulated AI provider that costs nothing.
+keywords: [development, pnpm dev, seed, demo, mock provider, .env.local, contribute]
+related: [developer/architecture, developer/testing, community/contributing]
+---
+
+This is for work on the code. To only use the app, [install it](/getting-started/quick-start).
+
+## You need
+
+- Node.js 24 or newer
+- pnpm 11: `npm install -g pnpm@11.4.0`
+- Docker, for the database and some tests
+- Git Bash or WSL on Windows, for the shell scripts
+
+## Start
+
+```bash title="Terminal"
+git clone https://github.com/OutfitNoise/OUTFITNOISE.git
+cd OUTFITNOISE
+pnpm install
+pnpm dev:env
+pnpm dev:db
+pnpm migrate
+pnpm seed
+pnpm dev
+```
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev:env` | Writes `.env.local` with random values. Never overwrites an existing file |
+| `pnpm dev:db` | Starts PostgreSQL in Docker, reachable only on this computer on port 54329 |
+| `pnpm migrate` | Creates tables and roles. Also necessary after a pull with a new migration |
+| `pnpm seed` | Creates a demo account with 60 drawn pieces |
+| `pnpm dev` | Starts the app at `http://localhost:3200` |
+
+**Expected result:** sign in with `demo@garderobe.test`. The password is in `.data/demo/login.txt`. To see the first setup instead, leave out `pnpm seed` and use the value of `SETUP_TOKEN` from `.env.local`.
+
+`.env.local` and `.data/` are not in Git.
+
+## AI without cost
+
+The tests bring a simulated provider. Start it on the address of your computer in your network, because the app refuses `127.0.0.1`:
+
+```bash title="Terminal"
+MOCK_PORT=4010 MOCK_HOST=192.168.1.20 npx tsx tests/support/mock-provider.ts
+```
+
+```ini title=".env.local"
+AI_ALLOWED_PRIVATE_HOSTS=192.168.1.20:4010
+```
+
+Restart the app, then enter under <NavPath path="Settings > AI" /> the base URL `http://192.168.1.20:4010/v1`, any key, and the models `mock-vision` and `mock-text`.
+
+## Before you commit
+
+```bash title="Terminal"
+pnpm ci:quick
+```
+
+It checks format, ESLint, types, code boundaries, languages, documents and the unit tests of the changed files. More in [Testing](/developer/testing).
+
+## Usual problems
+
+| Sign | Solution |
+| --- | --- |
+| `Missing environment variable …` | `pnpm dev:env` was not run, or the file is from an old version. Compare with `.env.example` |
+| `ECONNREFUSED 127.0.0.1:54329` | The database does not run: `pnpm dev:db` |
+| `relation "app.…" does not exist` | `pnpm migrate` |
+| The port 3200 is in use | Set another `PORT` and the same port in `BETTER_AUTH_URL` in `.env.local` |
+
+<Callout type="danger" title="Data loss">`docker compose -f compose.dev.yaml down --volumes` deletes the local development database.</Callout>
+
+## Read before a change
+
+`AGENTS.md` in the repository contains the binding rules, for people and for AI agents. For the interface also read [Design system](/developer/design-system), for texts [Internationalization](/developer/internationalization), for tables [Database](/developer/database).

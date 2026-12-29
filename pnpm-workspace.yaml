@@ -1,0 +1,14 @@
+packages:
+  - "."
+allowBuilds:
+  sharp: true
+  esbuild: true
+  unrs-resolver: true
+saveExact: true
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+# Checked on 2026-12-21: the old 3.x line that eslint-config-next needs lost its provenance without a takeover.
+trustPolicyExclude:
+  - eslint-import-resolver-typescript@3.10.1

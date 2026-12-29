@@ -1,0 +1,99 @@
+---
+title: Messages and errors
+description: Every message of the app and the most important lines of the log, word for word, with the meaning and the way to a solution.
+keywords: [error, message, code, log, meaning, failed, refused, error list]
+related: [troubleshooting, developer/api, maintenance/monitoring]
+---
+
+Search this page with <Kbd>Ctrl</Kbd> <Kbd>F</Kbd>, or all pages with <Kbd>Ctrl</Kbd> <Kbd>K</Kbd>. The texts are exactly those of version 0.9.0. If your app speaks German, open the German edition of this page.
+
+## AI
+
+The code is part of the answer of the server and of the lines `ai` in the log.
+
+| Message | Code | Solution |
+| --- | --- | --- |
+| No AI provider with a suitable model is set up yet. Add one in the settings. | `not_configured` | [Connect a provider](/ai/connect) |
+| This provider address cannot be used. Enter the full https address of the API without credentials, parameters or redirects … | `invalid_url` | [Read more](/troubleshooting/ai-provider#this-provider-address-cannot-be-used) |
+| This address is in a blocked network. Use a public address or ask the operator to release the private target in AI_ALLOWED_PRIVATE_HOSTS. | `blocked_address` | [Read more](/troubleshooting/ai-provider#this-address-is-in-a-blocked-network) |
+| The API key is missing or not accepted. Enter it again in the settings. | `unauthorized` | [Read more](/troubleshooting/ai-provider#the-api-key-is-missing-or-not-accepted) |
+| The provider does not know this model or address. Check the model name and base URL. | `model_not_found` | [Read more](/troubleshooting/ai-provider#the-provider-does-not-know-this-model) |
+| This model does not process images. Choose a vision model in the settings. | `images_unsupported` | [Choose models](/ai/choose-models) |
+| The provider did not answer in time. Try again or choose a faster model. | `timeout` | [Read more](/troubleshooting/ai-provider#the-provider-did-not-answer-in-time) |
+| The provider’s limit or credit is used up. Wait a moment or check your account with the provider. | `rate_limited` | [Read more](/troubleshooting/ai-provider#the-limit-or-credit-is-used-up) |
+| The provider cannot be reached. Check the base URL and whether the service is running. | `unreachable` | [Read more](/troubleshooting/ai-provider#the-provider-cannot-be-reached) |
+| The model’s answer could not be used. Try again or choose another model. | `invalid_output` | [Read more](/troubleshooting/ai-results#the-models-answer-could-not-be-used) |
+| The provider ended the request with an error. Try again later. | `provider_error` | [Read more](/troubleshooting/ai-provider#the-provider-ended-the-request-with-an-error) |
+| This model or provider does not search the web. It works with OpenAI or OpenRouter and a text model that can use tools. | `search_unsupported` | [Providers](/ai/providers) |
+| This model does not cut out images. Enter an image model in the settings that can produce transparent backgrounds. | `edit_unsupported` | [Choose models](/ai/choose-models) |
+| The limit for AI requests in OUTFITNOISE is reached. It continues after the hour or the day is over. | `limit_reached` | [All limits](/reference/file-formats-limits) |
+| There is no readable photo for this piece. Upload a new one. | `photo_missing` | [Photos](/troubleshooting/photos) |
+| The analysis was interrupted. Start it again. | `interrupted` | The server started again during the work. Start the analysis once more |
+
+## Sign-in and account
+
+| Message | Solution |
+| --- | --- |
+| The email address or password is wrong. | [Read more](/troubleshooting/sign-in-setup#the-email-address-or-password-is-wrong) |
+| This setup code is wrong or was already used. | [Read more](/troubleshooting/sign-in-setup#this-setup-code-is-wrong-or-was-already-used) |
+| This invitation has expired or was already used. Ask for a new link. | The operator creates a [new invitation](/administration/invitations) |
+| There is already an account for this email address. | Sign in, or use another address |
+| This installation does not send emails. The operator can reset your password on the server. | [Email](/administration/email) |
+| This link has expired or was already used. Request a new one. | A link for a new password works once and for 30 minutes |
+| Too many attempts. Wait one minute. | Wait. More attempts make the time longer. [Read more](/troubleshooting/sign-in-setup#too-many-attempts-wait-one-minute) |
+| Too many attempts. Wait five minutes. | The same, for rare actions such as a new password or the download of data |
+| The current password is wrong. | It is the password with which you signed in |
+| The password is wrong. Nothing was deleted. | Your account and all data are still there |
+| The password needs at least 10 characters. | Choose a longer one |
+| Sign in again. | Your session is over. Your last entry was not saved |
+| Request refused. | [Read more](/troubleshooting/sign-in-setup#request-refused) |
+
+## Photos and pieces
+
+| Message | Solution |
+| --- | --- |
+| The photo is too large. 8 MB are allowed. | Your browser could not make the photo smaller. Choose another one or make it smaller first |
+| This picture cannot be read. Use a photo as JPEG, PNG or WebP. | [Read more](/troubleshooting/photos#this-picture-cannot-be-read) |
+| The picture storage is full. The photo was not saved. | [Read more](/troubleshooting/photos#the-picture-storage-is-full) |
+| The photo was not saved. Try again. | If it happens again, look into the log: [The app cannot write photos](/troubleshooting/health-check#the-app-cannot-write-photos) |
+| The cutout did not work. Your photo is unchanged. | Try again, or keep the photo with its background. [Pictures](/wardrobe/pictures) |
+| The photo was changed in the meantime. Cut it out again. | You replaced the photo in another tab |
+| An entry does not fit. Check price, colour, shop link and text length. | [All limits](/reference/file-formats-limits) |
+| This piece no longer exists. | It was deleted in another tab or on another device. Reload the page |
+
+## Shops and online search
+
+| Message | Solution |
+| --- | --- |
+| This shop does not let OUTFITNOISE onto the page. The link stays saved; you can upload the picture yourself. | Many shops refuse programs. This is not an error of your installation |
+| This page no longer exists in the shop. Check the link. | The article is sold out or the address is incomplete |
+| The shop cannot be reached. Check the link or try again later. | Open the link in your browser. If it opens there, try again later |
+| This page has no readable product data. Use the link of the product itself or upload the picture yourself. | Use the page of one article, not a list |
+| This is not a link to a shop page. Copy it from the address bar. | It must begin with `https://` |
+| You have just looked up very many shop pages. It continues in an hour. | Wait an hour |
+
+## Weather and place
+
+| Message | Solution |
+| --- | --- |
+| The place search is not answering right now. Try again later. | [Read more](/troubleshooting/weather-location#the-place-search-is-not-answering-right-now) |
+
+## Other
+
+| Message | Solution |
+| --- | --- |
+| More than 100 entries are not possible. Delete one first. | [Noise AI Memory](/outfits/noise-ai) is full |
+| Noise AI is still answering. Reload the page in a moment. | A question is still open, perhaps in another tab |
+| This no longer matches the questions in the style profile. Reload the page. | The app was updated while the page was open |
+| That did not work. Try again. | An unexpected error. The log has a line for it |
+
+## Lines in the log
+
+| Line | Meaning | Read |
+| --- | --- | --- |
+| `Missing environment variable …` | A required value is empty | [Start problems](/troubleshooting/startup) |
+| `… must be base64 for exactly 32 bytes` | A key is not valid | [Encryption keys](/troubleshooting/encryption) |
+| `password authentication failed for user …` | A database password does not fit the database | [Database](/troubleshooting/database) |
+| `ai key cannot be decrypted` | <EnvVar name="ENCRYPTION_KEY" /> was changed | [Encryption keys](/troubleshooting/encryption#ai-key-cannot-be-decrypted) |
+
+How to open the log: [Logs and monitoring](/maintenance/monitoring)

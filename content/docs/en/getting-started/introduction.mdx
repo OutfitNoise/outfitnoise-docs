@@ -1,0 +1,65 @@
+---
+title: What is OUTFITNOISE?
+description: OUTFITNOISE is a digital wardrobe that you run on your own server. Learn what it does, what it needs and what stays private.
+keywords: [overview, features, wardrobe app, self-hosted]
+related: [getting-started/quick-start, installation/requirements, ai/how-it-works, security/data-protection]
+---
+
+You photograph your clothes once. After that, OUTFITNOISE knows what you own, suggests outfits for the weather and the occasion of the day, and remembers what you really wear. It runs on a server that you control, for yourself or for a few people whom you invite.
+
+<Shot id="today" device="both" alt="The Today page with a look made of a rain jacket, a sweater, a shirt, trousers and boots" caption="Today shows one look large and the others beside it. All clothes in these pictures are drawn." />
+
+## What you can do with it
+
+| Task | Where in the app | Needs an AI provider |
+| --- | --- | --- |
+| Keep a photo and the details of each piece | <NavPath path="Closet" /> | No |
+| Get looks for today and tomorrow | <NavPath path="Today" /> | No. With one, the AI can choose them |
+| Put an outfit together yourself | <NavPath path="Outfits" /> | No |
+| See what you wear often, and what never | <NavPath path="Statistics" /> | No |
+| Read colour, type and pattern from a photo | When you add a piece | Yes |
+| Add all pieces from one outfit photo | <NavPath path="Add" /> | Yes |
+| Have an outfit photo rated | <NavPath path="Outfits" /> | Yes |
+| Talk about clothes | <NavPath path="Noise AI" /> | Yes |
+
+The app speaks English and German, has [six themes](/themes/overview) and works in the browser of a phone, a tablet and a computer. You can install it on the home screen of a phone like an app.
+
+## What runs where
+
+One installation is one container with the app and one container with a PostgreSQL database. Nothing else is necessary.
+
+<Diagram caption="Your browser talks only to your server. The server asks other services only for a function that uses them.">
+
+```mermaid
+flowchart LR
+  B[Your phone or computer] -->|HTTPS| A[OUTFITNOISE on your server]
+  A --> D[(Database)]
+  A --> P[(Encrypted photos)]
+  A -.->|optional| AI[Your AI provider]
+  A -.->|optional| W[Weather and place search]
+  A -.->|optional| S[Shop pages]
+```
+
+</Diagram>
+
+Your browser never sends anything to an AI provider directly. The app has no tracking, and it sends no statistics to the project. [Data protection](/security/data-protection) lists every service that can receive something.
+
+## Three words you will meet
+
+- **OUTFITNOISE** is the name of the product.
+- **garderobe** is its technical name. You see it in the name of the container, the database and variables such as <EnvVar name="GARDEROBE_IMAGE" />. It stays, because a new name would break existing installations.
+- **Operator** is the person with the first account. This person can invite others, but cannot see their wardrobes in the app.
+
+## What it is not
+
+- It is not a shop and has no advertising.
+- It brings no AI of its own. You choose a provider and pay it directly, or you run a model yourself. See [How the AI works](/ai/how-it-works).
+- It is not an online service of the project. There is no central server on which you could register.
+- It has no app in an app store.
+
+## Next step
+
+<Cards>
+<Card title="Install it" href="/getting-started/quick-start">From an empty server to your first look</Card>
+<Card title="Use it" href="/getting-started/first-steps">Somebody invited you? Start here</Card>
+</Cards>

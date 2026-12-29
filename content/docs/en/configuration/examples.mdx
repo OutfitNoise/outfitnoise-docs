@@ -1,0 +1,126 @@
+---
+title: Complete configuration examples
+description: Whole files for Docker Compose, Coolify and local development, with a comment for each part, and small additions for mail, Ollama and a shared AI.
+keywords: [example, .env, compose.override.yaml, coolify, .env.local, copy]
+related: [configuration/minimal, configuration/environment-variables, configuration/network]
+---
+
+All addresses end with `example.org` and must be replaced. Empty values are secrets: Compose refuses to start until you have filled them. For a new installation, let the [setup script](/configuration/minimal) write the file instead of copying it.
+
+## Docker Compose
+
+```ini title=".env"
+# Version: latest is the newest stable one
+GARDEROBE_IMAGE=ghcr.io/outfitnoise/outfitnoise:latest
+
+# Address, exactly as in the browser, without a path
+BETTER_AUTH_URL=https://clothes.example.org
+
+# openssl rand -hex 32, a different value each time
+BETTER_AUTH_SECRET=
+SETUP_TOKEN=
+DB_PASSWORD=
+AUTH_DB_PASSWORD=
+POSTGRES_USER=garderobe_admin
+POSTGRES_PASSWORD=
+
+# openssl rand -base64 32, two different values. Copy both into a password manager
+ENCRYPTION_KEY=
+MEDIA_ENCRYPTION_KEY=
+
+# Everything below is optional and shows the default
+GARDEROBE_BIND=127.0.0.1
+GARDEROBE_PORT=3000
+TZ=Europe/Berlin
+MEDIA_QUOTA_MB=2048
+UPDATE_CHECK=true
+```
+
+## Coolify
+
+You enter only the first line. Coolify fills in all variables that begin with `SERVICE_`, and the domain gives the address.
+
+```ini title="Environment Variables"
+GARDEROBE_IMAGE=ghcr.io/outfitnoise/outfitnoise:latest
+
+# Optional. An empty field means the default
+TZ=Europe/Berlin
+MEDIA_QUOTA_MB=2048
+UPDATE_CHECK=true
+```
+
+## Local development
+
+`pnpm dev:env` writes this file with random values. It never overwrites an existing one.
+
+```ini title=".env.local"
+BETTER_AUTH_URL=http://localhost:3200
+PORT=3200
+BETTER_AUTH_SECRET=
+SETUP_TOKEN=
+ENCRYPTION_KEY=
+MEDIA_ENCRYPTION_KEY=
+DB_HOST=127.0.0.1
+DB_PORT=54329
+DB_NAME=garderobe
+DB_ADMIN_USER=postgres
+DB_ADMIN_PASSWORD=
+DB_USER=garderobe_app
+DB_PASSWORD=
+AUTH_DB_USER=garderobe_auth
+AUTH_DB_PASSWORD=
+MEDIA_ROOT=.data/media
+```
+
+## Additions
+
+Add these lines to `.env`, or enter them in Coolify.
+
+### Send password links by email
+
+```ini
+SMTP_URL=smtps://clothes%40example.org:password@mail.example.org:465
+MAIL_FROM="OUTFITNOISE <clothes@example.org>"
+```
+
+Both or none. In Coolify, enter the second value without quotes. [Email](/administration/email)
+
+### Offer one AI to everybody
+
+```ini
+DEFAULT_AI_ENABLED=true
+DEFAULT_AI_BASE_URL=https://api.openai.com/v1
+DEFAULT_AI_API_KEY=
+DEFAULT_AI_VISION_MODEL=
+DEFAULT_AI_TEXT_MODEL=
+```
+
+You pay for all requests. Each person switches the offer on. Take the model names from the page of your [provider](/ai/providers). [One provider for everybody](/ai/default-provider)
+
+### Ollama in the same Compose project
+
+```yaml title="compose.override.yaml"
+services:
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+volumes:
+  ollama:
+```
+
+```ini title=".env"
+AI_ALLOWED_PRIVATE_HOSTS=ollama:11434
+```
+
+[The whole guide for Ollama](/ai/providers/ollama)
+
+### Open the app to the home network, without a proxy
+
+```ini
+GARDEROBE_BIND=0.0.0.0
+BETTER_AUTH_URL=http://192.168.1.20:3000
+```
+
+<Callout type="warning">Only in a network that you trust. Without HTTPS, passwords travel in plain text, the camera of the phone does not open, and the app cannot be installed. A reverse proxy with a certificate is better: [Reverse proxy](/installation/reverse-proxy)</Callout>

@@ -1,0 +1,88 @@
+---
+title: Change an encryption key
+description: Replace the key for API keys or for photos without losing data, and what to do if a key became public.
+keywords: [key rotation, ENCRYPTION_KEY_PREVIOUS, ENCRYPTION_KEY_VERSION, MEDIA_ENCRYPTION_KEY_PREVIOUS, leaked key]
+related: [configuration/secrets, security/encryption, maintenance/backup]
+---
+
+You need this rarely: when a key may have become public, or when somebody who knew it no longer works with you. There is no need to change keys regularly.
+
+The idea: the new key encrypts everything from now on, and the old one stays available for reading.
+
+## Change the key for API keys
+
+<Steps>
+
+### Prepare
+
+Make a [backup](/maintenance/backup). Write down the old value and its version number. If you never changed a key, the number is 1.
+
+### Create a new value
+
+```bash title="Terminal"
+openssl rand -base64 32
+```
+
+### Enter new and old together
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+```ini title=".env"
+ENCRYPTION_KEY=<new value>
+ENCRYPTION_KEY_VERSION=2
+ENCRYPTION_KEY_PREVIOUS=1:<old value>
+```
+
+</Tab>
+<Tab>
+
+```ini title="Environment Variables"
+SERVICE_REALBASE64_32_AIKEY=<new value>
+ENCRYPTION_KEY_VERSION=2
+ENCRYPTION_KEY_PREVIOUS=1:<old value>
+```
+
+</Tab>
+</Tabs>
+
+The previous key has the form `number:value`. The number is the version that it had.
+
+### Start again and check
+
+Start with `docker compose up -d --wait`, or deploy in Coolify. Then test an API key under <NavPath path="Settings > AI" />. **Expected result:** the test works without a new entry.
+
+</Steps>
+
+The app encrypts each API key again the next time it is used. When everybody has used their AI once, you can remove <EnvVar name="ENCRYPTION_KEY_PREVIOUS" />. Whoever had not used it until then enters their key again.
+
+## Change the key for photos
+
+The same steps with these names:
+
+| Docker Compose | Coolify |
+| --- | --- |
+| <EnvVar name="MEDIA_ENCRYPTION_KEY" /> | `SERVICE_REALBASE64_32_MEDIAKEY` |
+| <EnvVar name="MEDIA_ENCRYPTION_KEY_VERSION" /> | The same name |
+| <EnvVar name="MEDIA_ENCRYPTION_KEY_PREVIOUS" /> | The same name |
+
+<Callout type="danger" title="Old photos are not encrypted again">New photos use the new key, old ones keep the old one. Leave the old key in `MEDIA_ENCRYPTION_KEY_PREVIOUS` as long as old photos exist. Only **one** previous key is possible: with a second change, the photos of the first key become unreadable.</Callout>
+
+From now on, save **both** photo keys with their numbers in the password manager.
+
+## If you see an error
+
+| Sign | Cause |
+| --- | --- |
+| The app does not start, the log says `must be base64 for exactly 32 bytes` | A character is missing, often the `=` at the end |
+| `ai key cannot be decrypted` in the log | The old value or its number is wrong. The app says “The API key is missing or not accepted.” |
+| No old photo opens | <EnvVar name="MEDIA_ENCRYPTION_KEY_PREVIOUS" /> is missing or has the wrong number |
+
+No file is changed by a wrong value. With the right one, everything is back.
+
+## A key became public
+
+1. **Encryption key:** change it as above. This protects new data. Whoever has the old key **and** a copy of the volumes or of a backup can still read that copy.
+2. **API keys of people:** if the encryption key and a copy of the database are in foreign hands, everybody also creates a new key at their AI provider and deletes the old one there.
+3. <EnvVar name="BETTER_AUTH_SECRET" />: enter a new value and start again. Everybody is signed out, this is the purpose.
+4. **Key of the shared AI** (<EnvVar name="DEFAULT_AI_API_KEY" />): delete it at the provider first, then enter a new one.

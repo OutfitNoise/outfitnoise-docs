@@ -1,0 +1,48 @@
+---
+title: Contribute
+description: Help with OUTFITNOISE with and without code, from a good error report to your first pull request, in the app or in this documentation.
+keywords: [contribute, pull request, open source, help, translation, documentation, discord]
+related: [community/report, developer/local-development, community/license]
+---
+
+OUTFITNOISE is maintained by one person in their free time. Every kind of help counts, in English or German.
+
+## Without code
+
+| You want to | Way |
+| --- | --- |
+| Ask or show something | [Discord](https://discord.gg/TGqtqbKYub) |
+| Report an error, suggest something | [Report a problem](/community/report) |
+| Improve these pages | **Edit this page** at the edge of each article |
+| Test with a screen reader or an old phone | Report what does not work. This is especially helpful |
+| Tell others | Give the [project on GitHub](https://github.com/OutfitNoise/OUTFITNOISE) a star |
+
+## Improve this documentation
+
+1. Open the article and choose **Edit this page**. GitHub creates your own copy.
+2. Change the text. Each article exists twice, under `content/docs/en` and `content/docs/de`. If you know only one of the languages, write this into the pull request.
+3. Describe in one or two sentences what was wrong or missing, and open the pull request.
+
+The rules for articles are in [`docs/authoring.md`](https://github.com/OutfitNoise/outfitnoise-docs/blob/main/docs/authoring.md) of the repository `outfitnoise-docs`.
+
+## Change the app
+
+1. For a small repair, open a pull request directly. For something larger, open an issue first and wait for an answer. This protects you from work that does not fit.
+2. Set up the project: [Local development](/developer/local-development).
+3. Fork the repository and create a branch from `main`. One topic per pull request.
+4. Each visible text needs English and German: [Internationalization](/developer/internationalization).
+5. If people notice the change, add a line to “Unreleased” in `CHANGELOG.md`.
+6. Run `pnpm ci:quick`.
+7. The title follows [Conventional Commits](https://www.conventionalcommits.org/), for example `fix: photo stays visible after deletion`.
+
+The pipeline must be green. For a first contribution, the maintainer starts it by hand, so it can take a moment.
+
+If you worked with an AI, you are still responsible for the result: understand it, test it, and be certain that you may contribute it.
+
+## Never publish
+
+Keys, passwords, `.env`, setup codes, invitation links, logs with private data, and photos of real people or private wardrobes. This also counts for screenshots. The demo wardrobe from `pnpm seed` is drawn, and you may use it.
+
+## How we treat each other
+
+The [Code of Conduct](https://github.com/OutfitNoise/OUTFITNOISE/blob/main/CODE_OF_CONDUCT.md) counts for everybody, on GitHub and on Discord.

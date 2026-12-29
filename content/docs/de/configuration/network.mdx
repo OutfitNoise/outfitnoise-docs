@@ -1,0 +1,82 @@
+---
+title: Netzwerk, Ports und ausgehende Verbindungen
+description: Welcher Port wo lauscht, was deine Firewall erlauben muss, welche Dienste der Server aufruft und wie du die selten genutzten Netzwerk-Variablen weitergibst.
+keywords: [Port, Firewall, Netzwerk, GARDEROBE_BIND, GARDEROBE_PORT, WEATHER_URL, GEOCODING_URL, AI_ALLOWED_PRIVATE_HOSTS, ausgehend]
+related: [installation/reverse-proxy, security/hardening, security/data-protection, ai/providers/ollama]
+---
+
+## Von außen zur App
+
+<Diagram caption="Nur der Proxy ist zum Internet offen. Die Datenbank hat keinen Port auf dem Server.">
+
+```mermaid
+flowchart LR
+  B[Browser] -->|443| P[Reverse Proxy]
+  P -->|"127.0.0.1:3000"| A[garderobe]
+  A -->|5432, nur innerhalb von Docker| D[(postgresql)]
+```
+
+</Diagram>
+
+| Port | Offen für | Zweck |
+| --- | --- | --- |
+| 443 | Internet oder Heimnetz | HTTPS des Proxys |
+| 80 | Internet | Weiterleitung auf HTTPS und Anfordern des Zertifikats |
+| 3000 | Nur den Server selbst | Die App. Ändern mit <EnvVar name="GARDEROBE_PORT" /> |
+| 5432 | Niemanden | PostgreSQL, nur innerhalb des Docker-Netzes |
+
+<EnvList names={["GARDEROBE_BIND", "GARDEROBE_PORT", "BETTER_AUTH_URL"]} />
+
+Ist Port 3000 belegt, nimm einen anderen und ändere ihn auch in der Konfiguration des Proxys:
+
+```ini title=".env"
+GARDEROBE_PORT=3080
+```
+
+Die Adresse in <EnvVar name="BETTER_AUTH_URL" /> ändert sich dadurch nicht, denn die Leute erreichen die App über den Proxy.
+
+<Callout type="warning">Docker schreibt eigene Firewall-Regeln. Ein Port, der mit `0.0.0.0` veröffentlicht ist, kann aus dem Internet erreichbar sein, obwohl `ufw` ihn sperrt. Lass <EnvVar name="GARDEROBE_BIND" /> auf `127.0.0.1`, wenn ein Proxy auf demselben Server läuft. [Docker und ufw](https://docs.docker.com/engine/network/packet-filtering-firewalls/)</Callout>
+
+## Von der App nach außen
+
+Alles läuft über HTTPS auf Port 443. Begrenzt deine Firewall auch ausgehende Verbindungen, erlaube, was du nutzt:
+
+| Adresse | Wofür | Ohne sie |
+| --- | --- | --- |
+| `api.open-meteo.com` | Wetter | Looks ohne Wetter |
+| `photon.komoot.io` | Suche nach einem Ort | Kein neuer Ort wählbar |
+| Die Adresse deines KI-Anbieters | Alle KI-Funktionen | Die App arbeitet mit ihren eigenen Regeln |
+| Shop-Seiten und ihre Bilder | Shop-Links und Online-Suche | Du lädst das Bild selbst hoch |
+| `api.github.com` | Hinweis auf eine neue Version | Abschalten mit <EnvVar name="UPDATE_CHECK" /> |
+| `ghcr.io`, `pkg-containers.githubusercontent.com` | Docker lädt das Image | Kein Update |
+| Dein Mailserver, meist Port 465 | Links für neue Passwörter | Keine Mails |
+
+Was jeder Dienst bekommt: [Datenschutz](/security/data-protection).
+
+## Server im eigenen Netz
+
+Die App lehnt Adressen in privaten Netzen ab. Sonst könnte jemand eine interne Adresse als KI-Anbieter eintragen und über den Server andere Geräte auslesen. Erlaube genau den Server, den du brauchst:
+
+```ini title=".env"
+AI_ALLOWED_PRIVATE_HOSTS=ollama:11434,192.168.1.50:1234
+```
+
+<EnvList names={["AI_ALLOWED_PRIVATE_HOSTS"]} />
+
+Diese Liste gilt nur für KI-Anbieter, nicht für Shop-Seiten. Innerhalb eines Containers ist `localhost` der Container selbst. Nimm den Namen des Dienstes oder die Adresse des anderen Computers.
+
+## Eigener Wetter- oder Ortsdienst
+
+Die App kennt diese Variablen, aber die Compose-Dateien geben sie nicht weiter. Ein Eintrag nur in der `.env` bewirkt nichts. Gib sie dem Container mit:
+
+```yaml title="compose.override.yaml"
+services:
+  garderobe:
+    environment:
+      WEATHER_URL: "https://weather.example.org"
+      GEOCODING_URL: "https://places.example.org"
+```
+
+Der erste Dienst muss die Schnittstelle von [Open-Meteo](https://open-meteo.com/en/docs) haben, der zweite die von [Photon](https://github.com/komoot/photon). In Coolify ergänzt du die Zeilen in der Compose-Datei des Dienstes unter `environment` von `garderobe`.
+
+<EnvList names={["WEATHER_URL", "GEOCODING_URL", "DB_POOL_MAX"]} />

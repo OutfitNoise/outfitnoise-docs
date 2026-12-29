@@ -1,0 +1,66 @@
+---
+title: How the AI works
+description: What the AI does in OUTFITNOISE, what works without it, and what happens between your tap and the answer.
+keywords: [ai, artificial intelligence, llm, vision model, text model, openai compatible, without ai]
+related: [ai/connect, ai/choose-models, ai/privacy-costs, developer/ai]
+---
+
+OUTFITNOISE has no AI of its own and no contract with a provider. You bring your own access. The provider sends the bill to you, and its rules for your data apply. If you do not want that, the app works without AI.
+
+## With and without
+
+| Function | Without AI | With AI |
+| --- | --- | --- |
+| Add pieces | You fill in the details | Colour, type, pattern and more are suggested |
+| Outfit photo to pieces | No | Yes |
+| Looks for today and tomorrow | By the rules of the app | By the AI, if you want |
+| Build an outfit | Yes, the rules complete it | The AI completes it |
+| Rate a photo | No | Yes |
+| Noise AI | No | Yes |
+| Data from a shop link | Yes | Yes |
+| Search for a product online | No | With OpenAI or OpenRouter |
+| Remove a background | Plain backgrounds | Others too, with OpenAI or OpenRouter |
+| Statistics, planning, history | Yes | Yes |
+
+## What happens with a request
+
+<Diagram caption="Your key stays on the server. The answer of the model is checked before you see it.">
+
+```mermaid
+sequenceDiagram
+  participant B as Your browser
+  participant S as Your server
+  participant P as AI provider
+  B->>S: You tap, for example New suggestions
+  S->>S: Check sign-in and limit, collect pieces and weather
+  S->>P: Question with your decrypted key
+  P-->>S: Answer, piece by piece
+  S->>S: Check against the closet, remove invented pieces
+  S-->>B: Looks appear one by one
+```
+
+</Diagram>
+
+1. Your browser asks only your own server.
+2. The server checks your [limit](/ai/privacy-costs) and collects what the task needs, nothing else.
+3. It checks the address of the provider. Internal addresses are refused unless the operator allowed them.
+4. The model answers in a fixed form (JSON). If the form is wrong, the server asks once more.
+5. The server compares each piece in the answer with your closet and removes what does not exist or is not available.
+
+## Two or three models
+
+| Model | Does |
+| --- | --- |
+| **For pictures** (vision model) | Recognises pieces, reads outfit photos, rates them. Chooses looks if it may see your pieces |
+| **For text** | Chooses looks from descriptions, answers in Noise AI, searches online |
+| **For background removal** (image model) | Optional. Cuts out difficult photos |
+
+One model that understands pictures can do the first two. [Choose models](/ai/choose-models)
+
+## What the AI may decide
+
+It suggests. It never changes your closet, your wear history or your profile by itself. Everything it recognises is marked as a suggestion until you confirm it.
+
+## How good is it?
+
+This depends mostly on the model that you choose. The project checks each version with a test provider that gives fixed answers. The quality with real models has not been measured systematically. If you try a model, tell others about it on [Discord](https://discord.gg/TGqtqbKYub).

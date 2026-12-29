@@ -1,0 +1,65 @@
+---
+title: Privacy, limits and costs of the AI
+description: Exactly which data goes to your AI provider with each function, which limits protect you from high bills and how to keep costs low.
+keywords: [privacy, tokens, cost, limit, price, data, photos, usage, spending limit]
+related: [security/data-protection, ai/choose-models, ai/default-provider, ai/providers]
+---
+
+## What the provider gets
+
+| Function | Sent |
+| --- | --- |
+| Recognise a piece | The photo of the piece |
+| Pieces from an outfit photo | The whole photo. If something resembles a piece from your closet, a second request with crops and pictures of the similar pieces |
+| Rate an outfit | The photo, the occasion, what you wrote about it, weather, style profile, memory, feedback, your last looks and a selection of free pieces |
+| Looks for today and tomorrow, complete an outfit | Details of your available pieces, style profile, memory, feedback, recently worn looks, weather, occasion and note. With **Let the AI see your pieces** also up to 100 small pictures |
+| Noise AI | Your messages, style profile, memory, weather, details of your pieces. No photos |
+| Learn from pictures | One sheet with your pictures, made smaller, without metadata |
+| Online search | The words in the search field and the country. For the comparison afterwards, photo and shop pictures |
+| Background removal with AI | The photo of the piece |
+
+Your language goes along with every function.
+
+**Never sent:** your name, your email address, your place, your notes on pieces. Sizes, age, gender and everything about the body only if you allowed it in the [style profile](/user-guide/style-profile).
+
+What the provider does with it, how long it keeps it and whether it trains with it depends on its rules. You find links on the page of each [provider](/ai/providers). If photos should not leave your house at all, use a model on your own computer: [Ollama](/ai/providers/ollama) or [LM Studio](/ai/providers/lm-studio).
+
+## Limits of the app
+
+They apply per person and protect against a mistake that becomes expensive. They cannot be changed in the settings.
+
+| Action | Per hour | Per day |
+| --- | --- | --- |
+| Recognise a piece | 200 | 1,000 |
+| Rate an outfit | 20 | 60 |
+| Read an outfit photo | 20 | 60 |
+| Compare unclear pieces | 20 | 60 |
+| Looks for today and tomorrow | 60 | 300 |
+| Message to Noise AI | 60 | 250 |
+| Learn from pictures | 10 | 30 |
+| Online search | 20 | 60 |
+| Background removal with AI | 15 | 40 |
+
+If you see **The limit for AI requests in OUTFITNOISE is reached**, wait until the hour or the day is over.
+
+## What it costs
+
+Providers count **tokens**: small parts of words. Pictures are converted into tokens too. The app cannot know your price, and this documentation names none, because prices change often. Look at the official price list of your provider.
+
+Under <NavPath path="Settings > AI" /> you see how many tokens you used in the last 30 days, as the provider reported it. The bill of the provider counts, not this number.
+
+From cheap to expensive:
+
+1. A message to Noise AI, looks without pictures
+2. Recognise a piece, rate an outfit
+3. Looks with pictures of your pieces
+4. Online search. It has a price of its own, in addition to the tokens
+5. Background removal with AI
+
+## Keep costs low
+
+- Set a **spending limit or prepaid credit** at the provider. This is the only hard limit.
+- Use a smaller model for text.
+- Leave **Let the AI see your pieces** off if you like the looks without it.
+- Change occasion, weather or note only if you want new looks. Each change is a new request.
+- Remove backgrounds without AI: photograph in front of a plain wall.

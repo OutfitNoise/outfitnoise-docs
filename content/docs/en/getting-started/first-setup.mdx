@@ -1,0 +1,81 @@
+---
+title: First setup
+description: Create the operator account with the setup code, save the two keys that nobody can replace, and answer the short setup of the app.
+keywords: [setup code, SETUP_TOKEN, first account, operator, onboarding]
+related: [configuration/secrets, administration/invitations, maintenance/backup, user-guide/onboarding]
+---
+
+You need a running installation. If you do not have one yet, start with [Docker Compose](/installation/docker-compose) or [Coolify](/installation/coolify).
+
+<Callout type="security">Do this directly after the installation. Until the first account exists, everybody who knows the setup code can create it and becomes the operator.</Callout>
+
+<Steps>
+
+### Find the setup code
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+In the folder with `docker-compose.yml`, on the server:
+
+```bash title="Terminal"
+grep SETUP_TOKEN .env
+```
+
+The code is the text behind `=`.
+
+</Tab>
+<Tab>
+
+Open the service in Coolify, then **Configuration → Environment Variables**. The code is the value of `SERVICE_PASSWORD_64_SETUP`.
+
+</Tab>
+</Tabs>
+
+### Create the first account
+
+Open the address of your installation. The page **Create the first account** appears. You can change the language at the top. Enter:
+
+| Field | What to enter |
+| --- | --- |
+| Setup code | The code from the first step |
+| What should we call you? | A name for the greeting. The AI never gets it |
+| Email | You sign in with it. The app sends mails only if you [set up email](/administration/email) |
+| Password | 10 to 128 characters. Use a password manager |
+
+This account is the **operator**. The setup code works exactly once and has no effect after that.
+
+<Shot id="first-account" device="both" alt="The form for the first account with setup code, name, email and password" />
+
+### Save the two keys
+
+OUTFITNOISE encrypts photos and stored API keys. Without the keys, they are lost, **even if you have a backup**. Copy both values into a password manager now.
+
+| Protects | Docker Compose, in `.env` | Coolify |
+| --- | --- | --- |
+| Photos | <EnvVar name="MEDIA_ENCRYPTION_KEY" /> | `SERVICE_REALBASE64_32_MEDIAKEY` |
+| API keys | <EnvVar name="ENCRYPTION_KEY" /> | `SERVICE_REALBASE64_32_AIKEY` |
+
+### Answer the short setup
+
+The app asks each new person for language, theme and AI provider. After that come ten short steps about your style. All of it is optional except the language, and you can change it later. [The setup in detail](/user-guide/onboarding)
+
+### Set up a backup
+
+Do it before your wardrobe grows: [Back up everything](/maintenance/backup).
+
+</Steps>
+
+## Check that it works
+
+1. Sign out under <NavPath path="Settings > Account > Sign out" /> and sign in again.
+2. [Add one piece](/wardrobe/add-photo) with a photo and open it. If you see the photo, the storage and the key work.
+3. Open `https://your-domain/api/health`. The answer is `{"ok":true}`.
+
+## If something goes wrong
+
+| Message | What to do |
+| --- | --- |
+| This setup code is wrong or was already used. | Copy the code again, without spaces. If somebody already created the first account, you need an [invitation](/administration/invitations) from that person |
+| Request refused. | The address in the browser is not the one in <EnvVar name="BETTER_AUTH_URL" />. See [Sign-in and setup](/troubleshooting/sign-in-setup) |
+| Too many attempts. Wait one minute. | Wait, then enter the code once more |

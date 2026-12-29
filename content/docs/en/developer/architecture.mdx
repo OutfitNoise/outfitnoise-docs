@@ -1,0 +1,79 @@
+---
+title: Architecture
+description: One Next.js application, one PostgreSQL database and one volume for photos. The folders of the code, the rules that hold it together, and the way of a request.
+keywords: [architecture, next.js, postgresql, folders, server actions, structure, design]
+related: [developer/local-development, developer/database, developer/ai, security/overview]
+---
+
+OUTFITNOISE is deliberately small: no message queue, no cache server, no AI of its own.
+
+<Diagram caption="Solid lines always exist. Dotted ones exist only if a function is used.">
+
+```mermaid
+flowchart LR
+  browser[Browser or installed app] -->|HTTPS| proxy[Reverse proxy]
+  proxy --> app["garderobe (Next.js)"]
+  app -->|"garderobe_app, garderobe_auth"| db[(PostgreSQL 16)]
+  app --> media[(Encrypted photos)]
+  migrate["migrate (runs once)"] --> db
+  app -.-> ai[AI provider of the person]
+  app -.-> weather[Open-Meteo]
+  app -.-> places[Photon]
+  app -.-> shop[Shop pages]
+  app -.-> mail[Mail server]
+```
+
+</Diagram>
+
+Next.js 16 with the App Router, React 19, TypeScript, Tailwind CSS 4, Drizzle, Better Auth, use-intl and the AI SDK.
+
+The technical name of the app is `garderobe`, from its beginning. Services, volumes, database roles and variables keep it, because a new name would break existing installations. The visible name is OUTFITNOISE.
+
+## Folders
+
+| Folder | Task |
+| --- | --- |
+| `app/(app)` | Pages after sign-in. The addresses are German (`/schrank`) and the same in each language |
+| `app/(auth)`, `app/(flow)` | Sign-in and invitation; setup and style questions |
+| `app/actions` | Server Actions: every change that a page makes |
+| `app/api` | Routes for uploads, pictures, AI, export and health |
+| `components` | Interface. Knows no theme names and no fixed texts |
+| `lib/domain` | Rules without database and network: choice of outfits, comparison of pieces, style profile |
+| `lib/server` | Reads and writes for the current person |
+| `lib/ai` | Provider, prompts, schemas, limits, check of addresses |
+| `lib/auth`, `lib/crypto`, `lib/db`, `lib/media`, `lib/shop` | Accounts, encryption, database, photos, shop pages |
+| `i18n`, `messages` | Languages |
+| `themes` | Themes |
+| `sw` | Service worker: only the offline page and static files, never private data |
+| `db/migrations` | SQL files |
+| `scripts`, `ops`, `ci` | Development and setup; backup and restore; pipeline |
+| `demo`, `tests` | Drawn wardrobe and screenshots; tests |
+
+## Rules that hold it together
+
+- **One way to the data of a person.** `withUserTransaction` takes the id from the verified session and sets it for the transaction. Row level security then shows only the rows of this person, also if a query forgets the condition.
+- **The AI only suggests.** Each answer is checked against a schema and against the database, before anybody sees it.
+- **Every address is checked** in `lib/ai/address-policy.ts` and `lib/ai/safe-fetch.ts` before the server calls it.
+- **Stored values are ids**, not words of a language.
+- **Photos are encrypted before they are written.** A route that checks the session delivers them.
+- **The app starts only with valid keys** (`instrumentation.ts`, `lib/env.ts`).
+
+## The way of a look
+
+1. `lib/server/day-context.ts` collects available pieces, weather, occasion, profile and feedback.
+2. With AI, `lib/server/ai-looks.ts` asks the provider and saves the answer for the day. If the person allowed it, `lib/server/piece-sheets.ts` adds numbered sheets with pictures. Without AI, `lib/domain/rules.ts` and `lib/domain/score.ts` choose.
+3. `lib/server/day-view.ts` builds what Today shows, with pieces to swap. `lib/domain/flat-lay.ts` decides where each piece lies in the picture.
+
+`/api/looks` sends one look after the other as soon as it is complete (NDJSON), so the first one appears early.
+
+## Where to start reading
+
+| You want to change | Start in |
+| --- | --- |
+| A text | `messages/en.json` and `messages/de.json` |
+| How outfits are chosen without AI | `lib/domain/score.ts` and its tests |
+| What the AI is told | `lib/ai/prompts.ts`, `lib/ai/schemas.ts` |
+| A page | Its `page.tsx` in `app/(app)`, then the component |
+| A setting | `components/settings`, `app/actions/settings.ts` |
+
+[Set up the project on your computer](/developer/local-development)

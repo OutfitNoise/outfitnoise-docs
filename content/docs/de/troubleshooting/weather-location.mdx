@@ -1,0 +1,59 @@
+---
+title: Probleme mit Wetter und Ort
+description: Kein Wetter bei Heute, ein Ort wird nicht gefunden, falsche Zeitzone oder falscher Tag, und wie du die Verbindung zu den fremden Diensten prüfst.
+keywords: [Wetter, Ort, Open-Meteo, Photon, Zeitzone, falscher Tag, Ortssuche antwortet nicht, TZ]
+related: [user-guide/weather-location, configuration/network, security/data-protection]
+---
+
+## Heute zeigt kein Wetter
+
+**Mögliche Ursachen und Lösungen:**
+
+| Ursache | Lösung |
+| --- | --- |
+| Es ist kein Ort gewählt | <NavPath path="Einstellungen > Alltag & Stil > Ort für das Wetter" /> |
+| Der Server erreicht Open-Meteo nicht | Siehe unten |
+| Open-Meteo hat eine Störung | Warte. Looks funktionieren auch ohne Wetter |
+
+**Diagnose:** Das Log zeigt `weather refresh failed`. Teste die Verbindung aus dem Container heraus:
+
+```bash title="Terminal"
+docker compose exec garderobe node -e "fetch('https://api.open-meteo.com/v1/forecast?latitude=52.5&longitude=13.4&current=temperature_2m').then(r=>console.log(r.status)).catch(e=>console.log(e.cause?.code||e.message))"
+```
+
+`200` heißt, dass die Verbindung funktioniert. `ENOTFOUND` heißt, dass der Container kein DNS hat. Eine Zeitüberschreitung deutet auf eine Firewall hin.
+
+**Prüfung:** Nach dem Neuladen zeigt Heute Temperaturen.
+
+## Kein Ort gefunden
+
+- Tipp mindestens drei Zeichen und warte einen Moment.
+- Schreib die Stadt, nicht nur die Straße. Eine Postleitzahl geht auch.
+- Probier die Schreibweise des Landes, zum Beispiel `Milano` statt `Mailand`.
+- Wähl einen Vorschlag aus der Liste. Nur getippter Text wird nicht gespeichert.
+
+Wird die genaue Adresse nicht gefunden, nimm die nächste Stadt. Das Wetter braucht nur die ungefähre Position.
+
+## Die Ortssuche antwortet gerade nicht.
+
+**Ursache:** Der kostenlose Dienst Photon ist überlastet, oder der Server erreicht ihn nicht. Das Log zeigt `place search failed`.
+
+**Diagnose:**
+
+```bash title="Terminal"
+docker compose exec garderobe node -e "fetch('https://photon.komoot.io/api/?q=Berlin&limit=1').then(r=>console.log(r.status)).catch(e=>console.log(e.cause?.code||e.message))"
+```
+
+**Lösung:** Versuch es später noch einmal. Ein schon gewählter Ort funktioniert weiter. Klappt es nie, sieh dir die [ausgehenden Verbindungen](/configuration/network) an.
+
+## Der Tag wechselt zur falschen Zeit
+
+**Anzeichen:** Heute zeigt gestern oder morgen, oder die Begrüßung passt nicht zur Uhrzeit.
+
+**Ursache:** Die Zeitzone der Person stimmt nicht. <EnvVar name="TZ" /> ist nur die Zeitzone des Servers und ersetzt sie nicht.
+
+**Lösung:** Stell sie unter <NavPath path="Einstellungen > Allgemein" /> ein. Wählst du einen Ort für das Wetter, setzt die App sie für dich.
+
+## Fahrenheit, andere Einheiten
+
+Temperatur, Maße, Datum und Uhrzeit haben eigene Einstellungen unter <NavPath path="Einstellungen > Allgemein" />. Sie hängen nicht von der Sprache ab.

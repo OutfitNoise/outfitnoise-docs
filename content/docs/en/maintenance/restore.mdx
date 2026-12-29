@@ -1,0 +1,102 @@
+---
+title: Restore and move to another server
+description: Bring a backup back into a running installation, or move everything to a new server, without losing photos or keys.
+keywords: [restore, ops/restore.sh, move, new server, migration, disaster recovery, lost key]
+related: [maintenance/backup, maintenance/key-rotation, configuration/secrets]
+---
+
+<Callout type="danger" title="Data loss">A restore replaces the whole content of the database of the target. Everything that was entered there after the backup is gone. Never test it in the installation that you use.</Callout>
+
+## Three conditions
+
+1. The target is a **running** installation. The script needs both containers.
+2. It has the **same version** as the one that made the backup. Update after the restore, not before.
+3. It has the **old keys**. Without <EnvVar name="MEDIA_ENCRYPTION_KEY" /> no photo opens.
+
+<Diagram caption="Backup and restore. The keys take their own way.">
+
+```mermaid
+flowchart LR
+  A[Old installation] -->|ops/backup.sh| B["database.dump, media.tar"]
+  A -->|by you| K[Password manager]
+  B -->|ops/restore.sh| N[New installation]
+  K -->|before the first start| N
+```
+
+</Diagram>
+
+## Restore
+
+<Steps>
+
+### Set the names of the containers
+
+As for the [backup](/maintenance/backup). With Docker Compose:
+
+```bash title="Terminal"
+WEB=$(docker compose ps -q garderobe)
+DB=$(docker compose ps -q postgresql)
+```
+
+### Run the script
+
+```bash title="Terminal"
+sh ops/restore.sh "$WEB" "$DB" /backup/outfitnoise-2026-12-28
+```
+
+It does this in order: check the checksums, stop the app, restore the database in one transaction, add the photos, start the app. If the database fails, its old content stays. Existing photos with the same name are replaced, others stay.
+
+If the script stops with an error, the app can remain stopped. Start it again with `docker start "$WEB"`.
+
+**Expected result:** `Restored. Check /api/health and open a photo.`
+
+### Check it
+
+1. `https://your-domain/api/health` answers `{"ok":true}`.
+2. You can sign in with the old password.
+3. **A photo opens.** Only this proves that the key is right.
+
+</Steps>
+
+## Move to another server
+
+1. On the old server, make a backup and stop the app, so that nobody enters anything after it.
+2. Copy the folder of the backup to the new server.
+3. Create the installation there with the **old keys**:
+
+   <Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+   <Tab>
+
+   Copy `docker-compose.yml`, the folder `ops`, your `compose.override.yaml` if you have one, and the old `.env`. Do **not** run `setup.sh`: it would create new keys.
+
+   </Tab>
+   <Tab>
+
+   Create the service, but do not deploy it yet. Enter the old values of `SERVICE_REALBASE64_32_AIKEY` and `SERVICE_REALBASE64_32_MEDIAKEY`. If you ever changed a key, also enter its version number and the previous key. Coolify may create new database passwords.
+
+   </Tab>
+   </Tabs>
+
+4. If the address changes, set <EnvVar name="BETTER_AUTH_URL" /> with Docker Compose, or the domain in Coolify.
+5. Start it with the same version and wait until `garderobe` is healthy. It is still empty, do not create an account.
+6. Restore the backup as described above.
+7. Change the DNS entry. Delete the old installation only when everything works.
+
+You can also move from Docker Compose to Coolify and back like this. Both use the same data.
+
+## If a value is lost
+
+| Lost | What happens |
+| --- | --- |
+| <EnvVar name="ENCRYPTION_KEY" /> | Photos and data are fine. Everybody enters their API key again |
+| <EnvVar name="MEDIA_ENCRYPTION_KEY" /> | The photos are lost. Pieces and all details stay. People can take new photos |
+| <EnvVar name="BETTER_AUTH_SECRET" /> | Everybody signs in again |
+| Database passwords | Enter new values. `migrate` sets those of the app roles |
+
+Before you give up, look for the value here: the old `.env`, Coolify, your password manager, an old backup of the server, and the old container, as long as it exists:
+
+```bash title="Terminal"
+docker inspect <name of the container>
+```
+
+<Callout type="security">The output contains all secrets of the installation. Do not copy it into an issue.</Callout>

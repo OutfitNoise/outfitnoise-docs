@@ -1,0 +1,77 @@
+---
+title: How the AI layer is built
+description: The way of a request to the provider, the check of addresses, structured answers, time limits, and how to add a new AI function.
+keywords: [ai sdk, openai-compatible, prompt, schema, structured output, ssrf, limits, streaming]
+related: [ai/how-it-works, ai/providers/other-compatible, developer/architecture]
+---
+
+Everything about AI is in `lib/ai`. Only `lib/ai/client.ts` may decrypt a key. A test checks this boundary.
+
+## The way of a request
+
+<Diagram caption="Each step can end the request with a code from lib/ai/errors.ts.">
+
+```mermaid
+flowchart TD
+  A[Function in lib/server] --> L{Limit left?}
+  L -->|no| E1[limit_reached]
+  L -->|yes| K[Read settings, decrypt the key]
+  K --> P{Address allowed?}
+  P -->|no| E2[blocked_address, invalid_url]
+  P -->|yes| R[POST /chat/completions]
+  R -->|error| E3[Status becomes a code]
+  R --> S{Fits the schema?}
+  S -->|no| F[Ask once for a correction]
+  F --> S
+  S -->|yes| V{Pieces exist and belong to the person?}
+  V -->|no| D[Remove them]
+  V -->|yes| O[Result]
+  D --> O
+```
+
+</Diagram>
+
+## Files
+
+| File | Task |
+| --- | --- |
+| `client.ts` | Provider and models of the person or of the operator |
+| `credentials.ts` | Encrypted key, bound to person and address |
+| `address-policy.ts`, `safe-fetch.ts` | Which addresses may be called. Checks the address that is really used, after DNS |
+| `prompts.ts` | All instructions, in English, with the language of the answer as a parameter |
+| `schemas.ts` | The form of each answer, as zod |
+| `generate.ts` | Request, stream, repair, measurement for the log |
+| `tasks.ts` | One function per task: rating, chat, looks, inspiration … |
+| `limits.ts` | How often per hour and day |
+| `image.ts`, `image-edit.ts` | Contact sheets, background removal |
+| `web-search.ts`, `search-dialect.ts` | Online search with OpenAI and OpenRouter |
+
+## Compatibility
+
+The app speaks the Chat Completions interface of OpenAI, because most providers offer it. It adapts by itself:
+
+- It first asks for an answer in a fixed form (`response_format`). If the provider refuses this, it asks again without it.
+- It reads the answer while it is written. If the provider refuses this, it waits for the whole answer.
+- `max_completion_tokens` goes only to `api.openai.com`, all others get `max_tokens`.
+- It finds the JSON in an answer with a code block, an introduction or visible thoughts.
+
+## Time limits
+
+| Task | Seconds |
+| --- | --- |
+| Test of the connection | 20 |
+| Chat | 60 |
+| Online search | 80 |
+| Inspiration | 100 |
+| Looks | 105 |
+| Rating, outfit scan | 120 |
+| Background removal | 140 |
+
+## Add a function
+
+1. Write the schema in `schemas.ts` and the instruction in `prompts.ts`. Pass the language of the person.
+2. Add a function in `tasks.ts` and a limit in `limits.ts`.
+3. Call it from `lib/server` and check all ids in the answer against the pieces of the person.
+4. Never write prompts, answers or pictures into the log. `toAiError` drops the original error for this reason.
+5. Teach `tests/support/mock-provider.ts` the answer, and test a good one, a broken one and one with foreign ids.
+6. If new data goes to the provider, name it in the interface and in the data protection page.

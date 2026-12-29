@@ -1,0 +1,59 @@
+---
+title: Check your installation
+description: Ten checks that take five minutes. After them you know that sign-in, photos, keys, updates and backups really work.
+keywords: [health check, test, verify, checklist, api/health]
+related: [troubleshooting/health-check, maintenance/backup, security/hardening]
+---
+
+A green container only proves that the app has started. Go through this list once after the installation, after a move and after a large update.
+
+## From the outside
+
+| Check | You should see |
+| --- | --- |
+| Open `https://your-domain/api/health` | `{"ok":true}` |
+| Open `http://your-domain` | You are sent to `https://` |
+| Look at the lock in the address bar | A valid certificate |
+| Open `http://your-domain:3000` from another network | No answer. The port of the app must not be reachable from the internet |
+
+`/api/health` asks the database a short question. If the database does not answer, the result is `{"ok":false}` with the status 503.
+
+## In the app
+
+1. Sign out and sign in again. Then create an invitation under <NavPath path="Settings > Invitations" /> and look at the link: it must start with your address. This proves that <EnvVar name="BETTER_AUTH_URL" /> is right. Withdraw the invitation afterwards.
+2. Add a piece with a photo, reload the page and open the photo. This proves that the storage and the photo key work.
+3. Open <NavPath path="Settings > General" />. Under **About OUTFITNOISE** you see the installed version. For the operator, the server also asks GitHub if there is a newer one.
+4. Search for your place under <NavPath path="Settings > Everyday & style" />. If places appear, the server reaches the internet.
+5. If you use an AI provider: <NavPath path="Settings > AI > Test connection" />.
+6. If you set up email: sign out, choose **Forgot your password?** and wait for the mail.
+
+## On the server
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+```bash title="Terminal"
+docker compose ps -a
+```
+
+`garderobe` and `postgresql` are `healthy`, `migrate` is `Exited (0)`.
+
+</Tab>
+<Tab>
+
+The service shows `garderobe` and `postgresql` as **Running (healthy)**. `migrate` is **Exited**, this is right: it only works at the start.
+
+</Tab>
+</Tabs>
+
+Finally, restart the server once and open the app again. Then make a [backup](/maintenance/backup) and check it:
+
+```bash title="Terminal"
+(cd /backup/outfitnoise-2026-12-28 && sha256sum -c SHA256SUMS)
+```
+
+Each line must end with `OK`.
+
+## If a check fails
+
+[Troubleshooting](/troubleshooting) starts with what you see and leads to the cause.

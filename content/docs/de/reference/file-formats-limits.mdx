@@ -1,0 +1,88 @@
+---
+title: Formate und Grenzen
+description: Dateiformate, Größen, Längen und wie oft du jede Funktion pro Stunde und Tag benutzen kannst, an einem Ort.
+keywords: [Grenzen, Limit, 8 MB, Formate, Speicher, Rate-Limit, pro Stunde, pro Tag, maximal]
+related: [administration/storage, troubleshooting/photos, ai/privacy-costs]
+---
+
+Alle Zahlen gelten für Version 0.9.0. Nur der Speicher für Fotos lässt sich ändern, mit <EnvVar name="MEDIA_QUOTA_MB" />.
+
+## Fotos
+
+| Was | Wert |
+| --- | --- |
+| Formate | JPEG, PNG, WebP. Andere gehen, wenn dein Browser sie öffnen kann |
+| Upload | Höchstens 8 MB und 40 Megapixel |
+| Gespeicherte Größe | Höchstens 1600 Pixel an der längsten Kante, als WebP |
+| Fotos auf einmal | Keine feste Grenze. Sie gehen nacheinander |
+| Inspirationsbilder auf einmal | 6 |
+| Speicher pro Person | 2048 MB, alle Fassungen eines Fotos zusammen |
+
+Der Browser verkleinert Fotos vor dem Hochladen. Ein Handyfoto mit 12 MB ist darum kein Problem.
+
+## Texte und Einträge
+
+| Was | Wert |
+| --- | --- |
+| Passwort | 10 bis 128 Zeichen |
+| Farben eines Teils | 6 |
+| Stil-Tags eines Teils | 12, jeder mit höchstens 30 Zeichen |
+| Nachricht an Noise AI | 1.000 Zeichen |
+| Eintrag in Noise AI Memory | 300 Zeichen, höchstens 100 Einträge |
+| Worte einer Online-Suche | 200 Zeichen |
+| Adresse des KI-Anbieters | 500 Zeichen |
+
+## KI und Netz, für jede Person
+
+Eine Aktion zählt einmal, auch wenn die App dafür zweimal beim Anbieter fragt.
+
+| Funktion | Pro Stunde | Pro Tag |
+| --- | --- | --- |
+| Fotos von Teilen lesen | 200 | 1.000 |
+| Neue Looks und Vervollständigungen | 60 | 300 |
+| Nachrichten an Noise AI | 60 | 250 |
+| Ein Outfit beurteilen | 20 | 60 |
+| Teile auf einem Outfit-Foto erkennen | 20 | 60 |
+| Unklare Teile vergleichen | 20 | 60 |
+| Online-Suche | 20 | 60 |
+| Hintergrund mit KI entfernen | 15 | 40 |
+| Inspiration auswerten | 10 | 30 |
+| Shop-Seiten lesen | 60 | 200 |
+| Modelle laden, Verbindung testen | 40 | 200 |
+
+Ist eine Grenze erreicht, siehst du „Das Limit für KI-Anfragen in OUTFITNOISE ist erreicht.“ Dein Anbieter hat zusätzlich eigene Grenzen.
+
+## Anmeldung
+
+| Was | Grenze |
+| --- | --- |
+| Anmelden | 5 pro Minute für ein Konto, 10 für eine Internetadresse |
+| Konto anlegen | 10 in 10 Minuten |
+| Link für ein neues Passwort anfordern | 3 in 5 Minuten |
+| Passwort ändern | 5 pro Minute |
+| Konto löschen | 5 Versuche in 5 Minuten |
+| Daten herunterladen | 10 in 5 Minuten |
+
+## Wie lange etwas aufbewahrt wird
+
+| Was | Dauer |
+| --- | --- |
+| Anmeldung | 30 Tage, länger, solange du die App benutzt |
+| Link für ein neues Passwort | 30 Minuten, einmal |
+| Einladung | 7 Tage, einmal |
+| Unterhaltung mit Noise AI | Die letzten 200 Nachrichten |
+| Ergebnisse einer Online-Suche | 90 Tage |
+| Prüfung auf eine neue Version | Eine Antwort für 12 Stunden |
+| Alles andere | Bis du es löschst |
+
+## Looks
+
+| Was | Wert |
+| --- | --- |
+| Looks pro Tag | Drei bis vier |
+| Bilder für die KI, wenn erlaubt | Bis zu 100 Teile auf 5 Bögen |
+| Was jeder Look braucht | Etwas für oben und unten oder ein Kleid, und Schuhe |
+
+## Download deiner Daten
+
+<NavPath path="Einstellungen > Konto > Meine Daten herunterladen" /> liefert eine JSON-Datei mit Teilen, Looks, Profil, Beurteilungen und Unterhaltungen, ohne Fotos und ohne den API-Key. Die App kann diese Datei nicht wieder einlesen. Um eine Installation umzuziehen, nimm ein [Backup](/maintenance/backup).

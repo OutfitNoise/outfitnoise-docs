@@ -1,0 +1,73 @@
+---
+title: The health check fails
+description: unhealthy in Docker or Coolify, ok false, 502 or 504. Find out which of the three checked parts fails and what to do for each one.
+keywords: [unhealthy, healthcheck, health check failed, ok false, "503", "502", "504", bad gateway]
+related: [maintenance/monitoring, troubleshooting/startup, troubleshooting/database, installation/reverse-proxy]
+---
+
+## What the check does
+
+`/api/health` asks three questions. If one answer is wrong, it reports `{"ok":false}` with the status 503, and the log names the part:
+
+```text
+health check failed: schema, media directory
+```
+
+| Name in the log | What was checked | If it fails |
+| --- | --- | --- |
+| `schema` | The database answers, and the last migration of this version ran | `migrate` did not run or failed: [Database](/troubleshooting/database) |
+| `auth database` | The second database role can read | <EnvVar name="AUTH_DB_PASSWORD" /> does not match. Start everything again, so that `migrate` sets it |
+| `media directory` | The app can write into the folder for photos | [No right to write](#the-app-cannot-write-photos) |
+
+## Diagnosis
+
+```bash title="Terminal"
+docker compose ps
+curl -i http://127.0.0.1:3000/api/health
+docker compose logs --tail 50 garderobe | grep "health check"
+```
+
+| Result | Meaning |
+| --- | --- |
+| `200` and `{"ok":true}` on the server, but an error in the browser | The proxy: [see below](#502-or-504-in-the-browser) |
+| `503` and `{"ok":false}` | The log names the part |
+| `Connection refused` | The app does not run or uses another port: [Start problems](/troubleshooting/startup) |
+
+In Coolify, open the **Terminal** of `garderobe` instead of the second command:
+
+```bash title="Terminal"
+node -e "fetch('http://127.0.0.1:3000/api/health').then(async r=>console.log(r.status, await r.text()))"
+```
+
+## It is unhealthy only for a short time
+
+Docker asks every 15 seconds and gives the app 30 seconds for the start. After a restart of the database, some failures are normal. The state becomes `healthy` again by itself.
+
+## The app cannot write photos
+
+**Symptoms:** `health check failed: media directory`.
+
+**Cause:** the folder `/data/media` does not belong to the user 1000, for example after a manual copy of the files or with a folder of the host instead of a volume.
+
+**Diagnosis:**
+
+```bash title="Terminal"
+docker compose exec garderobe sh -c 'id -u; ls -ldn /data/media'
+```
+
+**Solution:** give the folder to the user of the app. This changes only the owner, not the files:
+
+```bash title="Terminal"
+docker run --rm --volumes-from "$(docker compose ps -aq garderobe)" postgres:16-alpine chown -R 1000:1000 /data/media
+```
+
+Also check the free space with `df -h`.
+
+**Verification:** `/api/health` answers `{"ok":true}`.
+
+## 502 or 504 in the browser
+
+| Status | Meaning | Solution |
+| --- | --- | --- |
+| 502 | The proxy reaches nobody | Is `garderobe` healthy? Do the port in the proxy and <EnvVar name="GARDEROBE_PORT" /> match? If the proxy runs in a container, `127.0.0.1` is the proxy itself |
+| 504 | The app did not answer in time | Only with long AI actions? Then let the proxy wait at least 180 seconds: [Reverse proxy](/installation/reverse-proxy) |

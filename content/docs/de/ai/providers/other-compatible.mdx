@@ -1,0 +1,53 @@
+---
+title: Andere kompatible Anbieter
+description: Welche anderen Dienste gehen können, wie du die richtige Adresse findest, was anders ist und wie du in fünf Minuten herausfindest, ob ein Dienst passt.
+keywords: [openai-kompatibel, eigene Adresse, base-url, chat completions, vllm, litellm, eigener Anbieter]
+related: [ai/connect, ai/choose-models, configuration/network]
+---
+
+Viele Dienste haben eine **OpenAI-kompatible** Schnittstelle. Hat deiner eine, kann OUTFITNOISE ihn wahrscheinlich benutzen. Getestet hat das Projekt diese Dienste nicht. „Kompatibel“ heißt oft nur: das Wichtigste geht.
+
+## Was der Dienst haben muss
+
+| Nötig | Warum |
+| --- | --- |
+| `POST …/chat/completions` mit Nachrichten im Format von OpenAI | Alle Funktionen benutzen das |
+| Bilder als Base64-Datenadresse in der Nachricht | Für alles mit Fotos |
+| Einen Key im Header `Authorization: Bearer …` oder keinen | Eine andere Anmeldung kennt die App nicht |
+| HTTPS mit gültigem Zertifikat | Andere Adressen werden abgelehnt, außer der Betreiber hat sie [freigegeben](/configuration/network) |
+
+| Hilfreich | Ohne das |
+| --- | --- |
+| `GET …/models` | Du tippst den Namen des Modells selbst ein |
+| `response_format` mit JSON-Schema | Die App bittet mit Worten um die Form. Mehr Antworten können scheitern |
+| Streaming | Alle Looks erscheinen auf einmal |
+
+Online-Suche und Freistellen mit KI gehen **nur** mit den Adressen von OpenAI und OpenRouter, auch wenn ein anderer Dienst etwas Ähnliches anbietet.
+
+## Die Adresse finden
+
+Such in der Dokumentation des Dienstes nach „OpenAI compatible“ oder „base URL“. Die Adresse endet vor `/chat/completions`:
+
+```text
+In deren Beispiel:  https://api.example.com/v1/chat/completions
+In OUTFITNOISE:     https://api.example.com/v1
+```
+
+Eine Adresse mit Namen, Passwort oder Parametern (`?key=…`) darin wird abgelehnt.
+
+## Ausprobieren
+
+1. <NavPath path="Einstellungen > KI > Eigene Adresse" />, Adresse und Key eintragen.
+2. **Modelle laden**. Klappt das nicht, wähle **Anderes Modell …** und tippe den Namen ein.
+3. Speichern, dann **Verbindung testen**. **Text** muss gehen. **Bild** muss gehen, wenn du Fotos benutzen willst.
+4. Füge ein Teil mit Foto hinzu. Stimmen Farbe und Art, gehen Looks und Beurteilung sehr wahrscheinlich auch.
+
+## Eigene Server-Software
+
+Zum Beispiel vLLM, llama.cpp oder ein Gateway wie LiteLLM. Gib die Adresse mit <EnvVar name="AI_ALLOWED_PRIVATE_HOSTS" /> frei und trag sie dann ein. Gib dem Modell mindestens 32K Kontext.
+
+## Was nicht geht
+
+- Dienste mit einer anderen Schnittstelle, zum Beispiel nur mit einer eigenen Bibliothek. Ein Gateway dazwischen kann übersetzen.
+- Dienste, die bei jeder Anfrage einen anderen Header brauchen.
+- Abos für eine Chat-Website. Sie enthalten keinen API-Zugang.

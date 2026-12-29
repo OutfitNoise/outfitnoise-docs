@@ -1,0 +1,58 @@
+---
+title: Personen einladen
+description: Erstell einen Link, der einmal und sieben Tage lang gilt, verschick ihn selbst und zieh ihn bei Bedarf zurück. Eine offene Registrierung gibt es nicht.
+keywords: [Einladung, einladen, registrieren, neues Konto, Familie, Freunde, Link, zurückziehen]
+related: [administration/overview, getting-started/first-steps, security/overview]
+---
+
+Ohne einen Link von dir kann sich niemand registrieren. Nur der Betreiber kann einen erstellen.
+
+<Steps>
+
+### Einladungen öffnen
+
+<NavPath path="Einstellungen > Konto > Einladungen" />
+
+<Shot id="invitations" device="both" alt="Die Einladungen mit einem Feld für den Namen, der Sprache und dem Knopf Link erstellen" />
+
+### Link erstellen
+
+Unter **Für wen?** kannst du dir etwas notieren, zum Beispiel einen Namen. Wähle die **Sprache der Einladung**. Dann tippe auf **Link erstellen**.
+
+### Verschicken
+
+Tippe auf **Link kopieren** und schick ihn per Messenger oder Mail. Die App verschickt ihn nicht für dich. Der Link ist **nur jetzt** sichtbar. Ist er weg, erstell einen neuen.
+
+</Steps>
+
+Die Person öffnet den Link und legt ein Konto mit E-Mail-Adresse und Passwort an. Dann beginnen ihre [ersten Schritte](/getting-started/first-steps).
+
+## Der Zustand eines Links
+
+| Zustand | Bedeutung |
+| --- | --- |
+| offen bis … | Kann noch benutzt werden. Nach sieben Tagen läuft er ab |
+| benutzt | Es gibt ein Konto |
+| zurückgezogen | Du hast ihn gestoppt |
+| abgelaufen | Niemand hat ihn rechtzeitig benutzt. Erstell einen neuen |
+
+**Zurückziehen** macht einen offenen Link sofort wertlos. Ein Konto, das es schon gibt, ist nicht betroffen.
+
+## Was jede Person bekommt
+
+- Eigenen Closet, eigene Einstellungen und Looks. Niemand sieht die der anderen.
+- [Speicher](/administration/storage) für Fotos, standardmäßig 2048 MB.
+- Von sich aus keine KI. Jede Person trägt ihren eigenen Key ein, oder du [bietest einen für alle an](/ai/default-provider).
+
+## Eine Person entfernen
+
+Das Konto von jemand anderem kannst du in der App nicht löschen. Die Person macht es selbst unter <NavPath path="Einstellungen > Konto > Konto löschen" />. Sprecht vorher darüber: Alle ihre Daten verschwinden.
+
+## Probleme
+
+| Meldung | Was sie bedeutet |
+| --- | --- |
+| In diesem Link fehlt der Einladungscode. | Der Link wurde abgeschnitten, oft von einem Messenger. Kopiere ihn noch einmal vollständig |
+| Diese Einladung ist abgelaufen oder wurde schon benutzt. | Erstell einen neuen Link |
+| Für diese E-Mail-Adresse gibt es schon ein Konto. | Die Person kann sich anmelden. Bei Bedarf [setz das Passwort zurück](/administration/overview) |
+| Der Link führt zu einer falschen Adresse | <EnvVar name="BETTER_AUTH_URL" /> (Coolify: die Domain) ist nicht die öffentliche Adresse |

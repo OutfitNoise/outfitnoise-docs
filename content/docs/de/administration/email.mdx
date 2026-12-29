@@ -1,0 +1,67 @@
+---
+title: E-Mail einrichten
+description: Verbinde einen Mailserver, damit Personen ein vergessenes Passwort selbst zurücksetzen können. Andere Mails verschickt die App nicht.
+keywords: [smtp, SMTP_URL, MAIL_FROM, Mailserver, Passwort vergessen, Reset-Mail, starttls]
+related: [administration/overview, configuration/environment-variables, troubleshooting/email]
+---
+
+E-Mail ist freiwillig. Die App benutzt sie für genau eine Sache: den Link nach **Passwort vergessen?**. Ohne sie [setzt du Passwörter auf dem Server zurück](/administration/overview).
+
+## Was du brauchst
+
+Die Zugangsdaten eines Mailservers: Servername, Port, Benutzer und Passwort. Dein Mail-Anbieter nennt sie SMTP-Daten. Viele Anbieter verlangen dafür ein eigenes Passwort, oft App-Passwort genannt.
+
+Beide Variablen sind nötig. Eine ohne die andere bewirkt nichts.
+
+<EnvList names={["SMTP_URL", "MAIL_FROM"]} />
+
+## Die Adresse zusammensetzen
+
+```text
+smtps://BENUTZER:PASSWORT@mail.example.org:465
+smtp://BENUTZER:PASSWORT@mail.example.org:587
+```
+
+- `smtps://` mit Port **465** ist von Anfang an verschlüsselt.
+- `smtp://` mit Port **587** beginnt unverschlüsselt und schaltet dann um.
+- Sonderzeichen in Benutzer und Passwort müssen kodiert sein, sonst ist die Adresse kaputt. Aus `@` wird `%40`, aus `:` wird `%3A`, aus `/` wird `%2F`, aus `#` wird `%23`.
+
+Dieser Befehl kodiert ein Passwort. Tippe es nach dem Start ein, dann steht es nicht im Verlauf:
+
+```bash title="Terminal"
+docker compose exec garderobe node -e "process.stdin.once('data',d=>{console.log(encodeURIComponent(String(d).trim()));process.exit()})"
+```
+
+## Eintragen
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+In der `.env`. Einfache Anführungszeichen schützen ein `$` im Passwort:
+
+```ini title=".env"
+SMTP_URL='smtps://outfitnoise%40example.org:PASSWORT@mail.example.org:465'
+MAIL_FROM=outfitnoise@example.org
+```
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+</Tab>
+<Tab>
+
+Trag beide unter **Configuration → Environment Variables** ein, ohne Anführungszeichen. Enthält das Passwort ein `$`, schalte **Is Literal?** ein. Dann **Restart**.
+
+</Tab>
+</Tabs>
+
+## Prüfen
+
+1. Melde dich ab und wähle **Passwort vergessen?**.
+2. Gib deine eigene Adresse ein und tippe auf **Link anfordern**.
+3. Die Mail hat den Betreff „Neues Passwort für OUTFITNOISE“. Ihr Link gilt 30 Minuten und einmal.
+
+Aus Sicherheitsgründen sagt die Seite immer dasselbe, auch wenn es kein Konto mit dieser Adresse gibt.
+
+Keine Mail? Siehe [Probleme mit E-Mail](/troubleshooting/email).

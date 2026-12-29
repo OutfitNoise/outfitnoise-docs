@@ -1,0 +1,77 @@
+---
+title: Database migrations
+description: What the container migrate does at every start, why its state Exited is right, and what happens to your data if a migration fails.
+keywords: [migration, migrate, database, schema, exited, exit code]
+related: [maintenance/updates, troubleshooting/database, developer/database]
+---
+
+A new version sometimes needs a new table or a new column. A *migration* is the SQL file that makes this change. You do not run it yourself: the container `migrate` does it at every start, before the app.
+
+## What happens at the start
+
+<Diagram caption="The app starts only after migrate ended without an error.">
+
+```mermaid
+flowchart LR
+  D[(postgresql healthy)] --> M[migrate]
+  M --> R[Create roles, set passwords]
+  R --> F[Run only the new files]
+  F -->|all well| A[garderobe starts]
+  F -->|error| S[Rollback, garderobe does not start]
+```
+
+</Diagram>
+
+1. It creates the two database roles of the app if they are missing, and sets their passwords from the configuration.
+2. It compares the files in the image with the table `app.schema_migrations`, which lists what already ran.
+3. It runs each new file in its own transaction: completely or not at all.
+4. It stops. This is why `docker compose ps -a` shows `Exited (0)`. The zero means success.
+
+If nothing is new, this takes about a second and changes nothing.
+
+## Read the result
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+```bash title="Terminal"
+docker compose logs migrate
+```
+
+</Tab>
+<Tab>
+
+Open **Logs** of the service and choose `migrate`.
+
+</Tab>
+</Tabs>
+
+| Line in the log | Meaning |
+| --- | --- |
+| `applied 0017_looks_with_photos` | This file ran now |
+| `schema is up to date` | The database fits to the version. The job is done |
+| `migrate: Migration … failed: …` | This file failed. Its change was taken back |
+| `migrate: Migration … was changed after it was applied` | The file in the image is not the one that ran in the past. Use an official image |
+| `migrate: Missing environment variable …` | The named value is missing in the configuration |
+
+## If a migration fails
+
+Your data is safe: the database is in the state after the last file that worked, and the new app did not start.
+
+1. Read the log and look for the line that starts with `migrate:`.
+2. Enter the old version in <EnvVar name="GARDEROBE_IMAGE" /> and start it. The app runs again. If other files of the same update already ran, [restore the backup](/maintenance/restore).
+3. [Report the error](/community/report) with the line from the log and both version numbers.
+
+<Callout type="warning">Do not change the tables by hand, and do not delete rows from `app.schema_migrations`. After that, no later update fits any more.</Callout>
+
+## Can I look at the version of the database?
+
+Yes, without changing anything:
+
+```bash title="Terminal"
+docker compose exec postgresql sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT version FROM app.schema_migrations ORDER BY version"'
+```
+
+**Expected result with 0.9.0:** the last line is `0017_looks_with_photos`.
+
+For people who write migrations, there is [Database](/developer/database).

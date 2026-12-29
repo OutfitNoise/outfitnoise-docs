@@ -1,0 +1,54 @@
+---
+title: Datenschutz
+description: Wo deine Daten liegen, welche Dienste was bekommen, wie du alles herunterlädst oder löschst und was Backups und ein gelöschtes Konto bedeuten.
+keywords: [Datenschutz, DSGVO, Daten, Export, Konto löschen, Open-Meteo, Photon, Tracking]
+related: [ai/privacy-costs, security/encryption, user-guide/settings-account, configuration/network]
+---
+
+Dein Kleiderschrank liegt auf dem Server der Installation. Die App hat kein Tracking und keine Werbung, schickt keine Statistik an das Projekt und lädt keine Schriften oder Skripte von anderen Servern.
+
+Das ist eine technische Beschreibung, keine Rechtsberatung. Wer eine Installation für andere betreibt, ist dafür verantwortlich.
+
+## Wo die Daten liegen
+
+| Daten | Ort |
+| --- | --- |
+| Konten und Anmeldungen | PostgreSQL, Bereich `auth`. Passwörter nur als Hash |
+| Teile, Looks, Stilprofil, Unterhaltungen, Beurteilungen | PostgreSQL, Bereich `app`. Jede Person erreicht nur ihre eigenen Zeilen |
+| Fotos | Volume `garderobe-media`, verschlüsselt |
+| API-Keys | PostgreSQL, verschlüsselt |
+
+## Was den Server verlassen kann
+
+| Empfänger | Was | Wann |
+| --- | --- | --- |
+| Open-Meteo | Deine Position, auf etwa 1 km gerundet | Nur wenn du einen Ort gewählt hast |
+| Photon (`photon.komoot.io`) | Der Text, den du in die Ortssuche tippst | Nur während du suchst |
+| Dein KI-Anbieter | Je nach Funktion, siehe [die vollständige Liste](/ai/privacy-costs). Nie Name, E-Mail-Adresse oder Ort | Nur wenn du ihn einrichtest |
+| Ein Shop | Die Anfrage nach der Seite und ihren Bildern | Nur bei einem Shop-Link oder der Online-Suche |
+| GitHub | Die Frage nach der neuesten Version, sonst nichts | Wenn der Betreiber die Einstellungen öffnet, höchstens alle 12 Stunden. <EnvVar name="UPDATE_CHECK" /> schaltet es ab |
+| Dein Mailserver | E-Mail-Adresse und Link | Nur bei einem vergessenen Passwort |
+
+Diese Dienste sehen die Adresse des Servers, nicht deine. Dein Browser spricht nur mit deiner eigenen Installation.
+
+## Was hier bleibt, solange du nichts erlaubst
+
+Größen, Körper, Alter und Geschlecht aus dem Stilprofil bleiben auf dem Server, bis du die Nutzung im [Stilprofil](/user-guide/style-profile) erlaubst. Bilder deiner Teile gehen für Looks nur dann an die KI, wenn du <NavPath path="Einstellungen > KI > Die KI darf deine Teile sehen" /> einschaltest.
+
+## Deine Rechte in der App
+
+| Ich möchte | Wo |
+| --- | --- |
+| Sehen, was die App über mich gelernt hat | <NavPath path="Style DNA" /> und Noise AI Memory |
+| Es korrigieren oder löschen | An derselben Stelle |
+| Meine Daten mitnehmen | <NavPath path="Einstellungen > Konto > Meine Daten herunterladen" />: eine JSON-Datei ohne Fotos und ohne den API-Key |
+| Alles löschen | <NavPath path="Einstellungen > Konto > Konto löschen" /> |
+
+<Callout type="danger" title="Konto löschen">Das Konto, alle Teile, Fotos, Looks und Unterhaltungen werden sofort gelöscht. Das lässt sich nicht rückgängig machen. Backups des Betreibers enthalten die Daten, bis er sie löscht.</Callout>
+
+## Für Betreiber
+
+- Sag, welchen KI-Anbieter du anbietest, falls du den [gemeinsamen Anbieter](/ai/default-provider) nutzt: Seine Regeln gelten dann für alle.
+- Entscheide, wie lange du [Backups](/maintenance/backup) aufbewahrst, denn sie enthalten auch gelöschte Konten.
+- Das Log enthält keine Namen und keine Worte von Leuten. Dein Proxy schreibt ein eigenes Log mit Internetadressen.
+- Für eine öffentliche Installation brauchst du eine eigene Datenschutzerklärung.

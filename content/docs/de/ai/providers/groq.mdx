@@ -1,0 +1,53 @@
+---
+title: Groq
+description: Schnelle Antworten für Text und Bilder. Welche Modelle Bilder verstehen, warum ein Schalter aus bleiben sollte und wie du eine Ausgabengrenze setzt.
+keywords: [groq, qwen, gpt-oss, schnell, console.groq.com, Vision, Ausgabengrenze]
+related: [ai/connect, ai/choose-models, ai/privacy-costs]
+---
+
+Groq ist für schnelle Antworten bekannt. Das hilft bei Looks und bei Noise AI. Online-Suche und Freistellen mit KI gehen damit nicht.
+
+| | |
+| --- | --- |
+| Base-URL | `https://api.groq.com/openai/v1` |
+| Key beginnt mit | `gsk_` |
+| Bezahlung | Kostenlose Stufe mit Grenzen oder nach Verbrauch |
+
+Groq und Grok sind verschiedene Dinge. Grok ist ein Modell einer anderen Firma.
+
+## Key anlegen
+
+1. Melde dich bei der [Groq-Konsole](https://console.groq.com/) an.
+2. Leg unter **API Keys** einen Key an und kopiere ihn sofort.
+3. Mit bezahltem Konto setz unter **Settings → Billing → Limits** eine [Ausgabengrenze](https://console.groq.com/docs/spend-limits). Laut Groq wirkt sie mit 10 bis 15 Minuten Verzögerung.
+
+Weiter geht es mit [Schritt 2 beim Verbinden](/ai/connect).
+
+## Welche Modelle
+
+Geprüft in der [Dokumentation von Groq](https://console.groq.com/docs/models) am 28. Dezember 2026:
+
+| Feld in der App | Beispiel | Hinweis |
+| --- | --- | --- |
+| Modell für Bilder | `qwen/qwen3.8-27b` | Höchstens 3 Bilder pro Anfrage |
+| Modell für Text | `openai/gpt-oss-120b`, schneller: `openai/gpt-oss-20b` | Verstehen keine Bilder |
+
+<Callout type="important" title="Lass „Die KI darf deine Teile sehen“ aus">Für Looks mit Bildern schickt die App bis zu fünf Blätter mit je 20 Teilen. Das Modell für Bilder oben nimmt nur drei an. Mit mehr als etwa 60 verfügbaren Teilen kann die Anfrage scheitern. Ohne diesen Schalter wählt das Modell für Text die Looks nach den Beschreibungen, und es gibt keine solche Grenze.</Callout>
+
+Teile erkennen und Outfits beurteilen braucht ein Bild pro Anfrage und ist nicht betroffen.
+
+## Deine Daten
+
+Groq gibt an, Inhalte normalerweise nicht aufzuheben, aber Protokolle gegen Missbrauch oder für die Zuverlässigkeit bis zu 30 Tage behalten zu können. Das änderst du in der Konsole unter **Data Controls**. [Deine Daten bei Groq](https://console.groq.com/docs/your-data)
+
+## Probleme
+
+| Meldung in der App | Bei Groq heißt das meistens |
+| --- | --- |
+| Beim Anbieter ist das Limit oder Guthaben ausgeschöpft. | Die kostenlose Stufe hat enge Grenzen pro Minute und pro Tag. Warte oder wechsle die Stufe |
+| Dieses Modell verarbeitet keine Bilder. | Im Feld für Bilder steht eins der `gpt-oss`-Modelle |
+| Der Anbieter kennt dieses Modell oder diese Adresse nicht. | Groq nimmt recht oft Modelle aus dem Angebot. Lade die Modelle neu |
+
+## Preise
+
+[Offizielle Preisliste](https://groq.com/pricing)

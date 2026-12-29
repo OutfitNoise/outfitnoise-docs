@@ -1,0 +1,4 @@
+{
+  "title": "Configuration",
+  "pages": ["overview", "minimal", "environment-variables", "examples", "secrets", "network", "coolify-variables"]
+}

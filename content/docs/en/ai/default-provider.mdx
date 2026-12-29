@@ -1,0 +1,66 @@
+---
+title: Offer one provider for everybody
+description: As the operator, enter one key on the server so that family or friends can use the AI without a key of their own. With costs, limits and the way back.
+keywords: [DEFAULT_AI_ENABLED, DEFAULT_AI_API_KEY, operator, shared key, family, default ai]
+related: [ai/privacy-costs, configuration/environment-variables, administration/invitations]
+---
+
+For a family it is annoying if everybody needs an own key. You can offer one provider on the server. It stays an **offer**: each person chooses it in their settings and sees where their data goes. Nobody is switched on silently.
+
+<Callout type="warning" title="You pay for all of it">The limits of the app apply per person, not for all together. Set a spending limit at the provider, and use a key only for this purpose.</Callout>
+
+## The five variables
+
+<EnvList names={["DEFAULT_AI_ENABLED", "DEFAULT_AI_BASE_URL", "DEFAULT_AI_API_KEY", "DEFAULT_AI_VISION_MODEL", "DEFAULT_AI_TEXT_MODEL"]} />
+
+## Set it up
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+Add these lines to `.env`. Replace the key and, if you like, the models:
+
+```ini title=".env"
+DEFAULT_AI_ENABLED=true
+DEFAULT_AI_BASE_URL=https://api.openai.com/v1
+DEFAULT_AI_API_KEY=
+DEFAULT_AI_VISION_MODEL=gpt-6.1-terra
+DEFAULT_AI_TEXT_MODEL=gpt-6.1-terra
+```
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+</Tab>
+<Tab>
+
+Open **Configuration → Environment Variables**, fill in the same five fields, save, then choose **Restart**.
+
+If the key contains a `$`, switch on **Is Literal?** for this variable.
+
+</Tab>
+</Tabs>
+
+The offer appears only if `DEFAULT_AI_ENABLED` is exactly `true` and the address is usable. If it does not appear, look for `DEFAULT_AI_BASE_URL is not usable` in the [log](/maintenance/monitoring).
+
+## Check
+
+1. Open <NavPath path="Settings > AI" />. At the top, **Provided by the operator** appears.
+2. Choose it, save, and tap **Test connection**.
+3. Tell the others that they can choose it too. It also appears in the setup of new people.
+
+## What people can do with it
+
+- Choose other models at the same address, without a key of their own.
+- Enter their own provider instead. Your key is not used then.
+- They never see your key. The browser gets only the information that there is an offer.
+
+## Change or stop it
+
+- **New key or model:** change the value and start again. It counts at once for everybody who uses the offer.
+- **Stop:** set `DEFAULT_AI_ENABLED=false` and start again. People who used it then see that no provider is set up. Their pieces, looks and conversations stay.
+
+## Only for one server in your network
+
+If the address is your own [Ollama](/ai/providers/ollama) or [LM Studio](/ai/providers/lm-studio), also set <EnvVar name="AI_ALLOWED_PRIVATE_HOSTS" />. Without it, the address is refused.

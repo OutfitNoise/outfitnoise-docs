@@ -1,0 +1,69 @@
+---
+title: LM Studio auf dem eigenen Rechner
+description: Nutz ein Modell auf einem Rechner mit Grafikkarte und grafischer Oberfläche. Server einschalten, mit einem Token schützen und die Adresse freigeben.
+keywords: [lm studio, lokal, serve on local network, api-token, "1234", strukturierte Ausgabe]
+related: [ai/providers/ollama, configuration/network, ai/choose-models]
+---
+
+[LM Studio](https://lmstudio.ai/) ist ein Programm mit Fenstern und Knöpfen für KI-Modelle unter Windows, macOS und Linux. Es passt zu dir, wenn schon ein starker Rechner zu Hause steht. Er muss an sein, wenn die App die KI braucht.
+
+| | |
+| --- | --- |
+| Base-URL | `http://<adresse des rechners>:1234/v1` |
+| Key | Nur, wenn du die Anmeldung eingeschaltet hast |
+| Geht | Erkennen, beurteilen, Looks, Noise AI. Keine Online-Suche, kein Freistellen mit KI |
+
+Die App schlägt `http://lmstudio:1234/v1` vor. Das geht nur, wenn dein Netz den Namen `lmstudio` kennt. Sonst ersetze ihn durch die Adresse des Rechners.
+
+<Steps>
+
+### Modell laden
+
+Such in LM Studio ein Modell, das Bilder versteht. Es ist mit **Vision** gekennzeichnet. Stell beim Laden die Kontextlänge auf mindestens 32.768, wenn der Speicher reicht. Laut LM Studio halten sich Modelle mit weniger als 7 Milliarden Parametern oft nicht an eine feste Form der Antwort.
+
+### Server starten
+
+Öffne den Reiter **Developer** und schalte den Server ein. Schalte in seinen Einstellungen **Serve on Local Network** ein. Ohne das erreicht ihn nur derselbe Rechner. [Offizielle Anleitung](https://lmstudio.ai/docs/developer/core/server/serve-on-network)
+
+Ohne Fenster:
+
+```bash title="Terminal"
+lms server start --bind 0.0.0.0
+```
+
+### Schützen
+
+Ab Version 0.4.0 kann LM Studio ein Token verlangen: Schalte **Require Authentication** ein und leg unter **Manage Tokens** eins an. Trag es in OUTFITNOISE als API-Key ein. Mach das, wenn auch andere dein Heimnetz benutzen.
+
+### Adresse freigeben
+
+Auf dem Server der App, mit der Adresse deines Rechners:
+
+```ini title=".env"
+AI_ALLOWED_PRIVATE_HOSTS=192.168.1.30:1234
+```
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+### In der App eintragen
+
+<NavPath path="Einstellungen > KI" />: **LM Studio** wählen, Adresse anpassen, **Modelle laden**, das Modell in beiden Feldern wählen, speichern und testen.
+
+</Steps>
+
+## Gut zu wissen
+
+- **Just in Time Model Loading** lädt ein Modell bei der ersten Anfrage. Sie dauert dann länger und kann an die Zeitgrenze stoßen. Lade es vorher oder versuch es noch einmal.
+- Gib dem Rechner im Router eine feste Adresse. Ändert sie sich, findet die App ihn nicht mehr.
+- Schläft der Rechner, ist die KI weg. Alles andere in der App geht weiter, und Heute bietet **Ohne KI vorschlagen** an.
+
+## Probleme
+
+| Meldung in der App | Ursache und Lösung |
+| --- | --- |
+| Diese Adresse liegt in einem gesperrten Netz. | Adresse und Port in <EnvVar name="AI_ALLOWED_PRIVATE_HOSTS" /> müssen genau wie in der Base-URL sein |
+| Der Anbieter ist nicht erreichbar. | Server aus, **Serve on Local Network** aus, oder die Firewall des Rechners sperrt Port 1234 |
+| Der API-Key fehlt oder wird nicht akzeptiert. | Die Anmeldung ist an, und das Token stimmt nicht |
+| Die Antwort des Modells war nicht verwertbar. | Das Modell ist zu klein, oder sein Kontext ist zu kurz |

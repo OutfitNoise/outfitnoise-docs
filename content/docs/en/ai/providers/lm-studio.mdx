@@ -1,0 +1,69 @@
+---
+title: LM Studio, on your own computer
+description: Use a model on a computer with a graphics card and a graphical interface. Switch on the server, protect it with a token and release its address.
+keywords: [lm studio, local, serve on local network, api token, "1234", structured output]
+related: [ai/providers/ollama, configuration/network, ai/choose-models]
+---
+
+[LM Studio](https://lmstudio.ai/) is a program with windows and buttons for AI models on Windows, macOS and Linux. It suits you if a strong computer already stands at home. This computer must be on whenever the app needs the AI.
+
+| | |
+| --- | --- |
+| Base URL | `http://<address of the computer>:1234/v1` |
+| Key | Only if you switched on authentication |
+| Works | Recognise, rate, looks, Noise AI. No online search, no AI background removal |
+
+The app suggests `http://lmstudio:1234/v1`. This works only if your network knows the name `lmstudio`. Otherwise replace it with the address of the computer.
+
+<Steps>
+
+### Load a model
+
+In LM Studio, search for a model that understands pictures. It shows this with the mark **Vision**. Set the context length to at least 32,768 when you load it, if the memory allows it. According to LM Studio, models with less than 7 billion parameters often cannot keep to a fixed form of the answer.
+
+### Start the server
+
+Open the tab **Developer** and switch on the server. In its settings, switch on **Serve on Local Network**. Without this, only the same computer can reach it. [Official instructions](https://lmstudio.ai/docs/developer/core/server/serve-on-network)
+
+Without windows:
+
+```bash title="Terminal"
+lms server start --bind 0.0.0.0
+```
+
+### Protect it
+
+From version 0.4.0 on, LM Studio can demand a token: switch on **Require Authentication** and create one under **Manage Tokens**. Enter it in OUTFITNOISE as the API key. In a home network that others use too, do this.
+
+### Release the address
+
+On the server of the app, with the address of your computer:
+
+```ini title=".env"
+AI_ALLOWED_PRIVATE_HOSTS=192.168.1.30:1234
+```
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+### Enter it in the app
+
+<NavPath path="Settings > AI" />: choose **LM Studio**, correct the address, **Load models**, choose the model in both fields, save and test.
+
+</Steps>
+
+## Good to know
+
+- **Just in Time Model Loading** loads a model at the first request. This request then takes longer and can reach the time limit. Load it before, or try again.
+- Give the computer a fixed address in your router. If it changes, the app no longer finds it.
+- If the computer sleeps, the AI is away. Everything else in the app still works, and Today offers **Suggest without AI**.
+
+## Problems
+
+| Message in the app | Cause and solution |
+| --- | --- |
+| This address is in a blocked network. | Address and port in <EnvVar name="AI_ALLOWED_PRIVATE_HOSTS" /> must be exactly as in the base URL |
+| The provider cannot be reached. | Server off, **Serve on Local Network** off, or the firewall of the computer blocks port 1234 |
+| The API key is missing or not accepted. | Authentication is on, and the token is wrong |
+| The model’s answer could not be used. | The model is too small, or its context is too short |

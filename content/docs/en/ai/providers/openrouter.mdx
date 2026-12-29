@@ -1,0 +1,55 @@
+---
+title: OpenRouter
+description: One key for models from many companies. Create a key with a credit limit, filter the model list, and set the privacy rules.
+keywords: [openrouter, credits, free models, zdr, zero data retention, model list, sk-or]
+related: [ai/connect, ai/choose-models, ai/privacy-costs, wardrobe/add-from-shop]
+---
+
+OpenRouter hands your request on to other companies. You get many models with one key and one credit balance. All AI functions of the app work with it, also online search and background removal.
+
+| | |
+| --- | --- |
+| Base URL | `https://openrouter.ai/api/v1` |
+| Key starts with | `sk-or-` |
+| Payment | Credit in advance |
+
+## Create a key
+
+1. Sign in at [openrouter.ai](https://openrouter.ai/).
+2. Add credit.
+3. Create a key under **Keys**. Give it a **credit limit**: a mistake or a stolen key can then never cost more.
+
+Then go on with [step 2 of the connection](/ai/connect).
+
+## Which models
+
+Names have the form `company/model`. In the [model list](https://openrouter.ai/models), filter by
+
+- **Input: Image** for the model for pictures,
+- **Supported parameters: structured_outputs** for both,
+- **tools** if you want the online search.
+
+Examples that had both abilities on 28 December 2026: `openai/gpt-6.1-terra` and `mistralai/mistral-5-flash`.
+
+For **background removal**, the model must return a transparent background. The settings of the app name an example. Models that only create pictures from words do not work.
+
+## Free models
+
+Names with `:free` at the end cost nothing. They have strict limits: 20 requests per minute, and 50 per day if you have bought less than 10 credits, otherwise 1,000 per day ([limits](https://openrouter.ai/docs/api/reference/limits)). They are often overloaded, and some companies use free requests for their own purposes. Good for a test, not for photos of you.
+
+## Your data
+
+Two companies are involved: OpenRouter and the one that runs the model. OpenRouter says that it does not store prompts unless you agree. What the other company does depends on its rules. In your [privacy settings](https://openrouter.ai/settings/privacy), you can allow only companies that do not keep anything (zero data retention). Then some models are missing.
+
+## Problems
+
+| Message in the app | At OpenRouter this usually means |
+| --- | --- |
+| The provider’s limit or credit is used up. | Credit empty, limit of the key reached (402), or too many requests with a free model (429) |
+| The provider does not know this model or address. | The name is not complete. `gpt-6.1-terra` is wrong, `openai/gpt-6.1-terra` is right |
+| The provider does not know this model, although it is in the list | Your privacy settings exclude all companies that offer it |
+| This model does not process images. | The model has no image input |
+
+## Prices
+
+Each model shows its price in the [model list](https://openrouter.ai/models). The [online search](https://openrouter.ai/docs/guides/features/server-tools/web-search) costs extra.

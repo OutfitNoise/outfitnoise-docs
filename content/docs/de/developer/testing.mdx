@@ -1,0 +1,60 @@
+---
+title: Tests
+description: Welcher Test zu welcher Änderung passt, die Befehle für jede Art und wie die Tests ohne einen echten KI-Anbieter auskommen.
+keywords: [Tests, vitest, playwright, Unit, Datenbanktests, e2e, Coverage, Mock]
+related: [developer/ci-cd, developer/local-development, community/contributing]
+---
+
+Führ aus, was zu deiner Änderung passt, nicht alles. Den Rest erledigt die Pipeline.
+
+```bash title="Terminal"
+pnpm ci:quick
+```
+
+Das ist die schnelle Prüfung vor jedem Push: Format, ESLint, Typen, Grenzen im Code, Sprachen, Dokumente und die Unit-Tests der geänderten Dateien.
+
+## Welcher Test zu welcher Änderung
+
+| Änderung | Mindestens |
+| --- | --- |
+| Texte, Dokumente | `pnpm i18n:check`, `pnpm docs:check` |
+| Regeln, Lesen von KI-Antworten | Ein Unit-Test in `tests/unit` |
+| Tabellen, Rechte, Abfragen | Ein Test in `tests/db` |
+| Eine Route oder Server Action | Ein Test in `tests/integration` |
+| Ein geänderter Ablauf im Browser | `tests/e2e` und Screenshots im Pull Request |
+| Ein behobener Fehler | Ein Test, der ohne die Reparatur scheitert |
+
+## Befehle
+
+| Befehl | Was er testet | Braucht |
+| --- | --- | --- |
+| `pnpm lint`, `pnpm typecheck` | Stil und Typen | – |
+| `pnpm test` | Regeln, Auswahl von Outfits mit 2 × 10.000 zufälligen Fällen, KI-Schicht, Adressen, Sprachen | – |
+| `pnpm test:db` | Row Level Security, Konten, Fotos und Schlüssel gegen ein echtes PostgreSQL | Docker |
+| `pnpm test:integration` | API, beide Installationen, Setup-Skripte | Docker |
+| `pnpm test:e2e` | Abläufe im Browser gegen das fertige Image | Docker, Image |
+| `pnpm test:ops` | Migration, Backup, Wiederherstellung, falsche Schlüssel | Docker, Image |
+| `pnpm test:perf` | Geschwindigkeit mit 1.000 Teilen | Lokale Datenbank |
+| `pnpm themes:validate`, `pnpm themes:contrast` | Jedes Theme vollständig und lesbar | – |
+
+Eine Datei oder ein Test:
+
+```bash title="Terminal"
+pnpm test tests/unit/i18n.test.ts
+pnpm test -t "Teil des Namens"
+```
+
+Die Browser-Tests brauchen einmal `npx playwright install chromium firefox webkit`.
+
+## Ohne echte KI
+
+`tests/support/mock-provider.ts` spielt den Anbieter und kennt auch kaputte Antworten, Ablehnungen und langsame. Kein Test ruft einen echten Anbieter auf, und keiner braucht einen Key.
+
+Wie gut ein bestimmtes Modell ist, kann das nicht zeigen. Dafür verbindest du in deiner Entwicklungsversion einen echten Anbieter.
+
+## Ein guter Test
+
+- Er prüft, was ein Mensch oder ein anderes Modul beobachten kann, nicht wie der Code gebaut ist.
+- Er nutzt gezeichnete Bilder und erfundene Personen. Füg nie echte Fotos hinzu.
+- Er wartet keine feste Zeit und hängt nicht von der Reihenfolge der Tests ab.
+- Er wiederholt keine Texte. In Browser-Tests liefert `t("wardrobe.add")` den Text in der Sprache des Laufs.

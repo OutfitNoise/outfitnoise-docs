@@ -1,0 +1,4 @@
+{
+  "title": "Installation",
+  "pages": ["requirements", "docker-compose", "coolify", "build-from-source", "reverse-proxy", "verify"]
+}

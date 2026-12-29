@@ -1,0 +1,48 @@
+---
+title: Mistral
+description: A European provider with models that understand pictures. Create a key with an expiry date, choose models and object to training.
+keywords: [mistral, europe, eu, mistral-small, mistral-large, ministral, admin.mistral.ai]
+related: [ai/connect, ai/choose-models, ai/privacy-costs]
+---
+
+Mistral is a company from France. Its models understand pictures and structured answers. Online search and background removal with AI do not work with it in OUTFITNOISE.
+
+| | |
+| --- | --- |
+| Base URL | `https://api.mistral.ai/v1` |
+| Payment | By use |
+
+## Create a key
+
+1. Sign in to the [admin panel](https://admin.mistral.ai/).
+2. Set up billing, and a spending limit there.
+3. Create a key under [API → API Keys](https://admin.mistral.ai/organization/api-keys). You can give it an expiry date. Note the date: after it, the app says that the key is not accepted.
+
+Then go on with [step 2 of the connection](/ai/connect).
+
+## Which models
+
+Checked in the [Mistral documentation](https://docs.mistral.ai/) on 28 December 2026:
+
+| Field in the app | Example | Note |
+| --- | --- | --- |
+| Model for pictures | `mistral-large-4-0` | Understands pictures. Smaller: `mistral-small-2506` |
+| Model for text | The same, or `mistral-small-latest` | Structured outputs |
+
+Names that end with `-latest` always lead to the newest version. This is convenient, but answers can change without a change of yours. A name with a date or number stays the same until Mistral removes the model.
+
+## Your data
+
+Whether Mistral may use your content for training depends on your plan and can be switched off. This is a different thing from storing nothing at all (zero data retention), which you have to request. [Training and your data at Mistral](https://help.mistral.ai/en/articles/455207)
+
+## Problems
+
+| Message in the app | At Mistral this usually means |
+| --- | --- |
+| The API key is missing or not accepted. | The key has expired, or it was created a moment ago and is not active yet. Wait some minutes |
+| The provider’s limit or credit is used up. | Spending limit reached, or too many requests per second for your level |
+| The provider does not know this model or address. | The model was removed. Load the models again |
+
+## Prices
+
+[Official price list](https://mistral.ai/pricing)

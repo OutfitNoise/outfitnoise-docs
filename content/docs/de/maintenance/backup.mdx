@@ -1,0 +1,121 @@
+---
+title: Backup machen
+description: Sichere Datenbank, Fotos und die beiden Schlüssel, prüfe das Ergebnis und lass es den Server jede Nacht selbst tun.
+keywords: [Backup, Sicherung, ops/backup.sh, database.dump, media.tar, cron, sha256sum, coolify backup]
+related: [maintenance/restore, configuration/secrets, administration/storage]
+---
+
+Ein vollständiges Backup hat drei Teile. Fehlt einer, bekommst du nicht alles zurück.
+
+| Teil | Enthält | Wer macht ihn |
+| --- | --- | --- |
+| `database.dump` | Konten, Teile, Looks, Einstellungen | Das Skript `ops/backup.sh` |
+| `media.tar` | Die Fotos, weiterhin verschlüsselt | Das Skript `ops/backup.sh` |
+| Die beiden Schlüssel und ihre Versionsnummern | Siehe [Geheime Werte](/configuration/secrets) | **Du**, im Passwortmanager, getrennt vom Rest |
+
+## Das brauchst du
+
+- Den Ordner `ops` des [Repositorys](https://github.com/OutfitNoise/OUTFITNOISE/tree/main/ops) auf dem Server. Mit Docker Compose hast du ihn schon. Für Coolify klonst du das Repository in einen beliebigen Ordner.
+- Eine Shell auf dem Docker-Server mit `sh`, Docker und `sha256sum`. Jedes Linux hat das. Unter Windows nimmst du Git Bash oder WSL.
+- Freien Platz für die Datenbank und alle Fotos.
+
+## Jetzt sichern
+
+<Steps>
+
+### Die beiden Container finden
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+Im Ordner mit der `docker-compose.yml`:
+
+```bash title="Terminal"
+WEB=$(docker compose ps -q garderobe)
+DB=$(docker compose ps -q postgresql)
+```
+
+</Tab>
+<Tab>
+
+Lass dir die Namen anzeigen. Die App beginnt mit `garderobe-`, die Datenbank mit `postgresql-`:
+
+```bash title="Terminal"
+docker ps --format '{{.Names}}'
+```
+
+Trag sie dann ein, zum Beispiel:
+
+```bash title="Terminal"
+WEB=garderobe-abc123
+DB=postgresql-abc123
+```
+
+</Tab>
+</Tabs>
+
+### Das Skript ausführen
+
+Der Ordner am Ende muss außerhalb der Installation liegen. Das Skript legt ihn an:
+
+```bash title="Terminal"
+sh ops/backup.sh "$WEB" "$DB" "/backup/outfitnoise-$(date +%F)"
+```
+
+**Während der Kopie steht die App still**, damit Datenbank und Fotos zusammenpassen. Danach startet sie von selbst wieder, auch nach einem Fehler.
+
+**Erwartetes Ergebnis:** `Backup written to /backup/outfitnoise-2026-12-28. Copy it to another host.`
+
+### Die Dateien prüfen
+
+```bash title="Terminal"
+(cd /backup/outfitnoise-2026-12-28 && sha256sum -c SHA256SUMS)
+```
+
+**Erwartetes Ergebnis:** zwei Zeilen, die mit `OK` enden.
+
+### Den Ordner auf einen anderen Computer kopieren
+
+Docker-Volumes überleben ein Update, aber keine kaputte Festplatte. Zum Beispiel mit `rsync`:
+
+```bash title="Terminal"
+rsync -a /backup/outfitnoise-2026-12-28 benutzer@anderer-computer:/backup/
+```
+
+</Steps>
+
+<Callout type="security">Die Fotos im Backup sind verschlüsselt, die Datenbank nicht. Sie enthält Konten, Teile, Antworten zum Stil und Unterhaltungen. Behandle die Dateien als private Daten. Nur dein Benutzer kann sie lesen.</Callout>
+
+## Jede Nacht
+
+Dieses Beispiel für `cron` unter Linux macht um 03:30 Uhr ein Backup. Öffne die Liste mit `sudo crontab -e` und füg eine Zeile hinzu. Ersetze beide Pfade:
+
+```text title="crontab"
+30 3 * * * cd /opt/outfitnoise && sh ops/backup.sh "$(docker compose ps -q garderobe)" "$(docker compose ps -q postgresql)" "/backup/outfitnoise-$(date +\%F)" >> /var/log/outfitnoise-backup.log 2>&1
+```
+
+In einer Crontab braucht `%` das `\` davor.
+
+Bei Coolify ändern sich die Namen der Container mit jedem Deployment. Lass die Zeile danach suchen:
+
+```text title="crontab"
+30 3 * * * cd /opt/outfitnoise && sh ops/backup.sh "$(docker ps -q --filter name=^garderobe-)" "$(docker ps -q --filter name=^postgresql-)" "/backup/outfitnoise-$(date +\%F)" >> /var/log/outfitnoise-backup.log 2>&1
+```
+
+Das klappt nur, wenn zu jedem Namen genau ein Container passt. Beginnen andere Dienste auf dem Server auch mit `postgresql-`, nimm einen längeren Teil des Namens.
+
+- Das Skript löscht **keine** alten Backups. Entscheide, wie viele du behältst, und achte auf den freien Platz.
+- Es kopiert **nichts** auf einen anderen Computer. Nimm dafür zum Beispiel `rsync` oder `restic`.
+- Sieh am nächsten Morgen in die Log-Datei.
+
+## Was dieses Backup nicht ersetzt
+
+| | Was fehlt |
+| --- | --- |
+| Das Datenbank-Backup von Coolify | Alle Fotos |
+| <NavPath path="Einstellungen > Konto > Meine Daten herunterladen" /> | Eine JSON-Datei einer Person, ohne Fotos und ohne API-Key. Die App kann sie nicht einlesen |
+| Ein Snapshot des laufenden Servers | Datenbank und Fotos können aus verschiedenen Momenten stammen. Besser als nichts |
+
+## Einmal ausprobieren
+
+Ein Backup zählt erst nach einer Wiederherstellung. Probier sie in einer zweiten Installation: [Wiederherstellen](/maintenance/restore).

@@ -1,0 +1,146 @@
+---
+title: Häufige Fragen
+description: Kurze Antworten zu Kosten, KI, Datenschutz, Handys, mehreren Personen, dem Umzug auf einen anderen Server und zu dem, was die App nicht kann.
+keywords: [FAQ, Fragen, Kosten, kostenlos, raspberry pi, offline, App Store, teilen, Umzug]
+related: [getting-started/introduction, troubleshooting, reference/glossary]
+---
+
+## Vor der Installation
+
+<Accordion title="Was kostet OUTFITNOISE?">
+
+Die Software kostet nichts und hat keine bezahlten Funktionen. Du zahlst deinen Server, und die KI, wenn du einen kostenpflichtigen Anbieter nutzt. Mehr unter [Datenschutz und Kosten der KI](/ai/privacy-costs).
+
+</Accordion>
+
+<Accordion title="Brauche ich eine KI?">
+
+Nein. Closet, Looks nach Regeln, Planung, Trageverlauf und Statistiken gehen ohne. Ohne KI trägst du die Angaben zu einem Teil selbst ein. [Wofür die KI nötig ist](/ai/how-it-works)
+
+</Accordion>
+
+<Accordion title="Läuft es auf einem Raspberry Pi oder NAS?">
+
+Nur auf Geräten mit einem Prozessor von Intel oder AMD. Das veröffentlichte Image gibt es nicht für ARM, ein Raspberry Pi kann es also nicht ausführen. [Voraussetzungen](/installation/requirements)
+
+</Accordion>
+
+<Accordion title="Kann ich es auf meinem Computer ausprobieren?">
+
+Ja, mit Docker Desktop. Auf diesem Computer läuft es unter `http://localhost:3000`. Für ein Handy brauchst du eine Domain mit HTTPS. [Schnellstart](/getting-started/quick-start)
+
+</Accordion>
+
+<Accordion title="Gibt es eine gehostete Version?">
+
+Das Projekt bietet keine an. Es gibt keinen Server des Projekts, auf dem du dich registrieren könntest.
+
+</Accordion>
+
+<Accordion title="Kann ich mein vorhandenes PostgreSQL nutzen?">
+
+Die mitgelieferten Compose-Dateien starten ein eigenes PostgreSQL 16, und nur das beschreibt diese Dokumentation. Die Datenbank der App ist klein, und getrennt berührt sie deine anderen nicht.
+
+</Accordion>
+
+## Benutzen
+
+<Accordion title="Gibt es eine App für iPhone oder Android?">
+
+Nicht in einem Store. Du installierst die Webseite auf dem Startbildschirm, dann öffnet sie sich wie eine App. Dafür brauchst du HTTPS. [Navigation und Installation](/user-guide/navigation)
+
+</Accordion>
+
+<Accordion title="Geht es ohne Internet?">
+
+Nein. Ohne Verbindung siehst du eine Seite, die das sagt. Die App speichert im Browser keine privaten Daten für unterwegs.
+
+</Accordion>
+
+<Accordion title="Kann meine Familie eine Installation teilen?">
+
+Ja. Jede Person bekommt eine [Einladung](/administration/invitations) und ein eigenes Closet. Niemand sieht die Kleidung einer anderen Person.
+
+</Accordion>
+
+<Accordion title="Können zwei Leute ein Closet teilen?">
+
+Nein. Jedes Teil gehört zu einem Konto. Wollt ihr ein gemeinsames Closet, benutzt zusammen ein Konto.
+
+</Accordion>
+
+<Accordion title="Muss ich alles auf einmal fotografieren?">
+
+Nein. Fang mit dem an, was du am meisten trägst. Für die ersten Looks brauchst du etwas für oben und unten und Schuhe. [Erste Schritte](/getting-started/first-steps)
+
+</Accordion>
+
+<Accordion title="Warum kommt dasselbe Teil so selten oder so oft?">
+
+Die App meidet, was du vor Kurzem getragen hast, und lernt aus deinem Feedback. [So werden Looks gewählt](/outfits/recommendations)
+
+</Accordion>
+
+<Accordion title="Kann ich die Sprache später ändern?">
+
+Ja, unter <NavPath path="Einstellungen > Allgemein" />. Namen und Notizen, die du geschrieben hast, bleiben, wie sie sind.
+
+</Accordion>
+
+## Datenschutz und KI
+
+<Accordion title="Wer kann meine Fotos sehen?">
+
+In der App nur du. Die Dateien auf dem Server sind verschlüsselt. Wer den Server betreibt, hat aber den Schlüssel und könnte sie technisch lesen. Nutzt du die KI, bekommt der Anbieter die Fotos, die du lesen lässt. [Datenschutz](/security/data-protection)
+
+</Accordion>
+
+<Accordion title="Kann ich die KI ganz zu Hause nutzen?">
+
+Ja, mit einem Modell auf deinem eigenen Computer oder Server, zum Beispiel mit [Ollama](/ai/providers/ollama). Der Computer muss schnell genug sein, und gute Ergebnisse hängen vom Modell ab.
+
+</Accordion>
+
+<Accordion title="Zählt ChatGPT Plus oder Claude Pro als API-Key?">
+
+Nein. Ein Abo für einen Chat und der Zugang zu einer API sind getrennte Produkte mit getrennten Rechnungen. Du brauchst einen Key von der API-Plattform des Anbieters.
+
+</Accordion>
+
+<Accordion title="Warum geht die KI nicht, obwohl mein Key stimmt?">
+
+Oft hat das Konto kein Guthaben, oder das Modell kann keine Bilder lesen. **Verbindung testen** zeigt den Grund. [KI-Anbieter](/troubleshooting/ai-provider)
+
+</Accordion>
+
+## Betreiben
+
+<Accordion title="Aktualisiert es sich von selbst?">
+
+Nein. Eine neue Version siehst du unter <NavPath path="Einstellungen > Allgemein" />, und du startest das Update, wann du willst. [Updates](/maintenance/updates)
+
+</Accordion>
+
+<Accordion title="Wie ziehe ich auf einen anderen Server um?">
+
+Mach ein [Backup](/maintenance/backup), installier die App auf dem neuen Server mit **denselben Schlüsseln** und [stell es dort wieder her](/maintenance/restore).
+
+</Accordion>
+
+<Accordion title="Ich habe den Schlüssel verloren. Was nun?">
+
+Ohne <EnvVar name="MEDIA_ENCRYPTION_KEY" /> kann niemand mehr die Fotos lesen, auch das Projekt nicht. Sieh zuerst in deinen Passwortmanager und in alte Backups. Die Angaben zu den Teilen sind noch da. [Schlüssel](/troubleshooting/encryption#der-schlüssel-ist-endgültig-verloren)
+
+</Accordion>
+
+<Accordion title="Kann ich heruntergeladene Daten wieder einlesen?">
+
+Nein. Die JSON-Datei ist zu deiner Information. Für einen Umzug nimm ein Backup.
+
+</Accordion>
+
+<Accordion title="Darf ich die App ändern und anderen anbieten?">
+
+Ja, auch gegen Geld. Wer deine geänderte Version über ein Netz benutzt, muss ihren Quellcode bekommen können. [Lizenz](/community/license)
+
+</Accordion>

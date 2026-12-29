@@ -1,0 +1,16 @@
+{
+  "title": "Development",
+  "pages": [
+    "architecture",
+    "local-development",
+    "database",
+    "authentication",
+    "api",
+    "ai",
+    "media",
+    "design-system",
+    "internationalization",
+    "testing",
+    "ci-cd"
+  ]
+}

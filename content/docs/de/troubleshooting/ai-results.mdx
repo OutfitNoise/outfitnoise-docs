@@ -1,0 +1,74 @@
+---
+title: Schlechte, langsame oder fehlende KI-Ergebnisse
+description: Keine Looks von der KI, unverwertbare Antworten, falsche Farben oder Arten, lange Wartezeiten, und was das Ergebnis wirklich verbessert.
+keywords: [keine Looks, Antwort nicht verwertbar, falsche Farbe, langsame KI, Halluzination, Noise AI hat gerade keinen Look, Qualität]
+related: [ai/choose-models, outfits/recommendations, troubleshooting/ai-provider, user-guide/style-profile]
+---
+
+Die Verbindung klappt, aber das Ergebnis gefällt dir nicht? Meistens liegt es am Modell oder an fehlenden Angaben, nicht an der App.
+
+## „Noise AI hat gerade keinen Look“
+
+**Mögliche Ursachen:** Der Anbieter hat mit einem Fehler geantwortet, zu lange gebraucht, oder keiner seiner Looks hat die Prüfung der App bestanden.
+
+**Diagnose:** Der Text unter dem Titel nennt den Grund. Im Log bedeutet die Zeile `looks ready` mit `looks: 0`, dass alle Vorschläge aussortiert wurden.
+
+**Lösung:**
+
+1. Drück einmal **Nochmal versuchen**.
+2. Nimm **Ohne KI vorschlagen**. Dann stellen die Regeln der App die Looks zusammen.
+3. Passiert es oft, wähl ein stärkeres Modell für Text. Kleine Modelle nennen gern Teile, die es nicht gibt, und die App entfernt solche Looks.
+
+**Prüfung:** Heute zeigt Looks mit dem Hinweis auf Noise AI.
+
+## Heute zeigt Looks, aber nicht von der KI
+
+**Mögliche Ursachen und Lösungen:**
+
+| Ursache | Lösung |
+| --- | --- |
+| Die Funktion ist aus | <NavPath path="Einstellungen > KI > Outfits für heute und morgen von der KI" /> |
+| Kein Modell für Text | Wähl eines an derselben Stelle |
+| Zu wenige Teile sind verfügbar | Ein Look braucht Kleidung für oben und unten und Schuhe. Teile in der Wäsche zählen nicht |
+
+## Die Antwort des Modells war nicht verwertbar
+
+**Ursache:** Die App erwartet eine Antwort in einer festen Form. Sie repariert eine Antwort einmal. Reicht das nicht, siehst du diese Meldung. Kleine Modelle und solche, die sehr lange „nachdenken“, haben dieses Problem.
+
+**Lösung:** Versuch es noch einmal. Bleibt es so, nimm ein anderes Modell. [Welche Modelle passen](/ai/choose-models)
+
+## Farbe, Art oder Material ist falsch
+
+**Mögliche Ursachen:** gelbes Licht, ein dunkles Foto, ein farbiger Hintergrund oder mehrere Teile auf einem Bild.
+
+**Lösung:**
+
+- Fotografiere bei Tageslicht, vor einem ruhigen Hintergrund und mit dem ganzen Teil im Bild. [Gute Fotos](/wardrobe/add-photo)
+- Korrigier die Angaben im Teil. Dein Eintrag zählt immer, und die KI überschreibt ihn nicht.
+- Bildmodelle erkennen Farben unterschiedlich gut. Ein stärkeres trifft Farbtöne besser.
+
+## Die Looks passen nicht zu mir
+
+Die KI weiß nur, was du ihr gesagt hast. Am meisten hilft, in dieser Reihenfolge:
+
+1. Füll das [Stilprofil](/user-guide/style-profile) aus, vor allem, was du nie trägst.
+2. Nutz das Feedback unter einem Look: **Gefällt mir** und **Eher nicht**, mit einem Grund.
+3. Schreib einen Satz in die Notiz für heute, zum Beispiel „keine Absätze, ich laufe viel“.
+4. Schalte <NavPath path="Einstellungen > KI > Die KI darf deine Teile sehen" /> ein, damit Muster und Schnitte zählen. Das kostet mehr Tokens.
+5. Lösch falsche Einträge in **Style DNA** und **Noise AI Memory**.
+
+## Es dauert zu lange
+
+| Was | Normal | Wenn es länger dauert |
+| --- | --- | --- |
+| Erster Look | Wenige Sekunden bis eine halbe Minute | Schnelleres Modell für Text |
+| Alle Looks | Höchstens zwei Minuten | Dann hört die App auf und zeigt, was fertig ist |
+| Ein Foto lesen | Etwa 5 bis 30 Sekunden | Es läuft im Hintergrund. Du kannst die Seite schließen |
+
+Die Zeit hängt fast nur vom Modell ab. Mit Bildern für die Looks muss es bis zu fünf Bögen lesen, und das dauert. Das Log zeigt die Zeiten: [Logs](/maintenance/monitoring).
+
+Looks entstehen einmal am Tag und werden dann gespeichert. Die Seite noch einmal zu öffnen, kostet weder Zeit noch Geld.
+
+## Die KI erfindet etwas
+
+Teile, die nicht in deinem Closet sind, entfernt die App. In einer Unterhaltung oder Beurteilung kann der Text trotzdem Fehler enthalten, etwa bei Marken oder Preisen. Verlass dich bei Fakten nicht darauf.

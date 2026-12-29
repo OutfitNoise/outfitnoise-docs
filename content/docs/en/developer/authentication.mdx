@@ -1,0 +1,64 @@
+---
+title: Authentication
+description: How accounts are created, how a sign-in is checked, and which rules protect Server Actions and API routes.
+keywords: [better auth, session, cookie, invitation, setup code, rate limit, csrf, authentication flow]
+related: [security/overview, developer/api, administration/invitations]
+---
+
+[Better Auth](https://better-auth.com/) handles passwords, sessions and links for a new password. Creating accounts is the app's own code, because there is no open registration.
+
+## Create an account
+
+`lib/auth/register.ts` knows two admissions: the setup code for the first account, and an invitation for all others. Both are used up in the same transaction that creates the account. So two people cannot use the same code at the same moment.
+
+The first account gets the role `operator`, all others the role `member`. Only the operator sees invitations and the check for new versions. The role gives **no** access to the wardrobes of others.
+
+## Sign in
+
+<Diagram caption="From the form to the first page. The browser never sees the id of the session in a script.">
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as Server Action
+  participant D as PostgreSQL (auth)
+  B->>A: Email address and password
+  A->>D: Count attempts for address and account
+  D-->>A: Below the limit
+  A->>D: Compare the password hash
+  D-->>A: Correct, create a session
+  A-->>B: Cookie (httpOnly, SameSite=Lax, Secure with HTTPS)
+  B->>A: Next page with cookie
+  A->>D: Session valid?
+  D-->>A: Id of the person
+```
+
+</Diagram>
+
+| Rule | Value |
+| --- | --- |
+| Length of a password | 10 to 128 characters |
+| Session | 30 days, renewed once per day while it is used. No copy in a cookie, so signing out counts at once |
+| Link for a new password | 30 minutes, once. All other sessions end after it |
+| Sign-in | 5 attempts per minute for each account, 10 for each internet address |
+
+## Protect your own code
+
+| Place | What to call |
+| --- | --- |
+| Page, Server Action | `withUserTransaction(…)`. Without a sign-in, it leads to the sign-in page |
+| Route that writes | First `isSameOrigin(request)`, then `getSessionUser()`, then validate the input with zod |
+| Id from a request | Nothing special: row level security finds no foreign row. Answer like for a missing one, so that nobody learns that it exists |
+
+```ts title="app/api/example/route.ts"
+export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return problem(403, "errors.refused");
+  const user = await getSessionUser();
+  if (!user) return problem(401, "errors.signInAgain");
+  // validate, then work as this person
+}
+```
+
+Next.js checks the origin of Server Actions itself. Routes need the first line.
+
+The address of the visitor for the limits comes from the last entry in `X-Forwarded-For`, which the proxy adds. [Reverse proxy](/installation/reverse-proxy)

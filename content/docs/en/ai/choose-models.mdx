@@ -1,0 +1,59 @@
+---
+title: Choose the right models
+description: What a model must be able to do for each field in the settings, how to recognise it, and what to change if answers are slow, wrong or expensive.
+keywords: [model, vision, structured output, json schema, tools, image model, slow, reasoning, background removal]
+related: [ai/connect, ai/providers, ai/privacy-costs, troubleshooting/ai-results]
+---
+
+Providers change their models every few months. So first look at what a model **can do**, and only then at its name.
+
+## What each field needs
+
+| Field in the settings | The model must | Used for |
+| --- | --- | --- |
+| Model for pictures | Accept images as input and answer in JSON | Recognise a piece, read an outfit photo, rate an outfit, learn from pictures, AI looks if it may see your pieces |
+| Model for text | Answer in JSON. For the online search also use tools | AI looks without pictures, Noise AI, online search |
+| Model for background removal | Edit images and return a transparent background | Difficult backgrounds |
+
+**The simplest choice:** one model that understands pictures, in both of the first fields. Leave the third field empty.
+
+## Words in the lists of the providers
+
+| Word | Meaning for you |
+| --- | --- |
+| Vision, image input, multimodal | Understands pictures. Necessary for the first field |
+| Structured outputs, JSON schema | Keeps to a fixed form. Best for all fields. Without it, the app asks for the form in words, and more answers can fail |
+| Tools, function calling | Necessary for the online search |
+| Reasoning, thinking | Thinks before it writes. Often better, but slow here |
+| Context, 32K, 128K | How much it can read at once. Looks with pictures need the most, plan at least 32K |
+| Mini, small, flash, nano | Smaller, faster, cheaper |
+
+## Improve step by step
+
+| You notice | Try this |
+| --- | --- |
+| Looks take a very long time | A faster model, or one without long thinking. Or switch **Let the AI see your pieces** off |
+| Colours or types are often wrong | A larger model for pictures |
+| Looks are boring or repeat themselves | A larger model for the field that does the work, see below. Also fill in your [style profile](/user-guide/style-profile) |
+| **The model’s answer could not be used** appears often | A model with structured outputs |
+| It becomes too expensive | A smaller model for text, and no pictures for looks |
+
+**Which field does the work for looks?** If the AI may see your pieces, it is the model for pictures, otherwise the model for text.
+
+## Time limits of the app
+
+After this time, the app gives up:
+
+| Task | At most |
+| --- | --- |
+| Question to the model for pictures | 120 seconds |
+| Looks for today and tomorrow | 105 seconds |
+| Message to Noise AI | 60 seconds |
+| Online search | 80 seconds |
+| Background removal with AI | 140 seconds |
+
+The operator can see in the [log](/maintenance/monitoring) how long each answer took.
+
+## Background removal
+
+It works only with OpenAI and OpenRouter, and only with models that can produce a transparent background. The settings name an example. One picture costs much more than an analysis. Before you use it, try **Remove background** without this model: plain backgrounds are free.

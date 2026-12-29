@@ -1,0 +1,101 @@
+---
+title: Logs and monitoring
+description: Read the log, understand its lines, watch the health address, and keep an eye on the free space of the server.
+keywords: [log, logs, monitoring, health, uptime, docker logs, docker stats, disk space]
+related: [troubleshooting/health-check, troubleshooting/performance, administration/storage]
+---
+
+## Read the log
+
+<Tabs group="deployment" items={["Docker Compose", "Coolify"]}>
+<Tab>
+
+```bash title="Terminal"
+docker compose logs --tail 100 garderobe
+docker compose logs -f garderobe
+```
+
+The first command shows the last 100 lines. The second one follows the log, stop it with <Kbd>Ctrl</Kbd> <Kbd>C</Kbd>. Replace `garderobe` with `postgresql` or `migrate` for the other parts.
+
+</Tab>
+<Tab>
+
+Open the service, then **Logs**, and choose the part.
+
+</Tab>
+</Tabs>
+
+The app writes no keys, no photos, no names and no words of people into the log. It can contain your domain. Read a log before you publish it.
+
+## What the lines mean
+
+Lines about normal work:
+
+| Line | Meaning |
+| --- | --- |
+| `ai answer` | One answer of the AI provider. `model` is the model, `ms` the time, `firstTextMs` the time until the first text, `inputTokens` and `outputTokens` the amount that the provider reports. With `failed`, the code of the error |
+| `looks ready` | The AI looks for a day. `ms` is the whole time, `firstLookMs` the time until the first look, `picturesMs` the time for preparing the pictures, `sheets` how many picture sheets were sent, `pieces` how many pieces were available, `looks` how many looks passed the check |
+
+Lines about a problem:
+
+| Line | Meaning | What to do |
+| --- | --- | --- |
+| `health check failed:` | Database or photo storage does not answer | [Health check](/troubleshooting/health-check) |
+| `db pool error` | A connection to the database was interrupted | Normal after a restart of the database, otherwise [Database](/troubleshooting/database) |
+| `media read failed` | A photo cannot be read or decrypted | [Photos](/troubleshooting/photos) |
+| `upload failed` | An upload was interrupted or not saved | [Photos](/troubleshooting/photos) |
+| `ai key cannot be decrypted` | <EnvVar name="ENCRYPTION_KEY" /> does not fit to the stored API key | [Encryption](/troubleshooting/encryption) |
+| `DEFAULT_AI_BASE_URL is not usable` | The address of the shared AI is wrong or blocked | [One provider for everybody](/ai/default-provider) |
+| `password reset mail could not be sent` | The mail server refused the message | [Email](/troubleshooting/email) |
+| `place search failed`, `weather refresh failed` | The outside service does not answer | [Weather and place](/troubleshooting/weather-location) |
+| `update check failed` | GitHub does not answer. No effect on the app | Nothing, or switch it off with <EnvVar name="UPDATE_CHECK" /> |
+
+## Watch the health address
+
+`https://your-domain/api/health` needs no sign-in and shows nothing private.
+
+| Answer | Meaning |
+| --- | --- |
+| Status 200, `{"ok":true}` | App, database and photo storage work |
+| Status 503, `{"ok":false}` | A part fails. The log names it |
+| No answer or 502 | The container or the proxy is down |
+
+Enter the address in a monitor such as [Uptime Kuma](https://github.com/louislam/uptime-kuma), with a request every minute. Let it run on another computer, otherwise it goes down together with the server.
+
+Docker checks the same address inside of the container every 15 seconds. After five failures, the container counts as `unhealthy`. Docker shows this, but it does not restart the container for this reason.
+
+## Watch the space
+
+A full disk is the most frequent reason for a sudden stop, because PostgreSQL can no longer write.
+
+```bash title="Terminal"
+df -h
+docker system df
+docker stats --no-stream
+```
+
+The first command shows the free space of the server, the second one what Docker uses, the third one the memory and processor of each container.
+
+Old images stay on the disk after each update. This command deletes only images that belong to no container:
+
+```bash title="Terminal"
+docker image prune -a
+```
+
+<Callout type="danger">Never use `docker volume prune -a`, and no `docker system prune` with `--volumes`. If the containers do not exist at this moment, Docker can delete your database and your photos.</Callout>
+
+## Limit the size of the logs
+
+Docker keeps logs without a limit by default. You can set one in `compose.override.yaml`:
+
+```yaml title="compose.override.yaml"
+services:
+  garderobe:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+```
+
+Then run `docker compose up -d --wait`. [Docker: JSON file logging driver](https://docs.docker.com/engine/logging/drivers/json-file/)

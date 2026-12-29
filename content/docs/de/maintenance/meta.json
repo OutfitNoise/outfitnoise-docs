@@ -1,0 +1,4 @@
+{
+  "title": "Wartung",
+  "pages": ["updates", "migrations", "backup", "restore", "key-rotation", "monitoring"]
+}

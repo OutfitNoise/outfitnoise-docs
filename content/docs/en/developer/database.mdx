@@ -1,0 +1,86 @@
+---
+title: Database
+description: The tables and how they belong together, the four database roles, row level security, and how to add a migration.
+keywords: [database, postgresql, drizzle, schema, migration, row level security, rls, tables, roles]
+related: [maintenance/migrations, developer/architecture, security/overview]
+---
+
+PostgreSQL 16 with two areas: `auth` for accounts and `app` for everything else. The structure is plain SQL in `db/migrations`. Drizzle describes the same tables for TypeScript in `lib/db/schema.ts`.
+
+## Tables
+
+<Diagram caption="The most important tables. Each row in app belongs to exactly one person, and deleting the account deletes all of them.">
+
+```mermaid
+erDiagram
+  user ||--|| profiles : has
+  profiles ||--o{ items : owns
+  profiles ||--o{ outfits : owns
+  profiles ||--o{ day_plans : plans
+  profiles ||--o{ outfit_ratings : asks
+  profiles ||--o{ chat_messages : writes
+  profiles ||--o| ai_settings : chooses
+  ai_settings ||--o| ai_credentials : "encrypted key"
+  outfits ||--|{ outfit_items : contains
+  items ||--o{ outfit_items : "part of"
+  outfits ||--o{ outfit_feedback : gets
+  outfits ||--o{ wear_log : "worn on"
+  items ||--o{ item_wears : "worn alone"
+  items ||--o{ media : photo
+  outfit_ratings ||--o{ media : photo
+  media ||--|{ media_variants : sizes
+```
+
+</Diagram>
+
+| Table | Content |
+| --- | --- |
+| `auth.user`, `account`, `session`, `verification` | Accounts, password hash, sign-ins, links for a new password |
+| `auth.invitation`, `setup_state`, `rateLimit` | Invitations, whether the setup code was used, limits |
+| `app.profiles` | Language, region, place, theme, style profile |
+| `app.items`, `item_pairs` | Pieces; which two never go together |
+| `app.outfits`, `outfit_items`, `outfit_feedback`, `wear_log`, `item_wears` | Looks, their pieces, feedback, what was worn |
+| `app.day_plans`, `daily_exclusions`, `forecasts` | Occasion, note and chosen look of a day; pieces refused for today; saved weather |
+| `app.learned_preferences`, `memories`, `sightings` | What the app learned, Noise AI Memory, pieces seen on outfit photos |
+| `app.outfit_ratings`, `chat_messages`, `product_searches` | Ratings, conversation, online searches |
+| `app.media`, `media_variants`, `media_gc` | Photos and their sizes, files that must be deleted |
+| `app.ai_settings`, `ai_credentials`, `ai_usage`, `analysis_jobs` | Provider and models, encrypted key, limits and tokens, waiting photo analyses |
+| `app.schema_migrations`, `word_ids` | Which migrations ran, words of earlier versions |
+
+## Roles
+
+| Role | Used by | May |
+| --- | --- | --- |
+| Administrator (`POSTGRES_USER`) | Database, job `migrate` | Create roles and tables |
+| `garderobe_owner` | Nobody signs in with it | Owns the tables |
+| `garderobe_app` | The app | Rows of the current person in `app` |
+| `garderobe_auth` | The app, only for accounts | Area `auth` |
+
+## Read and write data of a person
+
+Always through `withUserTransaction`. It sets the id for one transaction, and the policies in the database use it:
+
+```ts
+const pieces = await withUserTransaction((tx) => tx.select().from(items));
+```
+
+This gives only the pieces of the signed-in person, although there is no condition in the query. Without the id, the database shows nothing at all. Background jobs use `runAsUser` with the owner of an already checked job.
+
+## Add a migration
+
+1. Create the next number, for example `db/migrations/0018_short_name.sql`.
+2. Change `lib/db/schema.ts` to match.
+3. A new table with personal data needs a column `user_id`, `ENABLE` and `FORCE ROW LEVEL SECURITY`, a policy, and only the rights that `garderobe_app` needs. Take an existing file as a pattern.
+4. Run it and enter the checksum:
+
+   ```bash title="Terminal"
+   pnpm migrate
+   node ci/check-repo.mjs --migrations
+   ```
+
+5. Write a test in `tests/db`. If existing data changes, also test the upgrade.
+6. Add a row to the table of versions in `docs/deployment/updates.md` and a line to `CHANGELOG.md`.
+
+<Callout type="important">A published migration never changes, not even a comment. The pipeline and the job `migrate` compare checksums and refuse it. Correct a mistake with a new file.</Callout>
+
+Each file runs in its own transaction. Migrations run only forward. The old version can still be running while the new migration works, so prefer steps that both understand.

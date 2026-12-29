@@ -1,0 +1,68 @@
+---
+title: Pipeline and releases
+description: What GitHub Actions checks for each change, how to run the same jobs on your computer, and how a tested version becomes a release.
+keywords: [ci, github actions, pipeline, release, merge gate, ghcr, coverage, publish]
+related: [developer/testing, community/contributing, maintenance/updates]
+---
+
+There is one list of commands for GitHub and for your computer. Each job in GitHub only calls `node ci/run.mjs <job>`.
+
+## The jobs
+
+<Diagram caption="Each arrow waits until everything before it is green. A skipped or cancelled job also blocks.">
+
+```mermaid
+flowchart LR
+  V[validate] --> Q[quality]
+  V --> S[security]
+  Q --> T["unit, database, integration"]
+  S --> T
+  T --> C[coverage]
+  C --> B[build]
+  B --> E["e2e, visual, a11y, performance"]
+  E --> I[image]
+  I --> M["smoke, scan"]
+  M --> G[Merge Gate]
+```
+
+</Diagram>
+
+| Job | Checks |
+| --- | --- |
+| validate | Files, published migrations, both Compose files, scripts, workflows |
+| quality | ESLint, types, unused code, design tokens, languages, documents |
+| security | Secrets, dependencies, licences, code patterns |
+| unit, database, integration | Tests with coverage |
+| build | One production build. All later jobs use exactly this one |
+| e2e, visual, a11y, performance | The finished app in the browser |
+| image, smoke, scan | The image, both installations, backup and restore, vulnerabilities |
+
+## On your computer
+
+```bash title="Terminal"
+pnpm ci:quick
+node ci/run.mjs unit
+pnpm ci:full
+```
+
+The first command is the fast check, the second one a single job, the third one everything. `ci:full` needs Docker and about 30 minutes. Reports are in `reports/ci/`.
+
+## Rules for the pipeline
+
+- No `continue-on-error`, no skipped tests, no fixed waiting times.
+- Limits for coverage and speed may only become stricter.
+- The pipeline never updates reference pictures. Do this on purpose, look at each picture, and give the reason.
+- Exceptions for security findings stand in `ci/exceptions.json`, with a reason and an end date.
+- A new package must be at least 7 days old.
+
+## How a release is made
+
+A push to `main` publishes nothing. The maintainer does these steps:
+
+1. Move the entries in `CHANGELOG.md` to the new version and write `.github/release-notes/<version>.md` in English and German.
+2. Create the tag `v1.2.3` on a commit of `main`. The workflow “Test release” runs everything once more, with more browsers and sizes, and keeps the image.
+3. If it is green, start the workflow **Publish release** by hand. It publishes exactly the tested image and builds nothing again.
+
+The image gets the version and `sha-<commit>` as tags. `latest` moves only for stable versions and only forward. Published tags are never overwritten.
+
+Everything in detail: [`docs/development/ci-cd.md`](https://github.com/OutfitNoise/OUTFITNOISE/blob/main/docs/development/ci-cd.md) and [`release-process.md`](https://github.com/OutfitNoise/OUTFITNOISE/blob/main/docs/development/release-process.md).

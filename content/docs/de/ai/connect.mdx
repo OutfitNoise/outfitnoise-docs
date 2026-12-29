@@ -1,0 +1,77 @@
+---
+title: KI-Anbieter verbinden
+description: Vom API-Key bis zum ersten Test in sieben Schritten. Für alle, die die App benutzen, ein Zugang zum Server ist nicht nötig.
+keywords: [api-key, base-url, Modelle laden, Verbindung testen, Anbieter, Einstellungen, einrichten]
+related: [ai/providers, ai/choose-models, ai/privacy-costs, troubleshooting/ai-provider]
+---
+
+Das macht jede Person für sich. Andere sehen deinen Key nicht.
+
+Du weißt nicht, welcher Anbieter? [Vergleiche sie](/ai/providers). Bietet der Betreiber schon einen für alle an, wähle **Vom Betreiber bereitgestellt** und mach mit Schritt 5 weiter.
+
+<Steps>
+
+### Key beim Anbieter anlegen
+
+Ein API-Key ist wie ein Passwort für Programme. Du legst ihn auf der Website des Anbieters an. Stell dort nach Möglichkeit gleich eine **Ausgabengrenze** ein. Ein Abo wie ChatGPT Plus ist etwas anderes und enthält das nicht.
+
+[OpenAI](/ai/providers/openai) · [OpenRouter](/ai/providers/openrouter) · [Groq](/ai/providers/groq) · [Mistral](/ai/providers/mistral) · [Ollama](/ai/providers/ollama) · [LM Studio](/ai/providers/lm-studio)
+
+### Einstellungen öffnen
+
+<NavPath path="Einstellungen > KI" />
+
+<Shot id="ai-settings" device="both" alt="Die KI-Einstellungen mit Anbieter, Base-URL, Key und Modellen" />
+
+### Anbieter wählen
+
+Tippe auf den Namen. Die **Base-URL** steht dann schon da. Für einen anderen Anbieter wähle **Eigene Adresse** und trag sie ein. Sie endet vor `/chat/completions`, meistens mit `/v1`.
+
+### Key eintragen
+
+Füge ihn bei **API-Key** ein. Der Server speichert ihn verschlüsselt. Danach siehst du nur noch die letzten vier Zeichen.
+
+### Modelle laden
+
+Tippe auf **Modelle laden**. Die Listen darunter enthalten jetzt die Modelle deines Anbieters. Hat er keine Liste, wähle **Anderes Modell …** und tippe den Namen genau so ein, wie der Anbieter ihn schreibt.
+
+### Zwei Modelle wählen
+
+- **Modell für Bilder**: muss Bilder verstehen.
+- **Modell für Text**: darf dasselbe sein.
+
+**Modell zum Freistellen** kann leer bleiben. [Welches Modell wofür?](/ai/choose-models)
+
+### Speichern und testen
+
+Tippe auf **Speichern**, dann auf **Verbindung testen**. Die App stellt beiden Modellen eine kurze Frage und zeigt ein Ergebnis für **Text** und **Bild**. Erwartet: zweimal **funktioniert**.
+
+</Steps>
+
+## Was du danach einschalten kannst
+
+| Schalter | Wirkung |
+| --- | --- |
+| Outfits für heute und morgen von der KI | Am Anfang an. Die KI stellt die Looks zusammen. Aus: die kostenlosen Regeln der App |
+| Die KI darf deine Teile sehen | Am Anfang aus. Bei jeder Anfrage gehen bis zu 100 kleine Bilder mit. Looks werden besser, eine Anfrage kostet mehr |
+| Online-Suche anbieten | Nur mit OpenAI und OpenRouter. [Produkte suchen](/wardrobe/add-from-shop) |
+
+## Anbieter wechseln oder entfernen
+
+- **Anderes Modell:** auswählen und speichern. Sonst ändert sich nichts.
+- **Anderer Anbieter:** auswählen, Key eintragen, Modelle wählen, speichern. Der alte Key wird gelöscht, weil er zur alten Adresse gehört. Teile, Looks, Gespräche und Gedächtnis bleiben.
+- **Ohne KI:** **Entfernen** löscht Anbieter und Key. Was die KI erkannt hat, bleibt.
+
+Lösche einen alten Key am besten auch beim Anbieter.
+
+## Wenn der Test scheitert
+
+| Ergebnis | Häufige Ursache |
+| --- | --- |
+| Der API-Key fehlt oder wird nicht akzeptiert. | Nicht vollständig kopiert, gelöscht oder von einem anderen Anbieter |
+| Beim Anbieter ist das Limit oder Guthaben ausgeschöpft. | Ein neues Konto hat oft noch kein Guthaben. Lade etwas auf oder warte |
+| Der Anbieter kennt dieses Modell oder diese Adresse nicht. | Tippfehler, oder das Modell gibt es nicht mehr. Lade die Modelle neu |
+| Dieses Modell verarbeitet keine Bilder. | Wähle ein Modell, das Bilder versteht |
+| Diese Adresse liegt in einem gesperrten Netz. | Einen Server im eigenen Netz muss [der Betreiber erlauben](/configuration/network) |
+
+Alle Meldungen: [Probleme mit dem KI-Anbieter](/troubleshooting/ai-provider)

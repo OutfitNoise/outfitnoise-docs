@@ -1,0 +1,146 @@
+---
+title: Frequently asked questions
+description: Short answers about cost, AI, privacy, phones, several people, moving to another server and what the app cannot do.
+keywords: [faq, questions, cost, free, raspberry pi, offline, app store, share, move]
+related: [getting-started/introduction, troubleshooting, reference/glossary]
+---
+
+## Before the installation
+
+<Accordion title="What does OUTFITNOISE cost?">
+
+The software costs nothing and has no paid functions. You pay for your server, and for the AI if you use a paid provider. See [Privacy and costs of the AI](/ai/privacy-costs).
+
+</Accordion>
+
+<Accordion title="Do I need an AI?">
+
+No. The closet, looks by rules, planning, wear history and statistics work without one. Without AI you enter the details of a piece yourself. [What needs AI](/ai/how-it-works)
+
+</Accordion>
+
+<Accordion title="Does it run on a Raspberry Pi or a NAS?">
+
+Only on devices with an Intel or AMD processor. The published image does not exist for ARM, so a Raspberry Pi cannot run it. [Requirements](/installation/requirements)
+
+</Accordion>
+
+<Accordion title="Can I try it on my own computer?">
+
+Yes, with Docker Desktop. On this computer it works under `http://localhost:3000`. For a phone you need a domain with HTTPS. [Quick start](/getting-started/quick-start)
+
+</Accordion>
+
+<Accordion title="Is there a hosted version?">
+
+The project does not offer one. There is no server of the project on which you could register.
+
+</Accordion>
+
+<Accordion title="Can I use my existing PostgreSQL?">
+
+The included Compose files start their own PostgreSQL 16, and the documentation describes only this. The database for the app is small, and the separate one does not touch your others.
+
+</Accordion>
+
+## Use
+
+<Accordion title="Is there an app for iPhone or Android?">
+
+Not in a store. You install the website on the home screen, then it opens like an app. This needs HTTPS. [Navigation and installation](/user-guide/navigation)
+
+</Accordion>
+
+<Accordion title="Does it work without internet?">
+
+No. Without a connection you see a page that says so. The app stores no private data in the browser for use offline.
+
+</Accordion>
+
+<Accordion title="Can my family share one installation?">
+
+Yes. Each person gets an [invitation](/administration/invitations) and an own closet. Nobody sees the clothes of another person.
+
+</Accordion>
+
+<Accordion title="Can two people share one closet?">
+
+No. Each piece belongs to one account. If you want a common closet, use one account together.
+
+</Accordion>
+
+<Accordion title="Must I photograph everything at once?">
+
+No. Begin with what you wear most. For the first looks you need something for the upper and lower body, and shoes. [First steps](/getting-started/first-steps)
+
+</Accordion>
+
+<Accordion title="Why does the same piece come back so rarely or so often?">
+
+The app avoids what you wore a short time ago, and it learns from your feedback. [How looks are chosen](/outfits/recommendations)
+
+</Accordion>
+
+<Accordion title="Can I change the language later?">
+
+Yes, under <NavPath path="Settings > General" />. Names and notes that you wrote stay as they are.
+
+</Accordion>
+
+## Privacy and AI
+
+<Accordion title="Who can see my photos?">
+
+In the app, only you. The files on the server are encrypted. But the person who runs the server has the key and could technically read them. If you use the AI, the provider gets the photos that you have it read. [Data protection](/security/data-protection)
+
+</Accordion>
+
+<Accordion title="Can I use the AI completely at home?">
+
+Yes, with a model on your own computer or server, for example with [Ollama](/ai/providers/ollama). You need a computer that is fast enough, and good results depend on the model.
+
+</Accordion>
+
+<Accordion title="Does ChatGPT Plus or Claude Pro count as an API key?">
+
+No. A subscription for a chat and access to an API are separate products with separate bills. You need a key from the API platform of the provider.
+
+</Accordion>
+
+<Accordion title="Why does the AI not work, although my key is right?">
+
+Often the account has no credit, or the model cannot read images. **Test connection** shows the reason. [AI provider](/troubleshooting/ai-provider)
+
+</Accordion>
+
+## Operate
+
+<Accordion title="Does it update by itself?">
+
+No. You see a new version under <NavPath path="Settings > General" /> and start the update when you want. [Updates](/maintenance/updates)
+
+</Accordion>
+
+<Accordion title="How do I move to another server?">
+
+Make a [backup](/maintenance/backup), install the app on the new server with **the same keys**, and [restore](/maintenance/restore) it there.
+
+</Accordion>
+
+<Accordion title="I lost the encryption key. What now?">
+
+Without <EnvVar name="MEDIA_ENCRYPTION_KEY" /> nobody can read the photos any more, including the project. Look into your password manager and old backups first. Details of the pieces are still there. [Encryption keys](/troubleshooting/encryption#the-key-is-lost-for-good)
+
+</Accordion>
+
+<Accordion title="Can I read my downloaded data in again?">
+
+No. The JSON file is for your information. For a move, use a backup.
+
+</Accordion>
+
+<Accordion title="May I change the app and offer it to others?">
+
+Yes, also for money. Whoever uses your changed version through a network must be able to get its source code. [License](/community/license)
+
+</Accordion>

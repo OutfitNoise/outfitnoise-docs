@@ -1,0 +1,52 @@
+---
+title: Requirements
+description: Which server, software, domain and storage OUTFITNOISE needs, which numbers are measured and which are only a recommendation.
+keywords: [cpu, ram, arm64, amd64, domain, https, storage, hardware, minimum]
+related: [installation/docker-compose, installation/coolify, configuration/network, administration/storage]
+---
+
+## The short list
+
+| What | Needed | Why |
+| --- | --- | --- |
+| Server or computer | Yes, with an Intel or AMD processor (`linux/amd64`) | The published image exists only for this platform. A Raspberry Pi or another ARM device cannot run it |
+| Docker with Compose v2, **or** Coolify | Yes | Both ways start the same containers |
+| Domain with HTTPS | For real use, yes | Without HTTPS, many browsers block the camera and the installation as an app |
+| PostgreSQL | No, it is included | The installation starts its own PostgreSQL 16 |
+| AI provider | No | Closet, looks by rules, planning and statistics work without one |
+| Mail server | No | Only for "Forgot your password?" |
+
+## Processor and memory
+
+The project has not measured a minimum. As a starting point for a few people, plan **2 processor cores and 2 GB of free memory**. This is a recommendation, not a tested limit. The AI work happens at your provider, so the server itself does little: it scales pictures, removes plain backgrounds and calculates looks.
+
+A model that runs on your own server is a different story. See [Ollama](/ai/providers/ollama) for what it needs.
+
+## Disk space
+
+- The two images need less than 1 GB together.
+- Each person may store **2048 MB of photos** by default. You change this for everybody with <EnvVar name="MEDIA_QUOTA_MB" />.
+- Plan the same space again for each backup that you keep.
+
+Example: five people with the default limit can use up to 10 GB. Three backups need up to another 30 GB, preferably on another computer.
+
+## Network
+
+| Direction | Port | For |
+| --- | --- | --- |
+| In | 443 (and 80 for the certificate) | People open the app through your proxy or Coolify |
+| Out | 443 | The server loads images, asks the AI provider, the weather, the place search, shops and GitHub |
+| Out | 465 or 587 | Only with a mail server |
+
+The database never needs an open port. [Which address the app calls, and when](/security/data-protection)
+
+## Browser
+
+A current Chrome, Edge, Firefox or Safari. The tests of the project use Chromium for each change, and Firefox and WebKit in a larger weekly run. JavaScript must be on.
+
+## Before you start
+
+- [ ] You can sign in to the server with a terminal, or open Coolify
+- [ ] The DNS entry of your domain points to the server
+- [ ] You have a password manager for the two keys
+- [ ] You know where a backup outside of this server can go

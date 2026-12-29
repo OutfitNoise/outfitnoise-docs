@@ -1,0 +1,89 @@
+---
+title: Schnellstart
+description: Der kürzeste Weg von einem Rechner mit Docker bis zum ersten Look. Probier es zuerst auf deinem Computer aus oder installiere gleich richtig.
+keywords: [installieren, starten, docker, localhost, ausprobieren]
+related: [installation/docker-compose, installation/coolify, getting-started/first-setup, installation/requirements]
+---
+
+Diese Seite ist für dich, wenn du Docker schon hast. Ist Docker neu für dich, dann nimm die ausführliche Anleitung für [Docker Compose](/installation/docker-compose). Sie erklärt jeden Schritt.
+
+## Welcher Weg passt zu dir?
+
+| Du hast | Nimm |
+| --- | --- |
+| Einen Computer mit Docker Desktop und willst dir die App ansehen | Die Schritte auf dieser Seite |
+| Einen Server, auf dem du Docker selbst betreibst | [Docker Compose](/installation/docker-compose) |
+| Einen Server mit Coolify | [Coolify](/installation/coolify) |
+| Nur einen Link von jemandem, der OUTFITNOISE betreibt | Du musst nichts installieren. Weiter bei [Erste Schritte](/getting-started/first-steps) |
+
+## Auf diesem Computer ausprobieren
+
+Du brauchst Docker mit Compose v2, Git und etwa 2 GB freien Platz. Der Computer muss einen Prozessor von Intel oder AMD haben, denn das Image gibt es nur für `linux/amd64`.
+
+<Steps>
+
+### Dateien holen
+
+```bash title="Terminal"
+git clone https://github.com/OutfitNoise/OUTFITNOISE.git
+cd OUTFITNOISE
+```
+
+Jetzt hast du einen Ordner mit `docker-compose.yml` und den Setup-Skripten.
+
+### Konfiguration erzeugen
+
+Das Skript schreibt eine Datei `.env` mit zufälligen Passwörtern und Schlüsseln. Es zeigt keinen davon an.
+
+<Tabs group="os" items={["Linux und macOS", "Windows"]}>
+<Tab>
+
+```bash title="Terminal"
+sh scripts/setup.sh --image ghcr.io/outfitnoise/outfitnoise:latest
+```
+
+</Tab>
+<Tab>
+
+```powershell title="Terminal"
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -Image ghcr.io/outfitnoise/outfitnoise:latest
+```
+
+</Tab>
+</Tabs>
+
+Du siehst, dass `.env` angelegt wurde, und die nächsten Schritte.
+
+### Starten
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+Docker lädt die Images, legt die Datenbank an und startet die App. Der Befehl endet, wenn die App bereit ist. Beim ersten Mal dauert das ein paar Minuten.
+
+### Konto anlegen
+
+Öffne `http://localhost:3000`. Die App fragt nach einem Einrichtungscode. Er steht in der Datei `.env` hinter `SETUP_TOKEN=`. Danach geht es weiter mit der [ersten Einrichtung](/getting-started/first-setup).
+
+</Steps>
+
+<Callout type="important">Auf `localhost` kann nur dieser Computer die App öffnen. Für das Handy brauchst du einen Server mit HTTPS. Trag in einem Test noch nicht deinen echten Kleiderschrank ein: Ein Umzug ist möglich, macht aber mehr Arbeit als ein Start auf dem Server.</Callout>
+
+## Den Test wieder entfernen
+
+```bash title="Terminal"
+docker compose down
+```
+
+Das stoppt die App und behält die Daten. Um auch die Testdaten zu löschen:
+
+<Callout type="danger" title="Löscht die Datenbank und alle Fotos">
+
+```bash
+docker compose down --volumes
+```
+
+Nimm das nur bei einer Testinstallation. Es lässt sich nicht rückgängig machen.
+
+</Callout>

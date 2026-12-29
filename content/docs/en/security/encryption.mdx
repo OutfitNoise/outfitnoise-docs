@@ -1,0 +1,57 @@
+---
+title: How encryption works
+description: What is encrypted with which key, what stays readable in the database, and which attacks this stops.
+keywords: [encryption, AES-256-GCM, at rest, MEDIA_ENCRYPTION_KEY, ENCRYPTION_KEY, https, tls]
+related: [configuration/secrets, maintenance/key-rotation, troubleshooting/encryption]
+---
+
+## What is encrypted
+
+| Data | Encrypted in storage | With |
+| --- | --- | --- |
+| Photos, also small versions and cut-out pictures | Yes | <EnvVar name="MEDIA_ENCRYPTION_KEY" /> |
+| API keys of the people | Yes | <EnvVar name="ENCRYPTION_KEY" /> |
+| Passwords | Only as a hash. Nobody can calculate them back | – |
+| Names of pieces, looks, style profile, conversations | **No.** Protected by the rights of the database | – |
+| The way between browser and server | Yes, if your proxy offers HTTPS | Certificate of the proxy |
+
+If the texts must also be encrypted on the disk, encrypt the whole disk of the server, for example with LUKS under Linux.
+
+## How it works
+
+The method is AES-256 in GCM mode, for photos and API keys. Each file gets a new random start value. The encryption also covers to whom the file belongs: a file that somebody assigns to another person in the database can no longer be opened.
+
+For an API key, the address of the provider belongs to it. If the address changes, the key does not go with it. So nobody can send your key to a foreign server by changing the address.
+
+<Diagram caption="A photo is encrypted before it reaches the disk for the first time.">
+
+```mermaid
+flowchart LR
+  U[Upload] --> C[Decode, remove metadata, write as WebP]
+  C --> E[Encrypt]
+  E --> V[(Volume garderobe-media)]
+  V --> D[Decrypt after the check of the session]
+  D --> B[Browser]
+```
+
+</Diagram>
+
+## What it stops, and what not
+
+| Somebody has | Can they see photos? |
+| --- | --- |
+| A copy of the volumes | No |
+| Your backup without the keys | No, but the texts in the database |
+| Your backup **and** the keys | Yes |
+| Access to the running server | Yes, the keys are there |
+
+This is why the keys belong in a password manager and never next to the backup.
+
+## Rules for the two keys
+
+- Each one is Base64 of exactly 32 bytes. With another format, the app does not start.
+- They are different from each other.
+- They never change on their own. The app never creates or replaces a key.
+- A wrong but valid key changes nothing. The photos are only not visible until the right one is back.
+
+[Create and save keys](/configuration/secrets), [Change a key](/maintenance/key-rotation)

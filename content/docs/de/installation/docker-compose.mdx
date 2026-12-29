@@ -1,0 +1,212 @@
+---
+title: Mit Docker Compose installieren
+description: Die ganze Anleitung für deinen eigenen Server, von der Installation von Docker bis zum ersten Backup. Jeder Befehl ist erklärt, mit dem Ergebnis, das du sehen solltest.
+keywords: [docker compose, setup.sh, setup.ps1, Server, vps, ubuntu, debian, installieren]
+related: [configuration/minimal, installation/reverse-proxy, maintenance/updates, troubleshooting/startup]
+---
+
+Am Ende dieser Anleitung läuft OUTFITNOISE auf deinem Server, startet nach einem Neustart von selbst, ist über HTTPS erreichbar und hat ein erstes Backup. Plane etwa 30 Minuten ein. Für Coolify gibt es eine [eigene Anleitung](/installation/coolify).
+
+Du brauchst einen Linux-Server mit Prozessor von Intel oder AMD, einen Benutzer, der `sudo` benutzen darf, und eine Domain, die auf den Server zeigt. [Alle Voraussetzungen](/installation/requirements)
+
+<Steps>
+
+### Docker installieren
+
+Überspring diesen Schritt, wenn `docker compose version` schon eine Version ab 2 zeigt.
+
+Docker beschreibt die Installation für jedes System. Nimm die offizielle Seite für deins, denn die Pakete der Distribution sind oft alt:
+
+- [Ubuntu](https://docs.docker.com/engine/install/ubuntu/)
+- [Debian](https://docs.docker.com/engine/install/debian/)
+- [Andere Systeme](https://docs.docker.com/engine/install/)
+
+Prüfe danach beide Teile:
+
+```bash title="Terminal"
+docker --version
+docker compose version
+```
+
+**Erwartetes Ergebnis:** zwei Versionsnummern. Ist der zweite Befehl unbekannt, fehlt das Paket `docker-compose-plugin`.
+
+Siehst du `permission denied while trying to connect to the Docker daemon socket`, dann setz vor jeden Docker-Befehl ein `sudo`.
+
+### Dateien holen
+
+Such einen Platz für die Installation aus, zum Beispiel `/opt/outfitnoise`:
+
+```bash title="Terminal"
+sudo git clone https://github.com/OutfitNoise/OUTFITNOISE.git /opt/outfitnoise
+sudo chown -R "$USER" /opt/outfitnoise
+cd /opt/outfitnoise
+```
+
+Der erste Befehl lädt das Repository. Der zweite macht dich zum Besitzer, damit du Dateien ohne `sudo` bearbeiten kannst. Du brauchst daraus drei Dinge:
+
+<FileTree>
+
+- /opt/outfitnoise
+  - docker-compose.yml: die Container
+  - scripts/setup.sh: erzeugt die Konfiguration
+  - ops: Backup und Wiederherstellung
+  - .env: deine Konfiguration, entsteht im nächsten Schritt
+
+</FileTree>
+
+<Callout type="important">Ändere den Namen dieses Ordners nicht. Docker Compose benutzt ihn für die Namen der Volumes. Mit einem anderen Ordnernamen legt Docker neue, leere Volumes an, und deine Daten scheinen weg zu sein.</Callout>
+
+### Konfiguration erzeugen
+
+Ersetze die Adresse durch deine. Schreib sie genau so, wie Personen sie im Browser öffnen, mit `https://` und ohne Pfad:
+
+<Tabs group="os" items={["Linux und macOS", "Windows"]}>
+<Tab>
+
+```bash title="Terminal"
+sh scripts/setup.sh --image ghcr.io/outfitnoise/outfitnoise:latest --url https://kleidung.example.org
+```
+
+</Tab>
+<Tab>
+
+```powershell title="Terminal"
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -Image ghcr.io/outfitnoise/outfitnoise:latest -Url https://kleidung.example.org
+```
+
+</Tab>
+</Tabs>
+
+Das Skript schreibt die `.env`. Es erzeugt jedes Passwort und jeden Schlüssel zufällig, macht die Datei nur für dich lesbar und zeigt keinen Wert an. Gibt es schon eine `.env`, ändert es nichts.
+
+| Option | Standard | Bedeutung |
+| --- | --- | --- |
+| `--image` / `-Image` | nötig | Welche Version. `:latest` ist die neueste stabile |
+| `--url` / `-Url` | `http://localhost:3000` | Die Adresse der App |
+| `--port` / `-Port` | `3000` | Der Port auf dem Server |
+| `--dir` / `-Dir` | der Ordner über `scripts` | Wohin die `.env` kommt |
+
+**Erwartetes Ergebnis:** eine Meldung, dass `.env` angelegt wurde, und die nächsten Schritte. Die Meldungen des Skripts sind auf Englisch.
+
+### Die zwei Schlüssel sichern
+
+Ohne diese zwei Werte sind Fotos und API-Keys verloren, auch mit einem Backup. Zeig sie einmal an und kopiere sie in deinen Passwort-Manager:
+
+```bash title="Terminal"
+grep ENCRYPTION_KEY .env
+```
+
+<Callout type="security">Die `.env` enthält jedes Geheimnis der Installation. Schick sie niemandem, leg sie nicht in Git, und poste sie nie in einem Issue oder auf Discord.</Callout>
+
+### Container starten
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+`up` legt alles an und startet es, `-d` lässt es im Hintergrund laufen, und `--wait` beendet den Befehl erst, wenn die App bereit ist. Docker startet drei Container in dieser Reihenfolge:
+
+1. `postgresql`, die Datenbank
+2. `migrate`, ein kurzer Job, der Tabellen und Rollen anlegt und dann endet
+3. `garderobe`, die App
+
+**Erwartetes Ergebnis:** Alle Zeilen enden mit `Healthy`, `Exited` oder `Started`, und keine Zeile ist rot.
+
+### Zustand prüfen
+
+```bash title="Terminal"
+docker compose ps -a
+curl http://127.0.0.1:3000/api/health
+```
+
+**Erwartetes Ergebnis:** `garderobe` und `postgresql` sind `healthy`, `migrate` ist `Exited (0)`. Der zweite Befehl antwortet `{"ok":true}`.
+
+Wenn nicht, lies das Log: `docker compose logs --tail 100 garderobe`. [Probleme beim Start](/troubleshooting/startup)
+
+### HTTPS einrichten
+
+Die App lauscht jetzt nur auf dem Server selbst, unter `127.0.0.1:3000`. Ein Reverse Proxy bringt sie mit einem Zertifikat ins Internet. Mit Caddy sind es drei Zeilen:
+
+```text title="/etc/caddy/Caddyfile"
+kleidung.example.org {
+	reverse_proxy 127.0.0.1:3000
+}
+```
+
+[Vollständige Beispiele für Caddy, nginx und Traefik](/installation/reverse-proxy)
+
+### Konto anlegen
+
+Öffne deine Domain. Zeig den Einrichtungscode an und gib ihn auf der Seite ein:
+
+```bash title="Terminal"
+grep SETUP_TOKEN .env
+```
+
+Mach mit der [ersten Einrichtung](/getting-started/first-setup) weiter und komm für die letzten zwei Schritte zurück.
+
+### Neustart des Servers testen
+
+Du musst nichts einstellen. Die Container haben die Regel `restart: unless-stopped`: Docker startet sie nach einem Absturz und nach einem Neustart wieder. Probier es einmal aus:
+
+```bash title="Terminal"
+sudo reboot
+```
+
+Nach einer Minute muss die App wieder da sein. Wenn nicht, startet Docker selbst nicht mit dem System: `sudo systemctl enable docker`.
+
+### Erstes Backup machen
+
+```bash title="Terminal"
+sh ops/backup.sh "$(docker compose ps -q garderobe)" "$(docker compose ps -q postgresql)" "$HOME/outfitnoise-$(date +%F)"
+```
+
+Die App steht für die Zeit der Kopie. **Erwartetes Ergebnis:** `Backup written to …`. Kopiere den Ordner auf einen anderen Rechner. [Automatische Backups und Wiederherstellung](/maintenance/backup)
+
+</Steps>
+
+## Wo deine Daten liegen
+
+Docker bewahrt sie in zwei Volumes auf. Sie überstehen Updates, Neustarts und `docker compose down`.
+
+| Volume | Inhalt |
+| --- | --- |
+| `<ordner>_postgresql-data` | Konten, Teile, Looks, Einstellungen |
+| `<ordner>_garderobe-media` | Die verschlüsselten Fotos |
+
+```bash title="Terminal"
+docker volume ls
+```
+
+<Callout type="danger">`docker compose down --volumes` und `docker volume rm` löschen sie endgültig.</Callout>
+
+## Später eine Einstellung ändern
+
+Bearbeite die `.env` und führe den Startbefehl noch einmal aus. Docker erneuert nur die Container, deren Einstellungen sich geändert haben:
+
+```bash title="Terminal"
+docker compose up -d --wait
+```
+
+Ein einfaches `docker compose restart` liest die `.env` **nicht** neu.
+
+Eigene Ergänzungen, zum Beispiel ein Container mit Ollama oder ein anderes Netz, gehören in eine Datei `compose.override.yaml` im selben Ordner. Docker Compose liest sie von selbst, und ein Update der `docker-compose.yml` überschreibt sie nicht.
+
+## Nützliche Befehle
+
+| Aufgabe | Befehl |
+| --- | --- |
+| Log mitlesen | `docker compose logs -f garderobe` |
+| Stoppen, Daten behalten | `docker compose stop` |
+| Wieder starten | `docker compose start` |
+| Nur die App neu starten | `docker compose restart garderobe` |
+| [Update](/maintenance/updates) | `docker compose pull && docker compose up -d --wait` |
+
+## Weiter
+
+<Cards>
+<Card title="Personen einladen" href="/administration/invitations">Jede Person bekommt einen eigenen Closet</Card>
+<Card title="KI-Anbieter verbinden" href="/ai/connect">Freiwillig</Card>
+<Card title="Alle Einstellungen" href="/configuration/environment-variables">Jede Variable suchen und filtern</Card>
+<Card title="Sicher aktualisieren" href="/maintenance/updates">Backup, laden, prüfen</Card>
+</Cards>

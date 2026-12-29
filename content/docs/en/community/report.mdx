@@ -1,0 +1,57 @@
+---
+title: Report a problem or a vulnerability
+description: Write an error report that can be solved quickly, suggest a function, and report a security problem in private.
+keywords: [bug report, issue, security, vulnerability, feature request, report]
+related: [troubleshooting, community/contributing, security/overview]
+---
+
+## Which way?
+
+| What | Where |
+| --- | --- |
+| Question, “how do I …” | [Discord](https://discord.gg/TGqtqbKYub) |
+| Error in the app | [Bug report](https://github.com/OutfitNoise/OUTFITNOISE/issues/new?template=bug-report.yml) |
+| Idea or wish | [Idea or wish](https://github.com/OutfitNoise/OUTFITNOISE/issues/new?template=feature-request.yml) |
+| Mistake in this documentation | **Report an issue** at the edge of the article |
+| Security problem | **[In private](#security-problems)** |
+
+## A report that helps
+
+First look into [Troubleshooting](/troubleshooting) and search the [existing issues](https://github.com/OutfitNoise/OUTFITNOISE/issues). Then write:
+
+1. **Version**, from <NavPath path="Settings > General" />
+2. **Installation**: Docker Compose or Coolify, and its version
+3. **Device and browser**, if you see it in the interface
+4. **Steps**: what did you do, one after the other?
+5. **Expected and actual**: what should have happened, what happened?
+6. **Log lines** around this moment, without private data
+
+An example:
+
+```text
+Version 0.9.0, Docker Compose on Debian 13, Firefox 148 on Android
+
+1. Open Closet, choose Add
+2. Choose three photos at once
+3. Press Add 3 pieces
+
+Expected: three new pieces.
+Actual: two pieces, the third shows "The photo was not saved."
+Log: upload failed { name: 'Error' }
+```
+
+<Callout type="security">Remove your domain, email addresses and names before you publish it. Never add `.env`, keys, passwords, setup codes, invitation links or photos of people.</Callout>
+
+## Security problems
+
+Please open **no** public issue, no pull request and no message on Discord.
+
+1. Open the [Security tab](https://github.com/OutfitNoise/OUTFITNOISE/security) of the repository.
+2. Choose **Report a vulnerability**. Only you and the maintainer can read it.
+3. Describe the version, the installation, what somebody can reach with it, which account they need, and the steps, best with synthetic data.
+
+If the button is missing, open a normal issue with the title “Security contact” and **without details**. The maintainer then opens a private way.
+
+Test only on your own installation. Please publish details only when a repair is available. You get an answer in the report, and the note about the repair names you if you want. One person maintains the project, so there is no promised time, and there is no reward.
+
+Only the newest stable version gets security repairs. Problems of your AI provider, your proxy or Coolify belong to those projects.
