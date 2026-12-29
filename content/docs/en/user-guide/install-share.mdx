@@ -1,0 +1,80 @@
+---
+title: Install the app and share with it
+description: Put OUTFITNOISE on your home screen, and send photos and shop links to it from the share menu of your Android phone.
+keywords: [install, home screen, android, iphone, pwa, share, share menu, gallery, shop link, shortcuts, app icon]
+related: [user-guide/navigation, wardrobe/add-photo, wardrobe/add-from-shop, installation/reverse-proxy]
+---
+
+OUTFITNOISE is a website that behaves like an app. You do not need a store. You need an address that starts with `https://`.
+
+## Put it on the home screen
+
+The app says how it works on your device under <NavPath path="Settings > General > App on this device" />.
+
+<Tabs group="platform" items={["Android", "iPhone and iPad", "Computer"]}>
+<Tab>
+
+1. Open the address of your installation in Chrome.
+2. Go to <NavPath path="Settings > General" /> and tap **Install the app**. If there is no button, open the menu with the three dots and choose **Install app** or **Add to home screen**.
+3. Confirm. The icon appears on the home screen or in the list of your apps.
+
+</Tab>
+<Tab>
+
+1. Open the address in Safari.
+2. Tap the share symbol.
+3. Choose **Add to Home Screen** and confirm.
+
+</Tab>
+<Tab>
+
+In Chrome and Edge, use **Install the app** in the settings, or the symbol at the right end of the address bar.
+
+</Tab>
+</Tabs>
+
+A long press on the icon shows shortcuts on Android: **Add**, **Closet** and **Rate an outfit**.
+
+## Share a photo with OUTFITNOISE
+
+This works with the installed app on Android, and with Chrome or Edge on many computers.
+
+<Steps>
+
+### Share
+
+Open a photo in your gallery, tap **Share** and choose **OUTFITNOISE**. You can also share several photos at once, up to 20.
+
+### Choose what happens
+
+<Shot id="share" device="both" alt="The dialog Shared with OUTFITNOISE with a photo and the choices below it" />
+
+| Choice | What it does | You need |
+| --- | --- | --- |
+| Save as a piece | The photo becomes a piece. Then you choose the category as with every [photo](/wardrobe/add-photo) | Nothing else |
+| All pieces from an outfit photo | The AI finds [every piece on the photo](/wardrobe/add-from-outfit-photo) | One photo and an AI provider with a model for pictures |
+| Rate an outfit | Opens the [rating](/outfits/rating) with this photo | One photo and an AI provider with a model for pictures |
+
+If only one thing is possible, the app goes there directly.
+
+</Steps>
+
+## Share a link from a shop
+
+Open the page of a piece that you own, tap **Share** and choose **OUTFITNOISE**. The address then stands in the form for [shop links](/wardrobe/add-from-shop). Your server opens the page only after you say so.
+
+## What happens with shared content
+
+- Until you choose, the content is only in the memory of your browser, for at most two minutes. Nothing is saved, and nothing goes to an AI provider.
+- It can be opened once. After that, share it again.
+- If you are signed out, sign in first and then share it once more.
+
+## If it does not work
+
+| What you see | Reason and solution |
+| --- | --- |
+| No **Install the app** button | Not every browser offers it. Use the menu of the browser |
+| "Your browser can only install the app over HTTPS." | The address starts with `http://`. The person who runs the server sets up a [domain with HTTPS](/installation/reverse-proxy) |
+| OUTFITNOISE is not in the share menu | Install the app first. If you installed it before version 0.11.0, your phone can take some time until it notices the change. If it still does not appear, remove the app and install it again. Your data stays on the server |
+| Nothing in the share menu of an iPhone or iPad | Apple does not offer this to web apps. Save the photo and add it with <NavPath path="Add > Choose photos" />, or copy the link |
+| "No photo or link arrived." | More than two minutes passed, or it was opened before. Share it again |

@@ -1,6 +1,6 @@
 ---
 title: Groq
-description: Schnelle Antworten für Text und Bilder. Welche Modelle Bilder verstehen, warum ein Schalter aus bleiben sollte und wie du eine Ausgabengrenze setzt.
+description: Schnelle Antworten für Text und Bilder. Welche Modelle Bilder verstehen, wie viele deiner Teile die KI sieht und wie du eine Ausgabengrenze setzt.
 keywords: [groq, qwen, gpt-oss, schnell, console.groq.com, Vision, Ausgabengrenze]
 related: [ai/connect, ai/choose-models, ai/privacy-costs]
 ---
@@ -32,7 +32,7 @@ Geprüft in der [Dokumentation von Groq](https://console.groq.com/docs/models) a
 | Modell für Bilder | `qwen/qwen3.8-27b` | Höchstens 3 Bilder pro Anfrage |
 | Modell für Text | `openai/gpt-oss-120b`, schneller: `openai/gpt-oss-20b` | Verstehen keine Bilder |
 
-<Callout type="important" title="Lass „Die KI darf deine Teile sehen“ aus">Für Looks mit Bildern schickt die App bis zu fünf Blätter mit je 20 Teilen. Das Modell für Bilder oben nimmt nur drei an. Mit mehr als etwa 60 verfügbaren Teilen kann die Anfrage scheitern. Ohne diesen Schalter wählt das Modell für Text die Looks nach den Beschreibungen, und es gibt keine solche Grenze.</Callout>
+<Callout type="info" title="Looks mit Bildern: die besten 60 Teile">Mit **Die KI darf deine Teile sehen** schickt die App anderen Anbietern bis zu fünf Bögen mit je 20 Teilen. Das Modell für Bilder oben nimmt nur drei Bilder pro Anfrage. Bei Groq schickt die App deshalb drei Bögen mit den besten 60 Teilen, alle anderen kennt das Modell aus den Beschreibungen. Bis Version 0.10.0 sah die KI mit mehr als 60 Teilen gar keine Bilder.</Callout>
 
 Teile erkennen und Outfits beurteilen braucht ein Bild pro Anfrage und ist nicht betroffen.
 

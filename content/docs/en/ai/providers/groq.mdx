@@ -1,6 +1,6 @@
 ---
 title: Groq
-description: Fast answers for text and pictures. Which models understand pictures, why one switch should stay off, and how to set a spending limit.
+description: Fast answers for text and pictures. Which models understand pictures, how many of your pieces the AI sees, and how to set a spending limit.
 keywords: [groq, qwen, gpt-oss, fast, console.groq.com, vision, spend limit]
 related: [ai/connect, ai/choose-models, ai/privacy-costs]
 ---
@@ -32,7 +32,7 @@ Checked in the [Groq documentation](https://console.groq.com/docs/models) on 28 
 | Model for pictures | `qwen/qwen3.8-27b` | At most 3 pictures per request |
 | Model for text | `openai/gpt-oss-120b`, faster: `openai/gpt-oss-20b` | Do not understand pictures |
 
-<Callout type="important" title="Leave “Let the AI see your pieces” off">For looks with pictures, the app sends up to five sheets with 20 pieces each. The model for pictures above accepts only three. With more than about 60 available pieces, the request can fail. Without this switch, the model for text chooses the looks from the descriptions, and there is no such limit.</Callout>
+<Callout type="info" title="Looks with pictures: the best 60 pieces">With **Let the AI see your pieces**, the app sends other providers up to five sheets with 20 pieces each. The model for pictures above takes only three pictures per request. So with Groq the app sends three sheets with the best 60 pieces, and the model knows all others from their descriptions. Up to version 0.10.0, the AI saw no pictures at all with more than 60 pieces.</Callout>
 
 Recognising pieces and rating outfits needs one picture per request, so it is not affected.
 
