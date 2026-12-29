@@ -1097,8 +1097,8 @@ export const ENV_VARS: readonly EnvVariable[] = [
       [
         "REFERENCE",
         "ghcr.io/outfitnoise/outfitnoise@sha256:<digest>",
-        "The published image with its digest, for the release page and the deployment.",
-        "Das veröffentlichte Image mit Digest, für die Release-Seite und das Deployment.",
+        "The published image with its digest, for the release page and the Discord message.",
+        "Das veröffentlichte Image mit Digest, für die Release-Seite und die Nachricht in Discord.",
         false,
       ],
       [
@@ -1114,35 +1114,6 @@ export const ENV_VARS: readonly EnvVariable[] = [
         "Repository secret: posts new releases to a Discord channel.",
         "Repository-Secret: meldet neue Releases in einem Discord-Kanal.",
         true,
-      ],
-      [
-        "COOLIFY_DEPLOY",
-        "true",
-        "Repository variable: a published stable version is deployed to your own Coolify.",
-        "Repository-Variable: Eine veröffentlichte stabile Version wird auf dein eigenes Coolify gebracht.",
-        false,
-      ],
-      [
-        "COOLIFY_URL",
-        "https://coolify.example.org",
-        "Repository variable: address of this Coolify.",
-        "Repository-Variable: Adresse dieses Coolify.",
-        false,
-      ],
-      [
-        "COOLIFY_SERVICE_UUID",
-        "<uuid>",
-        "Repository variable: the service in Coolify that gets the new image.",
-        "Repository-Variable: der Dienst in Coolify, der das neue Image bekommt.",
-        false,
-      ],
-      ["COOLIFY_TOKEN", "", "Repository secret: API token of Coolify.", "Repository-Secret: API-Token von Coolify.", true],
-      [
-        "PUBLIC_URL",
-        "https://clothes.example.org",
-        "Repository variable: address at which the workflow checks the health after the deployment.",
-        "Repository-Variable: Adresse, an der der Workflow nach dem Deployment den Zustand prüft.",
-        false,
       ],
     ] as const
   ).map(([name, example, en, de, sensitive]): EnvVariable => ({
