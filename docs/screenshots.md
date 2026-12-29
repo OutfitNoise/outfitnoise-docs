@@ -17,10 +17,10 @@ You need Docker, a checkout of the app next to this repository, and the image of
 
 ```sh
 cd ../OUTFITNOISE
-git checkout v0.9.0
+git checkout v0.10.0
 pnpm install --frozen-lockfile
 pnpm exec playwright install chromium
-export GARDEROBE_IMAGE=ghcr.io/outfitnoise/outfitnoise:0.9.0
+export GARDEROBE_IMAGE=ghcr.io/outfitnoise/outfitnoise:0.10.0
 
 pnpm screenshots
 pnpm exec tsx ../outfitnoise-docs/scripts/screenshots.mts
