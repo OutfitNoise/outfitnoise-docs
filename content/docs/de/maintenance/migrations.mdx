@@ -72,6 +72,6 @@ Ja, ohne etwas zu ändern:
 docker compose exec postgresql sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT version FROM app.schema_migrations ORDER BY version"'
 ```
 
-**Erwartetes Ergebnis mit 0.12.0:** Die letzte Zeile ist `0018_chatgpt`.
+**Erwartetes Ergebnis mit 0.12.1:** Die letzte Zeile ist `0018_chatgpt`.
 
 Wer selbst Migrationen schreibt, liest [Datenbank](/developer/database).
