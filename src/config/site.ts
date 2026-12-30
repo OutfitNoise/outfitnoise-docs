@@ -17,6 +17,7 @@ export const LINKS = {
   app: APP,
   docs: DOCS,
   issues: `${APP}/issues/new/choose`,
+  roadmap: "https://github.com/orgs/OutfitNoise/projects/1",
   license: `${APP}/blob/main/LICENSE`,
   discord: "https://discord.gg/TGqtqbKYub",
 } as const;
