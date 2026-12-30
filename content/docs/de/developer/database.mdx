@@ -38,10 +38,10 @@ erDiagram
 | --- | --- |
 | `auth.user`, `account`, `session`, `verification` | Konten, Passwort-Hash, Anmeldungen, Links für ein neues Passwort |
 | `auth.invitation`, `setup_state`, `rateLimit` | Einladungen, ob der Einrichtungscode benutzt wurde, Grenzen |
-| `app.profiles` | Sprache, Region, Ort, Theme, Stilprofil |
+| `app.profiles` | Sprache, Region, Ort, Theme, Stilprofil, übliche Woche |
 | `app.items`, `item_pairs` | Teile; welche zwei nie zusammengehören |
 | `app.outfits`, `outfit_items`, `outfit_feedback`, `wear_log`, `item_wears` | Looks, ihre Teile, Feedback, was getragen wurde |
-| `app.day_plans`, `daily_exclusions`, `forecasts` | Anlass, Notiz und gewählter Look eines Tages; für heute abgelehnte Teile; gespeichertes Wetter |
+| `app.day_plans`, `daily_exclusions`, `forecasts` | Anlass, Notiz, gewählter und geplanter Look eines Tages; für heute abgelehnte Teile; gespeichertes Wetter |
 | `app.learned_preferences`, `memories`, `sightings` | Was die App gelernt hat, Noise AI Memory, auf Outfit-Fotos gesehene Teile |
 | `app.outfit_ratings`, `chat_messages`, `product_searches` | Beurteilungen, Unterhaltung, Online-Suchen |
 | `app.media`, `media_variants`, `media_gc` | Fotos und ihre Größen, zu löschende Dateien |
@@ -70,7 +70,7 @@ Das liefert nur die Teile der angemeldeten Person, obwohl in der Abfrage keine B
 
 ## Eine Migration hinzufügen
 
-1. Leg die nächste Nummer an, zum Beispiel `db/migrations/0018_short_name.sql`.
+1. Leg die nächste Nummer an, zum Beispiel `db/migrations/0020_short_name.sql`.
 2. Pass `lib/db/schema.ts` an.
 3. Eine neue Tabelle mit persönlichen Daten braucht eine Spalte `user_id`, `ENABLE` und `FORCE ROW LEVEL SECURITY`, eine Policy und nur die Rechte, die `garderobe_app` braucht. Nimm eine vorhandene Datei als Muster.
 4. Führ sie aus und trag die Prüfsumme ein:
