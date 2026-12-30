@@ -21,6 +21,7 @@ erDiagram
   profiles ||--o{ chat_messages : schreibt
   profiles ||--o| ai_settings : waehlt
   ai_settings ||--o| ai_credentials : "verschlüsselter Key"
+  profiles ||--o| chatgpt_accounts : verbindet
   outfits ||--|{ outfit_items : enthaelt
   items ||--o{ outfit_items : "Teil von"
   outfits ||--o{ outfit_feedback : bekommt
@@ -45,6 +46,7 @@ erDiagram
 | `app.outfit_ratings`, `chat_messages`, `product_searches` | Beurteilungen, Unterhaltung, Online-Suchen |
 | `app.media`, `media_variants`, `media_gc` | Fotos und ihre Größen, zu löschende Dateien |
 | `app.ai_settings`, `ai_credentials`, `ai_usage`, `analysis_jobs` | Anbieter und Modelle, verschlüsselter Key, Grenzen und Tokens, wartende Foto-Analysen |
+| `app.chatgpt_accounts` | Verschlüsselte Anmeldung mit einem ChatGPT-Abo und die Modelle dafür |
 | `app.schema_migrations`, `word_ids` | Welche Migrationen gelaufen sind, Wörter früherer Versionen |
 
 ## Rollen

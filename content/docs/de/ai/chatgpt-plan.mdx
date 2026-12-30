@@ -1,0 +1,118 @@
+---
+title: ChatGPT-Abo verwenden
+description: Nutze dein ChatGPT Plus oder Pro statt eines API-Keys. Die Anmeldung Schritt für Schritt am Computer, auf Android und iPhone, mit Hilfe bei Fehlern.
+keywords: [chatgpt, plus, pro, abo, anmelden, ohne api-key, fehlerseite, "127.0.0.1", openai, adresse kopieren, android, iphone, ipad]
+related: [ai/connect, ai/privacy-costs, ai/providers/openai, troubleshooting/ai-provider]
+---
+
+Hast du ChatGPT Plus oder Pro, kann OUTFITNOISE das Limit deines Abos benutzen. Du brauchst keinen API-Key und kein API-Guthaben. OpenAI nennt das [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source).
+
+Das betrifft nur die KI. Bei OUTFITNOISE selbst meldest du dich weiter mit deiner E-Mail-Adresse und deinem Passwort an.
+
+## Verbinden
+
+Du brauchst ChatGPT Plus oder Pro und etwa zwei Minuten. Es geht am Computer, auf Android und auf dem iPhone. Am Computer ist es am leichtesten. Eine Anmeldung reicht für alle deine Geräte.
+
+<Steps>
+
+### Den Zugang wählen
+
+Öffne <NavPath path="Einstellungen > KI" /> und wähle bei **Zugang zur KI** das **ChatGPT-Abo**.
+
+<Shot id="chatgpt-plan" device="both" alt="Die drei Schritte der Anmeldung mit ChatGPT in den KI-Einstellungen" />
+
+### Bei OpenAI anmelden
+
+Tippe auf **Weiter mit ChatGPT**. Es öffnet sich ein neuer Tab. Melde dich dort an und erlaube den Zugang.
+
+### Die Adresse der Fehlerseite kopieren
+
+Danach zeigt der Browser eine **Fehlerseite**. Das ist richtig so, und du musst auf nichts warten. Kopiere die **ganze Adresse** aus der Adresszeile: [am Computer](#am-computer), [auf Android](#auf-android), [auf iPhone und iPad](#auf-iphone-und-ipad).
+
+<BrowserPage
+  address="http://127.0.0.1:14551/auth/callback?code=…&state=…"
+  title="Die Website ist nicht erreichbar"
+  text="127.0.0.1 hat die Verbindung abgelehnt."
+  caption="So ungefähr sieht die Fehlerseite aus. Jeder Browser schreibt es etwas anders. Du brauchst die markierte Adresse oben."
+/>
+
+### Die Adresse einfügen
+
+Geh zurück zu OUTFITNOISE, füge die Adresse ein und tippe auf **Verbinden**. Dafür hast du zehn Minuten. Erwartet: **OUTFITNOISE nutzt dein ChatGPT-Abo.**
+
+### Testen
+
+Tippe auf **Verbindung testen**. Erwartet: zweimal **funktioniert**. Die App hat das erste Modell aus der Liste von OpenAI gewählt. Mit **Modelle laden** siehst du die anderen.
+
+</Steps>
+
+<Callout type="info" title="Warum eine Fehlerseite?">Bei Apps, die Menschen selbst betreiben, schickt OpenAI den Browser nur an eine Adresse auf deinem eigenen Gerät. Dort antwortet nichts. In der Adresse steht aber, was OUTFITNOISE braucht. Sie gilt einmal und nur in dem Browser, in dem du angefangen hast. Schick sie trotzdem niemandem.</Callout>
+
+## Adresse kopieren
+
+Tippe die Adresse nicht ab. Sie ist lang, und wichtig ist gerade der hintere Teil, den du oft nicht siehst.
+
+### Am Computer
+
+1. Klicke auf der Fehlerseite in die Adresszeile. Damit ist die ganze Adresse markiert.
+2. Kopiere sie mit <Kbd>Strg</Kbd> + <Kbd>C</Kbd>, am Mac mit <Kbd>⌘</Kbd> + <Kbd>C</Kbd>.
+3. Geh zurück zum Tab mit OUTFITNOISE.
+4. Klicke in **Kopierte Adresse** und füge sie mit <Kbd>Strg</Kbd> + <Kbd>V</Kbd> oder <Kbd>⌘</Kbd> + <Kbd>V</Kbd> ein.
+5. Klicke auf **Verbinden**.
+
+### Auf Android
+
+1. Halte auf der Fehlerseite die Adresszeile gedrückt und wähle **Link kopieren**. Gibt es das in deinem Browser nicht, tippe in die Adresszeile und dann auf das Symbol zum Kopieren.
+2. Tippe auf den Knopf mit der Zahl der Tabs und geh zurück zu OUTFITNOISE.
+3. Halte das Feld **Kopierte Adresse** gedrückt und wähle **Einfügen**.
+4. Tippe auf **Verbinden**.
+
+### Auf iPhone und iPad
+
+1. Halte auf der Fehlerseite in Safari die Adresszeile gedrückt und wähle **Link kopieren**, in älteren Versionen **Kopieren**.
+2. Tippe auf den Knopf für die Tabs und geh zurück zu OUTFITNOISE.
+3. Halte das Feld **Kopierte Adresse** gedrückt und wähle **Einsetzen**.
+4. Tippe auf **Verbinden**.
+
+### In der installierten App
+
+Liegt OUTFITNOISE [auf deinem Startbildschirm](/user-guide/install-share), öffne es für die Anmeldung **im Browser**. In der installierten App kommst du schwer an die Adresse der Fehlerseite. Danach gilt die Anmeldung auch in der App.
+
+<Callout type="tip" title="Am Telefon zu fummelig?">Mach es einmal am Computer. Die Anmeldung gehört zu deinem Konto in OUTFITNOISE, nicht zum Gerät. Danach geht die KI auch auf dem Telefon.</Callout>
+
+## Abo oder API-Key?
+
+| | ChatGPT-Abo | API-Key |
+| --- | --- | --- |
+| Kosten | Zählt zum Limit deines Abos | Der Anbieter berechnet jede Anfrage |
+| Für wen | Jede Person verbindet ihr eigenes | Dein eigener Key oder [einer für alle](/ai/default-provider) |
+| Teile erkennen, Outfits beurteilen, Looks, Noise AI | Ja | Ja |
+| Produkte online suchen | Ja | Mit OpenAI oder OpenRouter |
+| Freistellen mit KI | Nein | Mit OpenAI oder OpenRouter |
+| Shop-Links, Freistellen ohne KI | Ja | Ja |
+
+Du kannst beides speichern. Benutzt wird immer nur eins, und du wechselst es unter <NavPath path="Einstellungen > KI" />. Die App wechselt **nie von selbst** vom Abo zum API-Key, weil der Key Geld kostet.
+
+## Gut zu wissen
+
+- **Limit:** Es ist das Limit deines Abos. Andere Apps, die dein Abo benutzen, zählen mit. [ChatGPT zeigt, wie viel übrig ist](https://chatgpt.com/settings/usage). Die [Grenzen der App](/ai/privacy-costs#grenzen-der-app) gelten auch hier.
+- **Online-Suche:** Eine Suche zählt zum Limit deines Abos. Wie oft dabei im Web gesucht wird, entscheidet OpenAI.
+- **Dauer:** Die Anmeldung erneuert sich von selbst. Nach 30 Tagen ohne Nutzung meldest du dich neu an, meistens auch nach dem Einspielen eines Backups.
+- **Trennen** beendet den Zugang bei OpenAI und löscht ihn auf dem Server. Bestätigt OpenAI das nicht, sagt die App es dir. Entferne OUTFITNOISE dann in den Einstellungen von ChatGPT.
+- **Deine Daten:** Bei Plus und Pro ist „Das Modell für alle verbessern“ am Anfang an. OpenAI sagt nicht klar, ob das auch für Anfragen aus anderen Apps gilt. Ausschalten kannst du es in den [Datenkontrollen von ChatGPT](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt).
+- **Voraussetzungen:** Welche Konten und Länder das nutzen können, [entscheidet OpenAI](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites).
+
+<Callout type="warning" title="Für Betreiber">Dieser Weg ist für Menschen gedacht, die OUTFITNOISE selbst betreiben. Wer es als gehosteten oder bezahlten Dienst anbietet, braucht vorher eine Freigabe von OpenAI.</Callout>
+
+## Wenn es nicht klappt
+
+| Meldung | Lösung |
+| --- | --- |
+| Das ist nicht die richtige Adresse. | Kopiere die ganze Adresse der Fehlerseite, von `http://` bis zum Ende: [Adresse kopieren](#adresse-kopieren) |
+| Diese Anmeldung ist zu alt oder gehört zu einem anderen Versuch. | Es sind mehr als zehn Minuten vergangen, oder du hast in einem anderen Browser angefangen. Beginne neu mit **Weiter mit ChatGPT** |
+| Das Feld für die Adresse ist weg | Wähle bei **Zugang zur KI** noch einmal das **ChatGPT-Abo**. Zehn Minuten lang kannst du dort weitermachen, wo du warst |
+| Du hast den Zugang bei OpenAI nicht erlaubt. | Beginne neu und erlaube den Zugang |
+| OpenAI hat OUTFITNOISE nicht erlaubt, dein Abo zu nutzen. | Dein Konto hat kein Plus oder Pro, oder du hast diesen Teil abgelehnt |
+| Das ist ein anderes ChatGPT-Konto als bisher. | Wähle **Mit einem anderen ChatGPT-Konto anmelden** |
+| Das Limit deines ChatGPT-Abos ist erreicht. | [ChatGPT zeigt, wann es weitergeht](https://chatgpt.com/settings/usage). Bis dahin geht ein API-Key |
+| Deine Anmeldung bei ChatGPT gilt nicht mehr. | Melde dich neu an. Deine Teile und Einstellungen bleiben |

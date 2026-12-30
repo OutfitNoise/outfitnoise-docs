@@ -1,0 +1,118 @@
+---
+title: Use your ChatGPT plan
+description: Use your ChatGPT Plus or Pro instead of an API key. The sign-in step by step on a computer, Android and iPhone, and what helps if it fails.
+keywords: [chatgpt, plus, pro, subscription, sign in, without api key, error page, "127.0.0.1", openai, copy address, android, iphone, ipad]
+related: [ai/connect, ai/privacy-costs, ai/providers/openai, troubleshooting/ai-provider]
+---
+
+If you have ChatGPT Plus or Pro, OUTFITNOISE can use the limit of your plan. You need no API key and no API credit. OpenAI calls this [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source).
+
+This is only about the AI. For OUTFITNOISE itself, you still sign in with your email address and your password.
+
+## Connect
+
+You need ChatGPT Plus or Pro and about two minutes. It works on a computer, on Android and on an iPhone. On a computer it is easiest. One sign-in is enough for all your devices.
+
+<Steps>
+
+### Choose the access
+
+Open <NavPath path="Settings > AI" /> and choose **ChatGPT plan** at **Access to the AI**.
+
+<Shot id="chatgpt-plan" device="both" alt="The three steps of the sign-in with ChatGPT in the AI settings" />
+
+### Sign in at OpenAI
+
+Tap **Continue with ChatGPT**. A new tab opens. Sign in there and allow the access.
+
+### Copy the address of the error page
+
+The browser then shows an **error page**. That is expected, and you do not need to wait for anything. Copy the **whole address** from the address bar: [on a computer](#on-a-computer), [on Android](#on-android), [on iPhone and iPad](#on-iphone-and-ipad).
+
+<BrowserPage
+  address="http://127.0.0.1:14551/auth/callback?code=…&state=…"
+  title="This site can’t be reached"
+  text="127.0.0.1 refused to connect."
+  caption="The error page looks about like this. Each browser words it differently. What you need is the marked address at the top."
+/>
+
+### Paste the address
+
+Go back to OUTFITNOISE, paste the address and tap **Connect**. You have ten minutes for this. Expected: **You’re using your ChatGPT plan.**
+
+### Test
+
+Tap **Test connection**. Expected: two times **works**. The app has chosen the first model in the list of OpenAI. **Load models** shows the others.
+
+</Steps>
+
+<Callout type="info" title="Why an error page?">For apps that people host themselves, OpenAI sends the browser only to an address on your own device. Nothing answers there. But the address contains what OUTFITNOISE needs. It works once and only in the browser in which you began. Still, send it to nobody.</Callout>
+
+## Copy the address
+
+Do not type the address. It is long, and the part at the end that you often do not see is the important one.
+
+### On a computer
+
+1. On the error page, click into the address bar. This selects the whole address.
+2. Copy it with <Kbd>Ctrl</Kbd> + <Kbd>C</Kbd>, on a Mac with <Kbd>⌘</Kbd> + <Kbd>C</Kbd>.
+3. Go back to the tab with OUTFITNOISE.
+4. Click into **Copied address** and paste with <Kbd>Ctrl</Kbd> + <Kbd>V</Kbd> or <Kbd>⌘</Kbd> + <Kbd>V</Kbd>.
+5. Click **Connect**.
+
+### On Android
+
+1. On the error page, touch and hold the address bar and choose **Copy link**. If your browser does not have that, tap the address bar and then the copy icon.
+2. Tap the button with the number of tabs and go back to OUTFITNOISE.
+3. Touch and hold the field **Copied address** and choose **Paste**.
+4. Tap **Connect**.
+
+### On iPhone and iPad
+
+1. On the error page in Safari, touch and hold the address bar and choose **Copy Link**, in older versions **Copy**.
+2. Tap the button for the tabs and go back to OUTFITNOISE.
+3. Touch and hold the field **Copied address** and choose **Paste**.
+4. Tap **Connect**.
+
+### In the installed app
+
+If OUTFITNOISE is [installed on your home screen](/user-guide/install-share), open it **in the browser** for the sign-in. In the installed app it can be hard to get at the address of the error page. The sign-in then counts in the app too.
+
+<Callout type="tip" title="Too fiddly on the phone?">Do it once on a computer. The sign-in belongs to your account in OUTFITNOISE, not to the device. After that, the AI works on your phone too.</Callout>
+
+## Plan or API key?
+
+| | ChatGPT plan | API key |
+| --- | --- | --- |
+| Cost | Counts towards the limit of your plan | The provider charges you for each request |
+| For whom | Each person connects their own | Your own key, or [one for everybody](/ai/default-provider) |
+| Recognise pieces, rate outfits, looks, Noise AI | Yes | Yes |
+| Search for products online | Yes | With OpenAI or OpenRouter |
+| Background removal with AI | No | With OpenAI or OpenRouter |
+| Shop links, background removal without AI | Yes | Yes |
+
+You can store both. Only one is in use, and you change it under <NavPath path="Settings > AI" />. The app **never changes by itself** from the plan to the API key, because the key costs money.
+
+## Good to know
+
+- **Limit:** it is the limit of your plan. Other apps that use your plan count too. [ChatGPT shows how much is left](https://chatgpt.com/settings/usage). The [limits of the app](/ai/privacy-costs#limits-of-the-app) also apply here.
+- **Online search:** a search counts towards the limit of your plan. OpenAI decides how often it searches the web for it.
+- **Duration:** the sign-in renews itself. After 30 days without use you sign in again, and usually also after the restore of a backup.
+- **Disconnect** ends the access at OpenAI and deletes it on the server. If OpenAI does not confirm it, the app tells you. Then remove OUTFITNOISE in the settings of ChatGPT.
+- **Your data:** with Plus and Pro, “Improve the model for everyone” is on at the beginning. OpenAI does not say clearly if this also counts for requests from other apps. You can switch it off in the [data controls of ChatGPT](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt).
+- **Requirements:** [OpenAI decides](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites) which accounts and countries can use this.
+
+<Callout type="warning" title="For operators">This way is meant for people who host OUTFITNOISE themselves. Whoever offers it as a hosted or paid service needs the approval of OpenAI first.</Callout>
+
+## If it does not work
+
+| Message | Solution |
+| --- | --- |
+| This is not the right address. | Copy the whole address of the error page, from `http://` to the end: [Copy the address](#copy-the-address) |
+| This sign-in is too old or belongs to another try. | More than ten minutes have passed, or you began in another browser. Start again with **Continue with ChatGPT** |
+| The field for the address is gone | Choose **ChatGPT plan** again at **Access to the AI**. Within ten minutes you can go on where you were |
+| You did not allow the access at OpenAI. | Start again and allow the access |
+| OpenAI did not give OUTFITNOISE permission to use your plan. | Your account has no Plus or Pro, or you refused this part |
+| This is another ChatGPT account than before. | Choose **Sign in with another ChatGPT account** |
+| The limit of your ChatGPT plan is reached. | [ChatGPT shows when it goes on](https://chatgpt.com/settings/usage). Until then an API key works |
+| Your sign-in with ChatGPT is no longer valid. | Sign in again. Your pieces and settings stay |

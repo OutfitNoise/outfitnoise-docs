@@ -54,7 +54,7 @@ Starte mit `docker compose up -d --wait` oder mit einem Deployment in Coolify. T
 
 </Steps>
 
-Die App verschlüsselt jeden API-Key bei seiner nächsten Benutzung neu. Haben alle ihre KI einmal benutzt, kannst du <EnvVar name="ENCRYPTION_KEY_PREVIOUS" /> entfernen. Wer sie bis dahin nicht benutzt hat, trägt seinen Key neu ein.
+Die App verschlüsselt jeden API-Key und jede ChatGPT-Anmeldung bei der nächsten Benutzung neu. Haben alle ihre KI einmal benutzt, kannst du <EnvVar name="ENCRYPTION_KEY_PREVIOUS" /> entfernen. Wer sie bis dahin nicht benutzt hat, trägt seinen Key neu ein oder meldet sich neu an.
 
 ## Den Schlüssel für Fotos wechseln
 
@@ -83,6 +83,6 @@ Ein falscher Wert ändert keine Datei. Mit dem richtigen ist alles wieder da.
 ## Ein Schlüssel wurde öffentlich
 
 1. **Schlüssel zum Verschlüsseln:** Wechsle ihn wie oben. Das schützt neue Daten. Wer den alten Schlüssel **und** eine Kopie der Volumes oder eines Backups hat, kann diese Kopie weiterhin lesen.
-2. **API-Keys der Leute:** Sind der Schlüssel und eine Kopie der Datenbank in fremden Händen, erstellen alle auch bei ihrem KI-Anbieter einen neuen Key und löschen dort den alten.
+2. **API-Keys der Leute:** Sind der Schlüssel und eine Kopie der Datenbank in fremden Händen, erstellen alle auch bei ihrem KI-Anbieter einen neuen Key und löschen dort den alten. Wer ein ChatGPT-Abo benutzt, wählt in den Einstellungen **Trennen** und meldet sich neu an.
 3. <EnvVar name="BETTER_AUTH_SECRET" />: Trag einen neuen Wert ein und starte neu. Alle werden abgemeldet, genau das ist der Zweck.
 4. **Key der gemeinsamen KI** (<EnvVar name="DEFAULT_AI_API_KEY" />): Lösch ihn zuerst beim Anbieter, dann trag einen neuen ein.

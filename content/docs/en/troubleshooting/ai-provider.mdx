@@ -22,7 +22,10 @@ First open <NavPath path="Settings > AI" /> and press **Test connection**. It te
 | The provider did not answer in time. | [Too slow](#the-provider-did-not-answer-in-time) |
 | The provider ended the request with an error. | [An error at the provider](#the-provider-ended-the-request-with-an-error) |
 | The limit for AI requests in OUTFITNOISE is reached. | [The limit of the app](#the-limit-for-ai-requests-in-outfitnoise-is-reached) |
-| This model or provider does not search the web. | Online search works with OpenAI and OpenRouter only |
+| The limit of your ChatGPT plan is reached. | [The ChatGPT plan](#the-chatgpt-plan) |
+| OpenAI does not allow this request with your ChatGPT account. | [The ChatGPT plan](#the-chatgpt-plan) |
+| Your sign-in with ChatGPT is no longer valid. | [The ChatGPT plan](#the-chatgpt-plan) |
+| This model or provider does not search the web. | Online search works with OpenAI, OpenRouter and the [ChatGPT plan](/ai/chatgpt-plan) |
 | This model does not cut out images. | [Background removal](/wardrobe/pictures) needs an image model that can make transparent pictures |
 
 ## No provider is set up
@@ -47,9 +50,19 @@ Replace the address with that of your provider. `200` means that the key is fine
 
 **Possible causes:** a new account has no credit yet, a spending limit is reached, or there were too many requests in a minute. The status is 402 or 429.
 
-**Solution:** look into the account of the provider, under usage or billing. With free levels, wait for a minute or a day. A subscription to a chat, such as ChatGPT Plus, does not include the API.
+**Solution:** look into the account of the provider, under usage or billing. With free levels, wait for a minute or a day. Your ChatGPT plan does not count for the API key. But you can [connect it directly](/ai/chatgpt-plan).
 
 This is not a limit of OUTFITNOISE. The app has [its own message](#the-limit-for-ai-requests-in-outfitnoise-is-reached) for that.
+
+## The ChatGPT plan
+
+**The limit is reached:** it is the limit of your plan, and other apps count too. [ChatGPT shows](https://chatgpt.com/settings/usage) when it goes on. If you do not want to wait, choose **API key** under <NavPath path="Settings > AI" />. The app never changes by itself.
+
+**OpenAI does not allow the request:** your account has no Plus or Pro, or OpenAI does not offer this in your country. [Requirements at OpenAI](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
+
+**The sign-in is no longer valid:** it ends after 30 days without use, usually after the restore of a backup, or because you removed OUTFITNOISE in ChatGPT. Sign in again. Nothing is lost.
+
+Messages during the connection: [Use your ChatGPT plan](/ai/chatgpt-plan#if-it-does-not-work), [OpenRouter](/ai/providers/openrouter#problems)
 
 ## The provider does not know this model
 

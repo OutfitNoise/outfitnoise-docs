@@ -10,7 +10,7 @@ related: [configuration/secrets, maintenance/key-rotation, troubleshooting/encry
 | Data | Encrypted in storage | With |
 | --- | --- | --- |
 | Photos, also small versions and cut-out pictures | Yes | <EnvVar name="MEDIA_ENCRYPTION_KEY" /> |
-| API keys of the people | Yes | <EnvVar name="ENCRYPTION_KEY" /> |
+| API keys and ChatGPT sign-ins of the people | Yes | <EnvVar name="ENCRYPTION_KEY" /> |
 | Passwords | Only as a hash. Nobody can calculate them back | – |
 | Names of pieces, looks, style profile, conversations | **No.** Protected by the rights of the database | – |
 | The way between browser and server | Yes, if your proxy offers HTTPS | Certificate of the proxy |
@@ -19,7 +19,7 @@ If the texts must also be encrypted on the disk, encrypt the whole disk of the s
 
 ## How it works
 
-The method is AES-256 in GCM mode, for photos and API keys. Each file gets a new random start value. The encryption also covers to whom the file belongs: a file that somebody assigns to another person in the database can no longer be opened.
+The method is AES-256 in GCM mode, for photos, API keys and ChatGPT sign-ins. Each file gets a new random start value. The encryption also covers to whom the file belongs: a file that somebody assigns to another person in the database can no longer be opened.
 
 For an API key, the address of the provider belongs to it. If the address changes, the key does not go with it. So nobody can send your key to a foreign server by changing the address.
 

@@ -1,7 +1,7 @@
 ---
 title: OpenRouter
 description: One key for models from many companies. Create a key with a credit limit, filter the model list, and set the privacy rules.
-keywords: [openrouter, credits, free models, zdr, zero data retention, model list, sk-or]
+keywords: [openrouter, sign in, code, credits, free models, zdr, zero data retention, model list, sk-or]
 related: [ai/connect, ai/choose-models, ai/privacy-costs, wardrobe/add-from-shop]
 ---
 
@@ -12,6 +12,19 @@ OpenRouter hands your request on to other companies. You get many models with on
 | Base URL | `https://openrouter.ai/api/v1` |
 | Key starts with | `sk-or-` |
 | Payment | Credit in advance |
+
+## Sign in instead of copying a key
+
+OpenRouter can create the key for OUTFITNOISE by itself. You never see it.
+
+1. Open <NavPath path="Settings > AI" />, choose **API key** and the provider **OpenRouter**.
+2. Tap **Sign in with OpenRouter**. Sign in there and allow the access. You can set a **credit limit** for this key.
+3. The browser goes back to OUTFITNOISE. Expected: **OpenRouter is connected.** If OpenRouter shows a **code** instead, copy it, go back to the tab with OUTFITNOISE, paste it into **Code from OpenRouter** and tap **Connect**. You have ten minutes for this.
+4. Tap **Load models**, choose one for pictures and one for text, and save.
+
+Whether a code appears depends on the address of your installation: OpenRouter leads back only to addresses with `https` and without a port, with port 3000, or to `localhost`.
+
+You pay with your credit, as with any other key. **Remove** in OUTFITNOISE deletes only the copy on your server. Delete the key at OpenRouter too if you do not need it any more.
 
 ## Create a key
 
@@ -49,6 +62,8 @@ Two companies are involved: OpenRouter and the one that runs the model. OpenRout
 | The provider does not know this model or address. | The name is not complete. `gpt-6.1-terra` is wrong, `openai/gpt-6.1-terra` is right |
 | The provider does not know this model, although it is in the list | Your privacy settings exclude all companies that offer it |
 | This model does not process images. | The model has no image input |
+| This sign-in is too old or belongs to another try. | More than ten minutes have passed, or you began in another browser. Tap **Sign in with OpenRouter** again |
+| OpenRouter did not accept the code. | A code works once. Start again and take the new one |
 
 ## Prices
 

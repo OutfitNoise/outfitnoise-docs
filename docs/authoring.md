@@ -135,6 +135,7 @@ The first is a link to the reference, the second a table with purpose and need. 
 | `<FileTree>` with a nested list                              | Folders and files                                                                                   |
 | `<Diagram caption="…">` around a `mermaid` code block        | A diagram. The caption says in words what it shows                                                  |
 | `<Kbd>Ctrl</Kbd>`                                            | A key                                                                                               |
+| `<BrowserPage address="…" title="…" text="…" caption="…" />` | A drawn browser window, for a page that belongs to the browser and not to the app                   |
 | `<Since version="0.9.0" />`                                  | From which version something exists                                                                 |
 | `<Version />`, `<ReleaseInfo />`                             | The documented version, and all facts about it                                                      |
 

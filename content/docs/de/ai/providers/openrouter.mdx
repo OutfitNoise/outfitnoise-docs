@@ -1,7 +1,7 @@
 ---
 title: OpenRouter
 description: Ein Key für Modelle vieler Firmen. Leg einen Key mit Guthabengrenze an, filtere die Modellliste und stell die Regeln für deine Daten ein.
-keywords: [openrouter, Guthaben, kostenlose Modelle, zdr, zero data retention, Modellliste, sk-or]
+keywords: [openrouter, anmelden, Code, Guthaben, kostenlose Modelle, zdr, zero data retention, Modellliste, sk-or]
 related: [ai/connect, ai/choose-models, ai/privacy-costs, wardrobe/add-from-shop]
 ---
 
@@ -12,6 +12,19 @@ OpenRouter reicht deine Anfrage an andere Firmen weiter. Du bekommst viele Model
 | Base-URL | `https://openrouter.ai/api/v1` |
 | Key beginnt mit | `sk-or-` |
 | Bezahlung | Guthaben im Voraus |
+
+## Anmelden statt Key kopieren
+
+OpenRouter kann den Key für OUTFITNOISE selbst anlegen. Du siehst ihn nie.
+
+1. Öffne <NavPath path="Einstellungen > KI" />, wähle **API-Key** und den Anbieter **OpenRouter**.
+2. Tippe auf **Mit OpenRouter anmelden**. Melde dich dort an und erlaube den Zugang. Du kannst für diesen Key ein **Credit limit** setzen.
+3. Der Browser geht zurück zu OUTFITNOISE. Erwartet: **OpenRouter ist verbunden.** Zeigt OpenRouter stattdessen einen **Code**, kopiere ihn, geh zurück zum Tab mit OUTFITNOISE, füge ihn bei **Code von OpenRouter** ein und tippe auf **Verbinden**. Dafür hast du zehn Minuten.
+4. Tippe auf **Modelle laden**, wähle eins für Bilder und eins für Text und speichere.
+
+Ob ein Code erscheint, hängt von der Adresse deiner Installation ab: OpenRouter leitet nur zu Adressen mit `https` und ohne Port, mit Port 3000 oder zu `localhost` zurück.
+
+Bezahlt wird mit deinem Guthaben, wie bei jedem anderen Key. **Entfernen** in OUTFITNOISE löscht nur die Kopie auf deinem Server. Lösch den Key auch bei OpenRouter, wenn du ihn nicht mehr brauchst.
 
 ## Key anlegen
 
@@ -49,6 +62,8 @@ Zwei Firmen sind beteiligt: OpenRouter und die, die das Modell betreibt. OpenRou
 | Der Anbieter kennt dieses Modell oder diese Adresse nicht. | Der Name ist unvollständig. `gpt-6.1-terra` ist falsch, `openai/gpt-6.1-terra` ist richtig |
 | Dieselbe Meldung, obwohl das Modell in der Liste steht | Deine Datenschutz-Einstellungen schließen alle Firmen aus, die es anbieten |
 | Dieses Modell verarbeitet keine Bilder. | Das Modell nimmt keine Bilder an |
+| Diese Anmeldung ist zu alt oder gehört zu einem anderen Versuch. | Es sind mehr als zehn Minuten vergangen, oder du hast in einem anderen Browser angefangen. Tippe noch einmal auf **Mit OpenRouter anmelden** |
+| OpenRouter hat den Code nicht angenommen. | Ein Code gilt nur einmal. Beginne neu und nimm den neuen |
 
 ## Preise
 

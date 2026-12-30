@@ -16,7 +16,7 @@ Das ist eine technische Beschreibung, keine Rechtsberatung. Wer eine Installatio
 | Konten und Anmeldungen | PostgreSQL, Bereich `auth`. Passwörter nur als Hash |
 | Teile, Looks, Stilprofil, Unterhaltungen, Beurteilungen | PostgreSQL, Bereich `app`. Jede Person erreicht nur ihre eigenen Zeilen |
 | Fotos | Volume `garderobe-media`, verschlüsselt |
-| API-Keys | PostgreSQL, verschlüsselt |
+| API-Keys, Anmeldungen mit einem ChatGPT-Abo | PostgreSQL, verschlüsselt. Vom ChatGPT-Konto nur die Kennung, nie Name oder E-Mail-Adresse |
 
 ## Was den Server verlassen kann
 
@@ -25,6 +25,8 @@ Das ist eine technische Beschreibung, keine Rechtsberatung. Wer eine Installatio
 | Open-Meteo | Deine Position, auf etwa 1 km gerundet | Nur wenn du einen Ort gewählt hast |
 | Photon (`photon.komoot.io`) | Der Text, den du in die Ortssuche tippst | Nur während du suchst |
 | Dein KI-Anbieter | Je nach Funktion, siehe [die vollständige Liste](/ai/privacy-costs). Nie Name, E-Mail-Adresse oder Ort | Nur wenn du ihn einrichtest |
+| OpenAI, für die Anmeldung | Was die Anmeldung braucht, der Name OUTFITNOISE und eine Kennung deiner Installation, die nichts über sie verrät | Nur wenn du dein [ChatGPT-Abo](/ai/chatgpt-plan) verbindest |
+| OpenRouter, für die Anmeldung | Der Name OUTFITNOISE und, wenn OpenRouter zurückleitet, die Adresse deiner Installation | Nur wenn du dich [dort anmeldest](/ai/providers/openrouter#anmelden-statt-key-kopieren) |
 | Ein Shop | Die Anfrage nach der Seite und ihren Bildern | Nur bei einem Shop-Link oder der Online-Suche |
 | GitHub | Die Frage nach der neuesten Version, sonst nichts | Wenn der Betreiber die Einstellungen öffnet, höchstens alle 15 Minuten. <EnvVar name="UPDATE_CHECK" /> schaltet es ab |
 | Dein Mailserver | E-Mail-Adresse und Link | Nur bei einem vergessenen Passwort |
@@ -41,7 +43,7 @@ Größen, Körper, Alter und Geschlecht aus dem Stilprofil bleiben auf dem Serve
 | --- | --- |
 | Sehen, was die App über mich gelernt hat | <NavPath path="Style DNA" /> und Noise AI Memory |
 | Es korrigieren oder löschen | An derselben Stelle |
-| Meine Daten mitnehmen | <NavPath path="Einstellungen > Konto > Meine Daten herunterladen" />: eine JSON-Datei ohne Fotos und ohne den API-Key |
+| Meine Daten mitnehmen | <NavPath path="Einstellungen > Konto > Meine Daten herunterladen" />: eine JSON-Datei ohne Fotos, ohne API-Key und ohne die Anmeldung bei ChatGPT |
 | Alles löschen | <NavPath path="Einstellungen > Konto > Konto löschen" /> |
 
 <Callout type="danger" title="Konto löschen">Das Konto, alle Teile, Fotos, Looks und Unterhaltungen werden sofort gelöscht. Das lässt sich nicht rückgängig machen. Backups des Betreibers enthalten die Daten, bis er sie löscht.</Callout>

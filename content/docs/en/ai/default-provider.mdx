@@ -9,6 +9,8 @@ For a family it is annoying if everybody needs an own key. You can offer one pro
 
 <Callout type="warning" title="You pay for all of it">The limits of the app apply per person, not for all together. Set a spending limit at the provider, and use a key only for this purpose.</Callout>
 
+This works only with an API key. A [ChatGPT plan](/ai/chatgpt-plan) cannot be shared: each person connects their own.
+
 ## The five variables
 
 <EnvList names={["DEFAULT_AI_ENABLED", "DEFAULT_AI_BASE_URL", "DEFAULT_AI_API_KEY", "DEFAULT_AI_VISION_MODEL", "DEFAULT_AI_TEXT_MODEL"]} />
@@ -53,7 +55,7 @@ The offer appears only if `DEFAULT_AI_ENABLED` is exactly `true` and the address
 ## What people can do with it
 
 - Choose other models at the same address, without a key of their own.
-- Enter their own provider instead. Your key is not used then.
+- Enter their own provider or connect their ChatGPT plan instead. Your key is not used then.
 - They never see your key. The browser gets only the information that there is an offer.
 
 ## Change or stop it

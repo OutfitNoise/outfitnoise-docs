@@ -16,7 +16,7 @@ This is a technical description, not legal advice. Whoever runs an installation 
 | Accounts and sign-ins | PostgreSQL, area `auth`. Passwords only as a hash |
 | Pieces, looks, style profile, conversations, ratings | PostgreSQL, area `app`. Each person reaches only their own rows |
 | Photos | Volume `garderobe-media`, encrypted |
-| API keys | PostgreSQL, encrypted |
+| API keys, sign-ins with a ChatGPT plan | PostgreSQL, encrypted. Of the ChatGPT account only the id, never name or email address |
 
 ## What can leave the server
 
@@ -25,6 +25,8 @@ This is a technical description, not legal advice. Whoever runs an installation 
 | Open-Meteo | Your position, rounded to about 1 km | Only if you chose a place |
 | Photon (`photon.komoot.io`) | The text that you type into the search for a place | Only while you search |
 | Your AI provider | Depends on the function, see [the complete list](/ai/privacy-costs). Never name, email address or place | Only if you set it up |
+| OpenAI, for the sign-in | What the sign-in needs, the name OUTFITNOISE and an id of your installation that tells nothing about it | Only if you connect your [ChatGPT plan](/ai/chatgpt-plan) |
+| OpenRouter, for the sign-in | The name OUTFITNOISE and, if OpenRouter leads back, the address of your installation | Only if you [sign in there](/ai/providers/openrouter#sign-in-instead-of-copying-a-key) |
 | A shop | The request for the page and its pictures | Only for a shop link or an online search |
 | GitHub | The question for the newest version, nothing else | When the operator opens the settings, at most every 15 minutes. <EnvVar name="UPDATE_CHECK" /> switches it off |
 | Your mail server | Email address and link | Only for a forgotten password |
@@ -41,7 +43,7 @@ Sizes, body, age and gender from the style profile stay on the server until you 
 | --- | --- |
 | See what the app learned about me | <NavPath path="Style DNA" /> and Noise AI Memory |
 | Correct or delete it | At the same place |
-| Take my data with me | <NavPath path="Settings > Account > Download my data" />: a JSON file without photos and without the API key |
+| Take my data with me | <NavPath path="Settings > Account > Download my data" />: a JSON file without photos, without the API key and without the sign-in with ChatGPT |
 | Delete everything | <NavPath path="Settings > Account > Delete account" /> |
 
 <Callout type="danger" title="Delete account">The account, all pieces, photos, looks and conversations are deleted at once. This cannot be undone. Backups of the operator contain the data until the operator deletes them.</Callout>

@@ -54,7 +54,7 @@ Start with `docker compose up -d --wait`, or deploy in Coolify. Then test an API
 
 </Steps>
 
-The app encrypts each API key again the next time it is used. When everybody has used their AI once, you can remove <EnvVar name="ENCRYPTION_KEY_PREVIOUS" />. Whoever had not used it until then enters their key again.
+The app encrypts each API key and each ChatGPT sign-in again the next time it is used. When everybody has used their AI once, you can remove <EnvVar name="ENCRYPTION_KEY_PREVIOUS" />. Whoever had not used it until then enters their key or signs in again.
 
 ## Change the key for photos
 
@@ -83,6 +83,6 @@ No file is changed by a wrong value. With the right one, everything is back.
 ## A key became public
 
 1. **Encryption key:** change it as above. This protects new data. Whoever has the old key **and** a copy of the volumes or of a backup can still read that copy.
-2. **API keys of people:** if the encryption key and a copy of the database are in foreign hands, everybody also creates a new key at their AI provider and deletes the old one there.
+2. **API keys of people:** if the encryption key and a copy of the database are in foreign hands, everybody also creates a new key at their AI provider and deletes the old one there. Whoever uses a ChatGPT plan chooses **Disconnect** in the settings and signs in again.
 3. <EnvVar name="BETTER_AUTH_SECRET" />: enter a new value and start again. Everybody is signed out, this is the purpose.
 4. **Key of the shared AI** (<EnvVar name="DEFAULT_AI_API_KEY" />): delete it at the provider first, then enter a new one.

@@ -30,6 +30,8 @@ All of them except `/api/health` and `/api/auth` need a signed-in person. The wr
 | `/api/shop` | POST | Read a shop page |
 | `/api/products/search`, `/compare` | POST | Online search |
 | `/api/places` | POST | Search for a place |
+| `/api/chatgpt/start`, `/api/openrouter/start` | GET | Begin a sign-in at an AI provider. Sets a sealed cookie and leads there |
+| `/api/openrouter/callback` | GET | OpenRouter leads back to it. Fetches the key and leads to the settings |
 | `/api/export` | GET | All data of the person as JSON |
 
 ## Errors

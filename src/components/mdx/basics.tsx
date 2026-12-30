@@ -155,6 +155,22 @@ export async function ReleaseInfo() {
   );
 }
 
+/** A drawn browser window. For pages that belong to a browser and look a little different in each one. */
+export const BrowserPage = ({ address, title, text, caption }: { address: string; title: string; text: string; caption: string }) => (
+  <figure className="not-prose">
+    <div className="overflow-hidden rounded-card border border-line-strong">
+      <div className="border-b border-line bg-surface p-3">
+        <div className="rounded-button border-2 border-primary bg-background px-3 py-2 font-mono text-small wrap-anywhere">{address}</div>
+      </div>
+      <div className="px-4 py-8 text-center">
+        <p className="font-bold">{title}</p>
+        <p className="mt-1 text-small text-secondary">{text}</p>
+      </div>
+    </div>
+    <figcaption className="mt-2 text-small text-secondary">{caption}</figcaption>
+  </figure>
+);
+
 export const Kbd = ({ children }: { children: ReactNode }) => (
   <kbd className="rounded-badge border border-b-2 border-line-strong bg-surface px-1.5 py-0.5 text-small font-bold">{children}</kbd>
 );

@@ -5,7 +5,7 @@ keywords: [ai sdk, openai-compatible, prompt, schema, structured output, ssrf, l
 related: [ai/how-it-works, ai/providers/other-compatible, developer/architecture]
 ---
 
-Everything about AI is in `lib/ai`. Only `lib/ai/client.ts` may decrypt a key. A test checks this boundary.
+Everything about AI is in `lib/ai`. Only `lib/ai/client.ts` may decrypt a key, only `lib/ai/chatgpt.ts` a sign-in with ChatGPT. A test checks this boundary.
 
 ## The way of a request
 
@@ -37,6 +37,10 @@ flowchart TD
 | --- | --- |
 | `client.ts` | Provider and models of the person or of the operator |
 | `credentials.ts` | Encrypted key, bound to person and address |
+| `chatgpt.ts` | Sign-in with the ChatGPT plan: begin, check the copied address, renew, disconnect |
+| `chatgpt-wire.ts` | Translates between the Chat Completions interface and `/responses` of OpenAI |
+| `openrouter.ts` | A key through the sign-in at OpenRouter |
+| `attempt.ts` | Seals what the browser keeps during both sign-ins, for one person and ten minutes |
 | `address-policy.ts`, `safe-fetch.ts` | Which addresses may be called. Checks the address that is really used, after DNS |
 | `prompts.ts` | All instructions, in English, with the language of the answer as a parameter |
 | `schemas.ts` | The form of each answer, as zod |
@@ -44,7 +48,7 @@ flowchart TD
 | `tasks.ts` | One function per task: rating, chat, looks, inspiration … |
 | `limits.ts` | How often per hour and day |
 | `image.ts`, `image-edit.ts` | Contact sheets, background removal |
-| `web-search.ts`, `search-dialect.ts` | Online search with OpenAI and OpenRouter |
+| `web-search.ts`, `search-dialect.ts` | Online search with OpenAI, OpenRouter and the ChatGPT plan |
 
 ## Compatibility
 
@@ -53,6 +57,7 @@ The app speaks the Chat Completions interface of OpenAI, because most providers 
 - It first asks for an answer in a fixed form (`response_format`). If the provider refuses this, it asks again without it.
 - It reads the answer while it is written. If the provider refuses this, it waits for the whole answer.
 - `max_completion_tokens` goes only to `api.openai.com`, all others get `max_tokens`.
+- A ChatGPT plan speaks only `/responses`. The translation sits where the request leaves the server. Nothing above it notices.
 - It finds the JSON in an answer with a code block, an introduction or visible thoughts.
 
 ## Time limits

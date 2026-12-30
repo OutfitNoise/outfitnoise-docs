@@ -5,7 +5,7 @@ keywords: [error, message, code, log, meaning, failed, refused, error list]
 related: [troubleshooting, developer/api, maintenance/monitoring]
 ---
 
-Search this page with <Kbd>Ctrl</Kbd> <Kbd>F</Kbd>, or all pages with <Kbd>Ctrl</Kbd> <Kbd>K</Kbd>. The texts are exactly those of version 0.11.1. If your app speaks German, open the German edition of this page.
+Search this page with <Kbd>Ctrl</Kbd> <Kbd>F</Kbd>, or all pages with <Kbd>Ctrl</Kbd> <Kbd>K</Kbd>. The texts are exactly those of version 0.12.0. If your app speaks German, open the German edition of this page.
 
 ## AI
 
@@ -21,10 +21,13 @@ The code is part of the answer of the server and of the lines `ai` in the log.
 | This model does not process images. Choose a vision model in the settings. | `images_unsupported` | [Choose models](/ai/choose-models) |
 | The provider did not answer in time. Try again or choose a faster model. | `timeout` | [Read more](/troubleshooting/ai-provider#the-provider-did-not-answer-in-time) |
 | The provider’s limit or credit is used up. Wait a moment or check your account with the provider. | `rate_limited` | [Read more](/troubleshooting/ai-provider#the-limit-or-credit-is-used-up) |
-| The provider cannot be reached. Check the base URL and whether the service is running. | `unreachable` | [Read more](/troubleshooting/ai-provider#the-provider-cannot-be-reached) |
+| The limit of your ChatGPT plan is reached. ChatGPT shows under Settings → Usage when it goes on. | `plan_limit` | [Read more](/troubleshooting/ai-provider#the-chatgpt-plan) |
+| OpenAI does not allow this request with your ChatGPT account. It needs Plus or Pro and does not work in every country. An API key works too. | `plan_not_eligible` | [Read more](/troubleshooting/ai-provider#the-chatgpt-plan) |
+| Your sign-in with ChatGPT is no longer valid. Sign in again in the settings under AI provider. | `plan_sign_in` | [Read more](/troubleshooting/ai-provider#the-chatgpt-plan) |
+| The provider cannot be reached. Try again in a moment. With an API key, also check the base URL and whether the service is running. | `unreachable` | [Read more](/troubleshooting/ai-provider#the-provider-cannot-be-reached) |
 | The model’s answer could not be used. Try again or choose another model. | `invalid_output` | [Read more](/troubleshooting/ai-results#the-models-answer-could-not-be-used) |
 | The provider ended the request with an error. Try again later. | `provider_error` | [Read more](/troubleshooting/ai-provider#the-provider-ended-the-request-with-an-error) |
-| This model or provider does not search the web. It works with OpenAI or OpenRouter and a text model that can use tools. | `search_unsupported` | [Providers](/ai/providers) |
+| This model or provider does not search the web. It works with OpenAI, OpenRouter or the ChatGPT plan and a text model that can use tools. A shop link works without it. | `search_unsupported` | [Providers](/ai/providers) |
 | This model does not cut out images. Enter an image model in the settings that can produce transparent backgrounds. | `edit_unsupported` | [Choose models](/ai/choose-models) |
 | The limit for AI requests in OUTFITNOISE is reached. It continues after the hour or the day is over. | `limit_reached` | [All limits](/reference/file-formats-limits) |
 | There is no readable photo for this piece. Upload a new one. | `photo_missing` | [Photos](/troubleshooting/photos) |

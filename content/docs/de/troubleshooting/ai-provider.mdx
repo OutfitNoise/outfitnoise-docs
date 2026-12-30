@@ -22,7 +22,10 @@ related: [ai/connect, ai/choose-models, ai/providers, troubleshooting/ai-results
 | Der Anbieter hat nicht rechtzeitig geantwortet. | [Zu langsam](#der-anbieter-hat-nicht-rechtzeitig-geantwortet) |
 | Der Anbieter hat die Anfrage mit einem Fehler beendet. | [Ein Fehler beim Anbieter](#der-anbieter-hat-die-anfrage-mit-einem-fehler-beendet) |
 | Das Limit für KI-Anfragen in OUTFITNOISE ist erreicht. | [Die Grenze der App](#das-limit-für-ki-anfragen-in-outfitnoise-ist-erreicht) |
-| Dieses Modell oder dieser Anbieter sucht nicht im Web. | Die Online-Suche geht nur mit OpenAI und OpenRouter |
+| Das Limit deines ChatGPT-Abos ist erreicht. | [Das ChatGPT-Abo](#das-chatgpt-abo) |
+| OpenAI erlaubt diese Anfrage mit deinem ChatGPT-Konto nicht. | [Das ChatGPT-Abo](#das-chatgpt-abo) |
+| Deine Anmeldung bei ChatGPT gilt nicht mehr. | [Das ChatGPT-Abo](#das-chatgpt-abo) |
+| Dieses Modell oder dieser Anbieter sucht nicht im Web. | Die Online-Suche geht mit OpenAI, OpenRouter und dem [ChatGPT-Abo](/ai/chatgpt-plan) |
 | Dieses Modell stellt keine Bilder frei. | Das [Freistellen](/wardrobe/pictures) braucht ein Bildmodell, das transparente Bilder erzeugen kann |
 
 ## Es ist kein Anbieter eingerichtet
@@ -47,9 +50,19 @@ Ersetze die Adresse durch die deines Anbieters. `200` heißt, dass der Key in Or
 
 **Mögliche Ursachen:** Ein neues Konto hat noch kein Guthaben, eine Ausgabengrenze ist erreicht, oder es waren zu viele Anfragen in einer Minute. Der Status ist 402 oder 429.
 
-**Lösung:** Sieh im Konto beim Anbieter nach, unter Verbrauch oder Abrechnung. Bei kostenlosen Stufen wartest du eine Minute oder einen Tag. Ein Abo für einen Chat, etwa ChatGPT Plus, enthält die API nicht.
+**Lösung:** Sieh im Konto beim Anbieter nach, unter Verbrauch oder Abrechnung. Bei kostenlosen Stufen wartest du eine Minute oder einen Tag. Dein ChatGPT-Abo gilt nicht für den API-Key. Du kannst es aber [direkt verbinden](/ai/chatgpt-plan).
 
 Das ist keine Grenze von OUTFITNOISE. Dafür hat die App [eine eigene Meldung](#das-limit-für-ki-anfragen-in-outfitnoise-ist-erreicht).
+
+## Das ChatGPT-Abo
+
+**Das Limit ist erreicht:** Es ist das Limit deines Abos, und andere Apps zählen mit. [ChatGPT zeigt](https://chatgpt.com/settings/usage), wann es weitergeht. Willst du nicht warten, wähle unter <NavPath path="Einstellungen > KI" /> den **API-Key**. Von selbst wechselt die App nie.
+
+**OpenAI erlaubt die Anfrage nicht:** Dein Konto hat kein Plus oder Pro, oder OpenAI bietet das in deinem Land nicht an. [Voraussetzungen bei OpenAI](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
+
+**Die Anmeldung gilt nicht mehr:** Sie endet nach 30 Tagen ohne Nutzung, meistens nach dem Einspielen eines Backups, oder weil du OUTFITNOISE in ChatGPT entfernt hast. Melde dich neu an. Es geht nichts verloren.
+
+Meldungen beim Verbinden: [ChatGPT-Abo verwenden](/ai/chatgpt-plan#wenn-es-nicht-klappt), [OpenRouter](/ai/providers/openrouter#probleme)
 
 ## Der Anbieter kennt dieses Modell nicht
 
