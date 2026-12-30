@@ -7,6 +7,7 @@ export async function SiteFooter() {
   const links = [
     { href: RELEASE.notes, label: m.footer.release },
     { href: RELEASE.changelog, label: m.footer.changelog },
+    { href: LINKS.roadmap, label: m.footer.roadmap },
     { href: LINKS.discord, label: m.common.discord },
     { href: LINKS.license, label: m.footer.license },
     { href: `${LINKS.website}/${locale}/imprint`, label: m.footer.imprint },
