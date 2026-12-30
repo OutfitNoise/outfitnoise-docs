@@ -32,7 +32,7 @@ Read the notes of all versions between yours and the new one, and the [table bel
 | <EnvVar name="GARDEROBE_IMAGE" /> ends with | What to do |
 | --- | --- |
 | `:latest` | Nothing. This is always the newest stable version, and we recommend it |
-| `:0.11.1` or another number | Enter the new number |
+| `:0.12.0` or another number | Enter the new number |
 | `@sha256:…` | Enter the digest from the release page |
 
 ### Load the image and start it
@@ -96,8 +96,9 @@ Your `.env` and `compose.override.yaml` stay as they are. In Coolify, paste the 
 | 0.5.1 | `0015_real_world_details` | The answer about fit is split into upper and lower body, some answers become lists | Backup needed |
 | 0.6.1 | `0016_worn_garments` | New table for single pieces that somebody recorded as worn | Backup needed |
 | 0.8.0 | `0017_looks_with_photos` | One more setting: whether the AI may see the pieces. It is off | Backup recommended |
+| 0.12.0 | `0018_chatgpt` | New table for connected ChatGPT plans, and one more setting: whether the AI uses the plan or the key. Your provider stays selected | Backup needed |
 
-Versions 0.9.0, 0.10.0, 0.11.0 and 0.11.1 change nothing in the database.
+Versions 0.9.0 to 0.11.1 change nothing in the database.
 
 ## latest or a fixed version?
 
