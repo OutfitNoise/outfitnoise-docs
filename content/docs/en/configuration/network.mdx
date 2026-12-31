@@ -44,6 +44,7 @@ Everything goes through HTTPS on port 443. If your firewall also limits outgoing
 | Address | For | Without it |
 | --- | --- | --- |
 | `api.open-meteo.com` | Weather | Looks without weather |
+| `archive-api.open-meteo.com` | Weather of last year, for trips that no forecast covers yet | These days are planned without weather |
 | `photon.komoot.io` | Search for a place | No new place can be chosen |
 | The address of your AI provider | All AI functions | The app works with its own rules |
 | Shop pages and their pictures | Shop links and online search | You upload the picture yourself |
@@ -74,9 +75,10 @@ services:
   garderobe:
     environment:
       WEATHER_URL: "https://weather.example.org"
+      WEATHER_ARCHIVE_URL: "https://weather-archive.example.org"
       GEOCODING_URL: "https://places.example.org"
 ```
 
-The first service must have the interface of [Open-Meteo](https://open-meteo.com/en/docs), the second one that of [Photon](https://github.com/komoot/photon). In Coolify, add the lines to `environment` of `garderobe` in the Compose file of the service.
+The first service must have the interface of [Open-Meteo](https://open-meteo.com/en/docs), the second one that of its [archive](https://open-meteo.com/en/docs/historical-weather-api), the third one that of [Photon](https://github.com/komoot/photon). In Coolify, add the lines to `environment` of `garderobe` in the Compose file of the service.
 
-<EnvList names={["WEATHER_URL", "GEOCODING_URL", "DB_POOL_MAX"]} />
+<EnvList names={["WEATHER_URL", "WEATHER_ARCHIVE_URL", "GEOCODING_URL", "DB_POOL_MAX"]} />

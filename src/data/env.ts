@@ -56,8 +56,8 @@ export const ENV_VARS: readonly EnvVariable[] = [
       "Das Docker-Image der App und des Migrations-Jobs, also die installierte Version. Der technische Name der App ist garderobe.",
     ),
     format: text(
-      "Image reference with a tag such as :latest or :0.14.0, or with a digest @sha256:… for exactly one image.",
-      "Image-Adresse mit einem Tag wie :latest oder :0.14.0, oder mit einem Digest @sha256:… für genau ein Image.",
+      "Image reference with a tag such as :latest or :0.15.0, or with a digest @sha256:… for exactly one image.",
+      "Image-Adresse mit einem Tag wie :latest oder :0.15.0, oder mit einem Digest @sha256:… für genau ein Image.",
     ),
     wrong: text(
       "Docker cannot pull the image: “manifest unknown” or “denied”.",
@@ -225,8 +225,8 @@ export const ENV_VARS: readonly EnvVariable[] = [
     need: "automatic",
     category: "application",
     deployments: SERVER,
-    fallback: "0.14.0",
-    example: "0.14.0",
+    fallback: "0.15.0",
+    example: "0.15.0",
     change: "never",
     purpose: text(
       "The version that the settings show. It is part of the image and comes from the build argument of the same name.",
@@ -302,6 +302,29 @@ export const ENV_VARS: readonly EnvVariable[] = [
     wrong: text(
       "Today shows no weather. The log says “weather refresh failed”.",
       "Heute zeigt kein Wetter. Im Log steht „weather refresh failed“.",
+    ),
+    compose: NOT_PASSED,
+    coolify: NOT_PASSED_COOLIFY,
+  },
+  {
+    name: "WEATHER_ARCHIVE_URL",
+    need: "optional",
+    category: "network",
+    deployments: EVERYWHERE,
+    fallback: "https://archive-api.open-meteo.com",
+    example: "https://weather-archive.example.org",
+    change: "restart",
+    purpose: text(
+      "The weather of last year, for trips that no forecast covers yet. Useful only if you run your own archive of Open-Meteo.",
+      "Das Wetter vom letzten Jahr, für Reisen, die noch keine Vorhersage haben. Nur nützlich, wenn du ein eigenes Archiv von Open-Meteo betreibst.",
+    ),
+    format: text(
+      "URL of a service with the interface of the archive of Open-Meteo.",
+      "URL eines Dienstes mit der Schnittstelle des Archivs von Open-Meteo.",
+    ),
+    wrong: text(
+      "Trips far ahead are planned without weather. The log says “weather refresh failed”.",
+      "Reisen in ferner Zukunft werden ohne Wetter geplant. Im Log steht „weather refresh failed“.",
     ),
     compose: NOT_PASSED,
     coolify: NOT_PASSED_COOLIFY,
