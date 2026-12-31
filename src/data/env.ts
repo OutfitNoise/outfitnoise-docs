@@ -307,6 +307,29 @@ export const ENV_VARS: readonly EnvVariable[] = [
     coolify: NOT_PASSED_COOLIFY,
   },
   {
+    name: "WEATHER_ARCHIVE_URL",
+    need: "optional",
+    category: "network",
+    deployments: EVERYWHERE,
+    fallback: "https://archive-api.open-meteo.com",
+    example: "https://weather-archive.example.org",
+    change: "restart",
+    purpose: text(
+      "The weather of last year, for trips that no forecast covers yet. Useful only if you run your own archive of Open-Meteo.",
+      "Das Wetter vom letzten Jahr, für Reisen, die noch keine Vorhersage haben. Nur nützlich, wenn du ein eigenes Archiv von Open-Meteo betreibst.",
+    ),
+    format: text(
+      "URL of a service with the interface of the archive of Open-Meteo.",
+      "URL eines Dienstes mit der Schnittstelle des Archivs von Open-Meteo.",
+    ),
+    wrong: text(
+      "Trips far ahead are planned without weather. The log says “weather refresh failed”.",
+      "Reisen in ferner Zukunft werden ohne Wetter geplant. Im Log steht „weather refresh failed“.",
+    ),
+    compose: NOT_PASSED,
+    coolify: NOT_PASSED_COOLIFY,
+  },
+  {
     name: "GEOCODING_URL",
     need: "optional",
     category: "network",

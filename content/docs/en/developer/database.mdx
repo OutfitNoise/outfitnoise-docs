@@ -16,6 +16,8 @@ erDiagram
   user ||--|| profiles : has
   profiles ||--o{ items : owns
   profiles ||--o{ outfits : owns
+  profiles ||--o{ trips : plans
+  trips ||--o{ trip_items : list
   profiles ||--o{ day_plans : plans
   profiles ||--o{ outfit_ratings : asks
   profiles ||--o{ chat_messages : writes
@@ -42,6 +44,7 @@ erDiagram
 | `app.items`, `item_pairs` | Pieces; which two never go together |
 | `app.outfits`, `outfit_items`, `outfit_feedback`, `wear_log`, `item_wears` | Looks, their pieces, feedback, what was worn |
 | `app.day_plans`, `daily_exclusions`, `forecasts` | Occasion, note, chosen look and planned look of a day; pieces refused for today; saved weather |
+| `app.trips`, `trip_items` | Destination, days, bag and weather of a trip; its packing list |
 | `app.learned_preferences`, `memories`, `sightings` | What the app learned, Noise AI Memory, pieces seen on outfit photos |
 | `app.outfit_ratings`, `chat_messages`, `product_searches` | Ratings, conversation, online searches |
 | `app.media`, `media_variants`, `media_gc` | Photos and their sizes, files that must be deleted |
