@@ -45,7 +45,7 @@ flowchart TD
 | `prompts.ts` | All instructions, in English, with the language of the answer as a parameter |
 | `schemas.ts` | The form of each answer, as zod |
 | `generate.ts` | Request, stream, repair, measurement for the log |
-| `tasks.ts` | One function per task: rating, chat, looks, inspiration … |
+| `tasks.ts` | One function per task: rating, chat, looks, recreated looks, inspiration … |
 | `limits.ts` | How often per hour and day |
 | `image.ts`, `image-edit.ts` | Contact sheets, background removal |
 | `web-search.ts`, `search-dialect.ts` | Online search with OpenAI, OpenRouter and the ChatGPT plan |
@@ -68,7 +68,7 @@ The app speaks the Chat Completions interface of OpenAI, because most providers 
 | Chat | 60 |
 | Online search | 80 |
 | Inspiration | 100 |
-| Looks | 105 |
+| Looks, recreated looks | 105 |
 | Rating, outfit scan | 120 |
 | Background removal | 140 |
 

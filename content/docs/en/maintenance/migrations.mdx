@@ -72,6 +72,6 @@ Yes, without changing anything:
 docker compose exec postgresql sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT version FROM app.schema_migrations ORDER BY version"'
 ```
 
-**Expected result with 0.16.0:** the last line is `0021_events`.
+**Expected result with 0.17.0:** the last line is `0021_events`.
 
 For people who write migrations, there is [Database](/developer/database).

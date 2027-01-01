@@ -5,7 +5,7 @@ keywords: [Grenzen, Limit, 8 MB, Formate, Speicher, Rate-Limit, pro Stunde, pro 
 related: [administration/storage, troubleshooting/photos, ai/privacy-costs]
 ---
 
-Alle Zahlen gelten für Version 0.16.0. Nur der Speicher für Fotos lässt sich ändern, mit <EnvVar name="MEDIA_QUOTA_MB" />.
+Alle Zahlen gelten für Version 0.17.0. Nur der Speicher für Fotos lässt sich ändern, mit <EnvVar name="MEDIA_QUOTA_MB" />.
 
 ## Fotos
 
@@ -43,7 +43,7 @@ Eine Aktion zählt einmal, auch wenn die App dafür zweimal beim Anbieter fragt.
 | Funktion | Pro Stunde | Pro Tag |
 | --- | --- | --- |
 | Fotos von Teilen lesen | 200 | 1.000 |
-| Neue Looks und Vervollständigungen | 60 | 300 |
+| Neue Looks und Vervollständigungen, nachgebaute Looks | 60 | 300 |
 | Nachrichten an Noise AI | 60 | 250 |
 | Ein Outfit beurteilen | 20 | 60 |
 | Teile auf einem Outfit-Foto erkennen | 20 | 60 |
@@ -85,6 +85,7 @@ Ist eine Grenze erreicht, siehst du „Das Limit für KI-Anfragen in OUTFITNOISE
 | --- | --- |
 | Looks pro Tag | Drei bis vier |
 | Bilder für die KI, wenn erlaubt | Bis zu 100 Teile auf 5 Bögen, bei Groq 60 auf 3 |
+| Bilder für die KI beim Nachbauen eines Looks | Das Bild des Looks und bis zu 80 Teile auf 4 Bögen, bei Groq 40 auf 2 |
 | Was jeder Look braucht | Etwas für oben und unten oder ein Kleid, und Schuhe |
 
 ## Download deiner Daten

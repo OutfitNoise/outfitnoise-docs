@@ -19,6 +19,7 @@ OUTFITNOISE hat keine eigene KI und keinen Vertrag mit einem Anbieter. Du brings
 | Look für einen Termin | Nach den Regeln der App | Von der KI, wenn sie auch deine Looks für heute und morgen auswählt |
 | Outfit bauen | Ja, die Regeln ergänzen es | Die KI ergänzt es |
 | Foto beurteilen | Nein | Ja |
+| Look von einem Bild nachbauen | Nein | Ja |
 | Noise AI | Nein | Ja |
 | Daten aus einem Shop-Link | Ja | Ja |
 | Produkt online suchen | Nein | Mit OpenAI, OpenRouter oder einem ChatGPT-Abo |
@@ -54,7 +55,7 @@ sequenceDiagram
 
 | Modell | Aufgabe |
 | --- | --- |
-| **Für Bilder** (Vision-Modell) | Erkennt Teile, liest Outfit-Fotos, beurteilt sie. Wählt Looks, wenn es deine Teile sehen darf |
+| **Für Bilder** (Vision-Modell) | Erkennt Teile, liest Outfit-Fotos, beurteilt sie, baut einen Look von einem Bild nach. Wählt Looks, wenn es deine Teile sehen darf |
 | **Für Text** | Wählt Looks nach Beschreibungen, antwortet in Noise AI, sucht online |
 | **Zum Freistellen** (Bildmodell) | Freiwillig. Stellt schwierige Fotos frei |
 
