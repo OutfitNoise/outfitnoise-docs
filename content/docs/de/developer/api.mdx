@@ -23,11 +23,12 @@ Alle außer `/api/health` und `/api/auth` brauchen eine angemeldete Person. Die 
 | `/api/items/[id]/product` | POST | Bild und Angaben einer Shop-Seite übernehmen |
 | `/api/media/[id]` | GET | Ein Foto, für seinen Besitzer entschlüsselt |
 | `/api/looks` | POST | KI-Looks für einen Tag, oder einen Look vervollständigen. NDJSON |
+| `/api/recreate` | POST | Den Look eines Bildes aus den Teilen der Person nachbauen. NDJSON |
 | `/api/outfit-scan`, `/compare` | POST | Teile auf einem Outfit-Foto erkennen, unklare vergleichen |
 | `/api/ratings`, `/api/ratings/[id]/compare` | POST | Ein Outfit-Foto beurteilen |
 | `/api/chat` | POST | Nachricht an Noise AI |
 | `/api/inspiration` | POST | Inspirationsbilder auswerten |
-| `/api/shop` | POST | Eine Shop-Seite lesen |
+| `/api/shop` | POST | Eine Shop-Seite lesen. Mit `anyPage` nur das Vorschaubild einer beliebigen Seite |
 | `/api/products/search`, `/compare` | POST | Online-Suche |
 | `/api/places` | POST | Einen Ort suchen |
 | `/api/chatgpt/start`, `/api/openrouter/start` | GET | Eine Anmeldung bei einem KI-Anbieter beginnen. Setzt ein versiegeltes Cookie und leitet dorthin |
@@ -60,6 +61,8 @@ Jeder Fehler hat dieselbe Form. `error` ist für Menschen und folgt ihrer Sprach
 `/api/looks` antwortet mit einem JSON-Objekt pro Zeile, sobald ein Look fertig ist. Der Header `X-Accel-Buffering: no` sagt nginx, dass es die Zeilen nicht sammeln soll. Teste es mit deinem eigenen Proxy: Erscheinen alle Looks auf einmal, sammelt er sie.
 
 Wer die Seite schließt, beendet nur die Übertragung. Die Arbeit geht weiter, und das Ergebnis wird für den Tag gespeichert.
+
+`/api/recreate` antwortet genauso, speichert aber nichts.
 
 ## Die Health-Adresse benutzen
 

@@ -19,6 +19,7 @@ OUTFITNOISE has no AI of its own and no contract with a provider. You bring your
 | Look for an event | By the rules of the app | By the AI, if it also chooses your looks for today and tomorrow |
 | Build an outfit | Yes, the rules complete it | The AI completes it |
 | Rate a photo | No | Yes |
+| Recreate a look from a picture | No | Yes |
 | Noise AI | No | Yes |
 | Data from a shop link | Yes | Yes |
 | Search for a product online | No | With OpenAI, OpenRouter or a ChatGPT plan |
@@ -54,7 +55,7 @@ sequenceDiagram
 
 | Model | Does |
 | --- | --- |
-| **For pictures** (vision model) | Recognises pieces, reads outfit photos, rates them. Chooses looks if it may see your pieces |
+| **For pictures** (vision model) | Recognises pieces, reads outfit photos, rates them, recreates a look from a picture. Chooses looks if it may see your pieces |
 | **For text** | Chooses looks from descriptions, answers in Noise AI, searches online |
 | **For background removal** (image model) | Optional. Cuts out difficult photos |
 

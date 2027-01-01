@@ -5,7 +5,7 @@ keywords: [limits, limit, 8 MB, formats, quota, rate limit, per hour, per day, m
 related: [administration/storage, troubleshooting/photos, ai/privacy-costs]
 ---
 
-All numbers count for version 0.16.0. Only the storage for photos can be changed, with <EnvVar name="MEDIA_QUOTA_MB" />.
+All numbers count for version 0.17.0. Only the storage for photos can be changed, with <EnvVar name="MEDIA_QUOTA_MB" />.
 
 ## Photos
 
@@ -43,7 +43,7 @@ One action counts once, also if the app asks the provider twice for it.
 | Function | Per hour | Per day |
 | --- | --- | --- |
 | Read photos of pieces | 200 | 1,000 |
-| New looks and completions | 60 | 300 |
+| New looks and completions, recreated looks | 60 | 300 |
 | Messages to Noise AI | 60 | 250 |
 | Rate an outfit | 20 | 60 |
 | Recognise pieces on an outfit photo | 20 | 60 |
@@ -85,6 +85,7 @@ If a limit is reached, you see “The limit for AI requests in OUTFITNOISE is re
 | --- | --- |
 | Looks per day | Three to four |
 | Pictures for the AI, if allowed | Up to 100 pieces on 5 sheets, with Groq 60 on 3 |
+| Pictures for the AI when it recreates a look | The picture of the look and up to 80 pieces on 4 sheets, with Groq 40 on 2 |
 | Pieces that every look needs | Upper and lower body or a dress, and shoes |
 
 ## Download of your data

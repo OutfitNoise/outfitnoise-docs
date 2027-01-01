@@ -23,11 +23,12 @@ All of them except `/api/health` and `/api/auth` need a signed-in person. The wr
 | `/api/items/[id]/product` | POST | Take over the picture and details of a shop page |
 | `/api/media/[id]` | GET | A photo, decrypted for its owner |
 | `/api/looks` | POST | AI looks for a day, or complete a look. NDJSON |
+| `/api/recreate` | POST | Rebuild the look of a picture from the pieces of the person. NDJSON |
 | `/api/outfit-scan`, `/compare` | POST | Recognise pieces on an outfit photo, compare unclear ones |
 | `/api/ratings`, `/api/ratings/[id]/compare` | POST | Rate an outfit photo |
 | `/api/chat` | POST | Message to Noise AI |
 | `/api/inspiration` | POST | Evaluate inspiration pictures |
-| `/api/shop` | POST | Read a shop page |
+| `/api/shop` | POST | Read a shop page. With `anyPage`, only the preview picture of any page |
 | `/api/products/search`, `/compare` | POST | Online search |
 | `/api/places` | POST | Search for a place |
 | `/api/chatgpt/start`, `/api/openrouter/start` | GET | Begin a sign-in at an AI provider. Sets a sealed cookie and leads there |
@@ -60,6 +61,8 @@ Every error has the same form. `error` is for people and follows their language.
 `/api/looks` answers with one JSON object per line, as soon as a look is complete. The header `X-Accel-Buffering: no` tells nginx not to collect the lines. Test it with your own proxy: if all looks appear at once, the proxy collects them.
 
 Whoever closes the page ends only the transmission. The work goes on, and the result is saved for the day.
+
+`/api/recreate` answers in the same way, but saves nothing.
 
 ## Use the health address
 
