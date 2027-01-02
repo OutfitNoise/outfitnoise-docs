@@ -7,7 +7,7 @@ export const RELEASE = {
   /** Day of the release. */ released: "2027-01-02",
   /** Day of the last check against the source code of this version. */ verified: "2027-01-02",
   image: "ghcr.io/outfitnoise/outfitnoise",
-  digest: "sha256:c05a05120c4a6d3332f20470a490ba269662add644a3d072208d18706bca6386",
+  digest: "sha256:1b1c19c798c36c3b53afccdc34862ddf1c258aa167fce32143062c2ff6fe405b",
   notes: "https://github.com/OutfitNoise/OUTFITNOISE/releases/tag/v0.18.0",
   changelog: "https://github.com/OutfitNoise/OUTFITNOISE/blob/main/CHANGELOG.md",
 } as const;
