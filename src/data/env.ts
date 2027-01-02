@@ -56,8 +56,8 @@ export const ENV_VARS: readonly EnvVariable[] = [
       "Das Docker-Image der App und des Migrations-Jobs, also die installierte Version. Der technische Name der App ist garderobe.",
     ),
     format: text(
-      "Image reference with a tag such as :latest or :0.17.0, or with a digest @sha256:… for exactly one image.",
-      "Image-Adresse mit einem Tag wie :latest oder :0.17.0, oder mit einem Digest @sha256:… für genau ein Image.",
+      "Image reference with a tag such as :latest or :0.18.0, or with a digest @sha256:… for exactly one image.",
+      "Image-Adresse mit einem Tag wie :latest oder :0.18.0, oder mit einem Digest @sha256:… für genau ein Image.",
     ),
     wrong: text(
       "Docker cannot pull the image: “manifest unknown” or “denied”.",
@@ -225,8 +225,8 @@ export const ENV_VARS: readonly EnvVariable[] = [
     need: "automatic",
     category: "application",
     deployments: SERVER,
-    fallback: "0.17.0",
-    example: "0.17.0",
+    fallback: "0.18.0",
+    example: "0.18.0",
     change: "never",
     purpose: text(
       "The version that the settings show. It is part of the image and comes from the build argument of the same name.",
